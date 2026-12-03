@@ -16,6 +16,14 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### Setup 2 · Derrick · Make builds work inside Kiro Web
+- **Task:** make sure `npm run build` works in Kiro Web's sandbox, which allows npm but not Google Fonts.
+- **Changed:** replaced the Google Fonts loader with the self-hosted `@fontsource-variable/plus-jakarta-sans` package (`src/app/layout.tsx`, `src/app/globals.css`).
+- **Result:** same look on production; builds no longer need Google Fonts access.
+- **Check on production:** home page heading font is still Plus Jakarta Sans.
+- **Decisions or assumptions:** Kiro Web network access set to "Common dependencies".
+- **Left unfinished / next:** add the production URL to `docs/HANDOFF.md`, then start Phase 1.
+
 ### Setup · Derrick · Project environment set up
 - **Task:** prepare a shared, organized environment for the three founders before connecting Kiro Web.
 - **Changed:** Next.js + TypeScript + Tailwind scaffold, brand tokens in `src/app/globals.css`, "coming soon" page, `src/content/company.ts`, Kiro steering in `.kiro/steering/`, team docs in `docs/`.
