@@ -1,0 +1,37 @@
+---
+inclusion: always
+---
+
+# ElevateX project context
+
+Full requirements: `docs/ElevateX Technologies Website Requirements (Consolidated).md`. It is the single source of truth. Read the relevant section before building a page section. Do not read the whole file for small tasks.
+
+## Company
+
+- Name: ElevateX Technologies (short: ElevateX)
+- Tagline: Innovate. Build. Elevate. (final wording pending, see `docs/DECISIONS.md`)
+- Primary action: Start a Project. Secondary action: Explore Our Work.
+- First impression to create: trust, innovation, leadership, sophistication.
+
+## Brand palette (final)
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| primary (indigo) | #6366F1 | Main buttons, links, highlights |
+| secondary (cyan) | #06B6D4 | Gradients, accents |
+| accent (purple) | #A855F7 | Gradients, creative highlights |
+| navy (neutral dark) | #0B0F1A | Default page background |
+| offwhite (neutral light) | #F8FAFC | Text on dark, light sections |
+
+The tokens are defined in `src/app/globals.css`. Use the Tailwind classes (`bg-navy`, `text-primary`, `from-primary`) and never hard-code hex values in components.
+
+## Visual style
+
+Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, soft glow accents. Subtle scroll and hover motion only, respecting `prefers-reduced-motion`.
+
+## Content integrity rules (non-negotiable)
+
+- No client logos, testimonials, statistics or awards unless real and approved.
+- Technology logos only for platforms the team genuinely uses.
+- Unknown contact details stay as clearly marked placeholders until real ones exist.
+- Check `docs/DECISIONS.md` before using wording that is still under decision. If a decision is open, use the current default listed there and mention it in the log entry.
