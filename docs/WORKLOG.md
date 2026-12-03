@@ -16,6 +16,14 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-03 · Derrick · Add production URL to handoff
+- **Task:** first Kiro Web session to test the workflow; record the production URL in `docs/HANDOFF.md`.
+- **Changed:** `docs/HANDOFF.md` (Production site line, Last updated), `docs/WORKLOG.md`.
+- **Result:** no site change; docs only. `npm run lint` and `npm run build` pass.
+- **Check on production:** nothing visible; the home page is unchanged.
+- **Decisions or assumptions:** none. Needed `npm ci` first because dependencies were not installed in the sandbox.
+- **Left unfinished / next:** start Phase 1 in `docs/HANDOFF.md`.
+
 ### Setup 2 · Derrick · Make builds work inside Kiro Web
 - **Task:** make sure `npm run build` works in Kiro Web's sandbox, which allows npm but not Google Fonts.
 - **Changed:** replaced the Google Fonts loader with the self-hosted `@fontsource-variable/plus-jakarta-sans` package (`src/app/layout.tsx`, `src/app/globals.css`).

@@ -2,8 +2,8 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** Setup session, by Derrick
-**Production site:** _add the Vercel URL here after the first deploy_
+**Last updated:** 2026-12-03, by Derrick (production URL added)
+**Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
 ## Current state
