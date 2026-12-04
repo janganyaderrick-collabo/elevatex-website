@@ -9,9 +9,15 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary";
 const footerLink = `rounded-sm text-sm text-offwhite/75 transition-colors hover:text-secondary ${focusRing}`;
 
+// Cached so the year is computed at build/revalidation time, not on every request.
+async function getYear() {
+  "use cache";
+  return new Date().getFullYear();
+}
+
 /** Site footer. Contact details come from src/content/contact.ts; placeholders look provisional. */
-export function Footer() {
-  const year = new Date().getFullYear();
+export async function Footer() {
+  const year = await getYear();
   const details = [contact.email, contact.phone, contact.whatsapp, contact.location];
 
   return (

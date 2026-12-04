@@ -1,28 +1,52 @@
+import { Section } from "@/components/ui/Section";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { company } from "@/content/company";
+import { homeSections } from "@/content/navigation";
 
-// Temporary placeholder until the homepage sections are built (see docs/HANDOFF.md).
+// Homepage shell (one-page site, DECISIONS #15). Sections follow requirements 4.4 via
+// src/content/navigation.ts. Each section below shows only its heading until its own task
+// replaces it with a component from src/components/sections/ (see docs/HANDOFF.md).
+// Hidden sections (Testimonials) are not rendered until real quotes exist.
+
+// DECISION #1: default is "Technologies and platforms we work with".
+const headings: Record<string, string> = {
+  "social-proof": "Technologies and platforms we work with",
+  services: "Services",
+  process: "How we work",
+  "case-studies": "Case Studies",
+  "tech-stack": "Tech Stack",
+  testimonials: "Testimonials",
+  about: "About ElevateX",
+  "get-started": company.cta.heading,
+  contact: "Contact",
+};
+
 export default function Home() {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-24">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-primary via-secondary to-accent opacity-20 blur-3xl"
-      />
-      <div className="relative max-w-2xl text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-secondary">
-          Coming soon
-        </p>
-        <h1 className="mt-6 text-5xl font-extrabold tracking-tight sm:text-7xl">
-          Elevate
-          <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-            X
-          </span>
-        </h1>
-        <p className="mt-4 text-xl font-semibold text-offwhite/90 sm:text-2xl">
-          {company.tagline}
-        </p>
-        <p className="mt-6 text-base leading-7 text-offwhite/70">{company.positioning}</p>
-      </div>
+    <main id="main-content" className="flex-1">
+      {homeSections
+        .filter((s) => !s.hidden)
+        .map((s, i) =>
+          s.id === "home" ? (
+            <Section key={s.id} id="home" labelledBy="home-heading" className="pt-16 sm:pt-24">
+              <SectionHeading
+                as="h1"
+                id="home-heading"
+                title={company.tagline}
+                subtitle={company.positioning}
+              />
+            </Section>
+          ) : (
+            <Section
+              key={s.id}
+              id={s.id}
+              labelledBy={`${s.id}-heading`}
+              tone={i % 2 === 0 ? "subtle" : "default"}
+            >
+              <SectionHeading id={`${s.id}-heading`} title={headings[s.id] ?? s.label} />
+            </Section>
+          ),
+        )}
     </main>
   );
 }
