@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // Placeholder until the team supplies the legal text (requirements section 11).
 export default function Page() {
   return (
-    <main id="main-content" className="flex-1 py-20 sm:py-28">
+    <main id="main-content" className="flex-1 pt-[calc(var(--header-height)+3rem)] pb-20 sm:pb-28">
       <Container>
         <SectionHeading
           as="h1"

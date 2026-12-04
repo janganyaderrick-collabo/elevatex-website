@@ -32,7 +32,7 @@ export function Hero({ socialProof }: HeroProps) {
       id="home"
       aria-labelledby="home-heading"
       data-word="done"
-      className="group/hero relative isolate -mt-[var(--header-height)] flex min-h-[100svh] flex-col overflow-hidden"
+      className="group/hero relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
       {/* Static aurora: first paint, and the backdrop while the WebGL canvas loads. */}
       <div aria-hidden="true" className="hero-backdrop absolute inset-0 -z-10" />
