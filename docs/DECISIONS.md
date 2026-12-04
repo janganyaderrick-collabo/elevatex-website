@@ -18,6 +18,7 @@ Open decisions come from section 13 of the requirements. Until a decision is mad
 | 12 | Domain name | Vercel default URL until decided | Open | | |
 | 13 | Typeface | Plus Jakarta Sans | Open | | |
 | 14 | Workflow | Direct to `main`, no branches or pull requests, production is the review surface | Decided | Direct-to-main | Setup · Derrick |
+| 15 | Site structure | One-page website: a single scrolling homepage; every menu link scrolls to its section. No separate pages except Privacy and Terms (footer links only) | Decided | One-page site | 2026-12-03 · Derrick |
 
 ## Pending inputs (from requirements section 14)
 

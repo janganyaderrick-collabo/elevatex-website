@@ -13,6 +13,10 @@ Full requirements: `docs/ElevateX Technologies Website Requirements (Consolidate
 - Primary action: Start a Project. Secondary action: Explore Our Work.
 - First impression to create: trust, innovation, leadership, sophistication.
 
+## Site structure (decided: one-page website, DECISIONS #15)
+
+The whole site is a single scrolling homepage. Every menu link scrolls to its section on that page (`/#services`, `/#about`, ...). Never create separate pages for About, Services, Case Studies, Contact or any other section, and never add routes for them. The only extra pages are Privacy (`/privacy`) and Terms (`/terms`), linked from the footer only. Case study detail goes in an in-page expansion or dialog, not a new route.
+
 ## Brand palette (final)
 
 | Token | Hex | Use |
