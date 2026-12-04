@@ -10,14 +10,19 @@ export type HomeSection = {
   inMenu: boolean;
   /** Hidden sections are skipped everywhere (menu, footer, page) until enabled. */
   hidden?: boolean;
+  /**
+   * Which menu item to highlight while this section is on screen, when it is not in the menu itself.
+   * Omit to highlight nothing.
+   */
+  highlightAs?: string;
 };
 
 /** Homepage sections in page order (requirements 4.4). */
 export const homeSections: readonly HomeSection[] = [
   { id: "home", label: "Home", inMenu: true },
-  { id: "social-proof", label: "Social Proof", inMenu: false }, // DECISION #1
+  { id: "social-proof", label: "Social Proof", inMenu: false, highlightAs: "home" }, // DECISION #1
   { id: "services", label: "Services", inMenu: true },
-  { id: "process", label: "Process", inMenu: false },
+  { id: "process", label: "Process", inMenu: false, highlightAs: "services" },
   { id: "case-studies", label: "Case Studies", inMenu: true },
   { id: "tech-stack", label: "Tech Stack", inMenu: true },
   // Hidden until real testimonials exist (requirements 5.7, content integrity rules).
