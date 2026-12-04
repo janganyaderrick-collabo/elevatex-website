@@ -16,6 +16,47 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-03 · Derrick · Phase 1 foundation: content, UI blocks, header, footer, homepage shell
+- **Task:** build the site frame and reusable blocks so each homepage section can be one small task.
+- **Changed:**
+  - `src/content/`: `company`, `navigation`, `services`, `process`, `projects`, `team`, `techStack`, `contact` (`// DECISION #n` comments where defaults are used).
+  - `src/components/ui/`: `Button`, `Container`, `Section`, `SectionHeading`, `Card`.
+  - `src/components/layout/`: `Header`, `Footer`, `Wordmark`.
+  - `src/app/`: `page.tsx` (shell), `layout.tsx` (skip link, header, footer), `privacy/page.tsx`, `terms/page.tsx`, `globals.css` (extra tokens, smooth scroll).
+  - Docs: DECISIONS #15 (one-page site, Decided), `.kiro/steering/01-project-context.md` (one-page rule), `HANDOFF.md` (Phase 1 ticked, Phase 2 rewritten as self-contained tasks).
+  - Five code commits plus this docs commit, all on `main`. No new dependencies. No other founder's work was changed.
+- **Result:** production shows the sticky header, an anchored homepage with a heading per section in the order of requirements 4.4, the footer, and working Privacy and Terms placeholder pages.
+- **Check on production:**
+  - Click each menu item: it should glide to the section with the heading just below the header, and the URL should show `/#services` and so on.
+  - Scroll slowly: the menu item for the section on screen should highlight. Check the mobile menu too.
+  - Mobile width: the menu button opens the menu, tapping a link closes it and scrolls, Escape closes it and returns focus to the button.
+  - Click the wordmark (header or footer): back to top.
+  - Open `/#services` in a new tab: it should open at Services.
+  - Footer: Privacy and Terms links work; no social icons are shown.
+  - With the system "reduce motion" setting on: scrolling should jump instantly.
+- **Decisions or assumptions (please review):**
+  1. Anchor ids: `home`, `social-proof`, `services`, `process`, `case-studies`, `tech-stack`, `testimonials`, `about`, `get-started`, `contact`.
+  2. Testimonials stays in `navigation.ts` but is `hidden: true`, so it is not in the menu, footer or page.
+  3. Page order follows 4.4; the final CTA (`get-started`) and Contact are two sections.
+  4. The hero shows the tagline as the `h1` with the positioning line as subtitle. Other sections show only a heading. Headings I chose: "Technologies and platforms we work with" (DECISION #1 default), "Services", "How we work", "Case Studies", "Tech Stack", "About ElevateX", "Let's build something great." (from 5.8), "Contact".
+  5. Alternating sections have a slightly lighter band.
+  6. Menu links are plain `/#id` anchors, using the browser's native smooth scroll (turned on only when reduced motion is not requested) and the browser's URL hash update. `--header-height` (4.5rem) is the scroll offset. The wordmark scrolls to `#home`, so the URL shows `/#home`.
+  7. The active highlight uses an IntersectionObserver band around the middle of the screen. Non-menu sections highlight a related item: Process highlights Services, Social Proof highlights Home; Final CTA and Contact highlight nothing.
+  8. "Get in Touch" always uses the primary style. It is hidden in the bar on very small phones and shown inside the mobile menu instead.
+  9. The mobile menu also closes when focus leaves the header, on resize to desktop, and on Escape (focus returns to the menu button).
+  10. Company `about` text keeps the word "global" (DECISION #8). Only the four core values are used (DECISION #4). Tagline default is used (DECISION #2).
+  11. `techStack.ts` leaves out AWS, Azure and Google Cloud until the team confirms they are really used.
+  12. `team.ts`: no photos (Drive links are not usable as images; Derrick's photo, Wycliff's and James's headshots are `null`), James's bio is `null`, Derrick has no LinkedIn, Wycliff's LinkedIn has `https://` added. Titles as in section 7 (DECISION #5), spelling "Wycliff Opella" (DECISION #6).
+  13. `projects.ts` keeps the screenshot links as the Google Drive URLs from the requirements; they need replacing with files in `public/images/`.
+  14. Contact: email, phone and WhatsApp are bracketed placeholders (shown in italics); location "Online presence for now"; hours "Monday to Friday, 7 a.m. to 6 p.m. EAT" (DECISION #11). Social list is empty, so the footer shows no social icons. Once filled, the footer shows text pills, not brand icons.
+  15. White button text sits on darkened gradient stops (`primary-strong`, `accent-strong`, new tokens in `globals.css`), because plain indigo and purple are slightly under AA with white text. Link and eyebrow text use cyan, since indigo text on navy is under AA.
+  16. Header is one client component (not a server wrapper plus client part), as it is small.
+  17. Two `eslint-disable` comments allow a plain `<a href="/#home">` for the wordmark, which is needed for native scroll and hash behaviour. The footer year is computed with `"use cache"` because Next's cache mode rejects `new Date()` in a component.
+  18. `data-scroll-behavior="smooth"` is set on `<html>`, as Next.js docs advise when CSS smooth scrolling is on.
+  19. A "Skip to content" link was added in the layout for keyboard users.
+  20. Not checked: no browser or dev server was run (per workflow). Lint and build pass, and the built HTML contains all nine sections in order with no Testimonials, but the scroll, highlight and mobile menu behaviour are only reviewed on production.
+- **Left unfinished / next:** Phase 2 section tasks in `docs/HANDOFF.md`; logo files; open decisions; real contact details.
+
 ### 2026-12-03 · Derrick · Add production URL to handoff
 - **Task:** first Kiro Web session to test the workflow; record the production URL in `docs/HANDOFF.md`.
 - **Changed:** `docs/HANDOFF.md` (Production site line, Last updated), `docs/WORKLOG.md`.
