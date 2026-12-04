@@ -83,10 +83,12 @@ const STATIC_POSE = {
 };
 
 // Draw-in timeline, in seconds.
+// Whole sequence: start + 3 × (stroke − overlap) + overlap ≈ 2.25 s, so visitors see the full X
+// before they start scrolling. Words light up 0.6 s apart.
 const TIMELINE = {
-  start: 0.35,
-  stroke: 1.15, // duration of each stroke
-  overlap: 0.15,
+  start: 0.15,
+  stroke: 0.9, // duration of each stroke
+  overlap: 0.3,
   energize: 0.9,
 };
 
@@ -297,7 +299,11 @@ const RIBBON_FRAGMENT = /* glsl */ `
 
     c *= 1.0 + uEnergy * 0.9;
     float taper = smoothstep(0.0, 0.035, s) * smoothstep(1.0, 0.965, s);
-    float a = taper * reveal * uOpacity;
+    // Analytic edge anti-aliasing: the bright rim sits right on the ribbon's border, so fade the
+    // last ~1.5 screen pixels across the width. Removes the stair-stepping on thin, curved strokes.
+    float px = max(fwidth(v), 1e-4);
+    float edgeAA = 1.0 - smoothstep(1.0 - 1.5 * px, 1.0, abs(v));
+    float a = taper * reveal * uOpacity * edgeAA;
     gl_FragColor = vec4(c * a, a);
   }
 `;

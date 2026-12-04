@@ -16,6 +16,23 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · Hero polish: faster draw-in, smooth ribbon edges
+- **Task:** fix the issues from the review on a real GPU: the draw-in took too long on desktop, and the thin arc had jagged edges.
+- **Changed:** `src/components/sections/hero/ribbonScene.ts`.
+  - **Timeline:** the draw-in is now 2.25 s instead of 3.5 s, with words lighting up 0.6 s apart.
+  - **Edges:** the ribbon shader now fades the outer ~1.5 pixels of each stroke using `fwidth`. The jagged steps came from the bright rim the shader draws at the border, so MSAA did not fix them; I tested it and dropped it.
+- **Result:**
+  - **Timing:** the draw-in is 1.25 s shorter. Measured locally on desktop with a GPU, the full X is complete about 3.2–3.5 s after page load; about 1 s of that is the scene starting up after load.
+  - **Edges:** smooth, with no stair-stepping.
+- **Check on production:** desktop hero. Reload and watch the draw-in; zoom into the right side of the arc.
+- **Decisions or assumptions:**
+  - **Startup:** I also tried starting the 3D earlier, which saved about 0.3 s, but Lighthouse blocking time got worse, so I reverted it.
+  - **Lighthouse scores:** on this laptop, mobile performance is 72–77 after the change, against 77–83 for the previous version (accessibility 100 both). Runs vary by about 10 points here, so the difference is within noise but may be slightly worse. These scores are lower than Kiro Web's 92–99 because this laptop has a real GPU, so Lighthouse runs the live 3D instead of the poster.
+  - **Poster image:** not re-rendered; it still matches the resting pose.
+- **Left unfinished / next:**
+  - Test on real phones.
+  - Visitors with a GPU running Lighthouse or PageSpeed on a fast desktop will see the 3D cost. Consider deferring the scene until first interaction or a longer idle, if real-device numbers call for it.
+
 ### 2026-12-04 · Derrick · Living Ribbon hero and floating capsule navigation
 - **Task:**
   - Build the hero, using direction A (Living Ribbon) plus the shader aurora from direction C.
