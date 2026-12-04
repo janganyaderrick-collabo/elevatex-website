@@ -27,4 +27,11 @@ export const company = {
   },
   primaryAction: "Start a Project",
   secondaryAction: "Explore Our Work",
+  // Hero (requirements 5.1). The headline is `tagline`; the brand lockup reads "ElevateX" + "Technologies",
+  // matching the logo (requirements 2.1).
+  hero: {
+    brandSuffix: "Technologies",
+    primaryHref: "/#contact",
+    secondaryHref: "/#case-studies",
+  },
 } as const;

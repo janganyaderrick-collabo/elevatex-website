@@ -1,3 +1,4 @@
+import { Hero } from "@/components/sections/hero/Hero";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { company } from "@/content/company";
@@ -28,14 +29,7 @@ export default function Home() {
         .filter((s) => !s.hidden)
         .map((s, i) =>
           s.id === "home" ? (
-            <Section key={s.id} id="home" labelledBy="home-heading" className="pt-16 sm:pt-24">
-              <SectionHeading
-                as="h1"
-                id="home-heading"
-                title={company.tagline}
-                subtitle={company.positioning}
-              />
-            </Section>
+            <Hero key={s.id} />
           ) : (
             <Section
               key={s.id}

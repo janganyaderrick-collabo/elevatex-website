@@ -45,3 +45,25 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Hero
+   --------------------------------------------------------------------------------------------- */
+
+/* Static aurora: first paint and backdrop until the WebGL scene fades in. Mirrors the shader. */
+.hero-backdrop {
+  background:
+    radial-gradient(60% 45% at 50% 24%, color-mix(in oklab, var(--color-primary) 26%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 70% 12%, color-mix(in oklab, var(--color-secondary) 14%, transparent), transparent 70%),
+    radial-gradient(45% 35% at 25% 18%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
+    var(--color-navy);
+}
+@media (min-width: 1024px) {
+  .hero-backdrop {
+    background:
+      radial-gradient(38% 55% at 74% 50%, color-mix(in oklab, var(--color-primary) 24%, transparent), transparent 70%),
+      radial-gradient(35% 30% at 62% 14%, color-mix(in oklab, var(--color-secondary) 12%, transparent), transparent 70%),
+      radial-gradient(30% 35% at 90% 30%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
+      var(--color-navy);
+  }
+}
