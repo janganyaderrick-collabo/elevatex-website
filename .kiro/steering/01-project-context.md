@@ -4,7 +4,7 @@ inclusion: always
 
 # ElevateX project context
 
-Full requirements: `docs/ElevateX Technologies Website Requirements (Consolidated).md`. It is the single source of truth. Read the relevant section before building a page section. Do not read the whole file for small tasks.
+Full requirements: `docs/ElevateX Technologies Website Requirements (Consolidated).md`. It is the single source of truth for content and facts. Read whatever parts you need. Its design notes (for example "subtle motion only") are a starting point, not a ceiling: the founders want an ambitious, out-of-this-world experience (see `00-team-workflow.md` section 6).
 
 ## Company
 
@@ -31,7 +31,7 @@ The tokens are defined in `src/app/globals.css`. Use the Tailwind classes (`bg-n
 
 ## Visual style
 
-Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, soft glow accents. Subtle scroll and hover motion only, respecting `prefers-reduced-motion`.
+Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, glow and light effects. The signature visual is the glowing 3D ribbon "X". Ambitious motion, 3D and scroll-driven storytelling are welcome, always with a `prefers-reduced-motion` fallback and without hurting load speed. The palette and brand marks are fixed; everything else is open to bold ideas.
 
 ## Content integrity rules (non-negotiable)
 

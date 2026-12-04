@@ -35,11 +35,11 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 - [x] Homepage shell, Privacy and Terms placeholder pages (Derrick)
 
 ### Phase 2: Homepage sections
-Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/page.tsx` for the matching placeholder, keep the section `id` unchanged, read text only from `src/content/`. Check the requirements section named in brackets before starting. Dark-first, minimal, motion on hover and focus only. Add no routes.
+Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/page.tsx` for the matching placeholder, keep the section `id` unchanged, read text only from `src/content/`. Check the requirements section named in brackets before starting. Add no routes. The component names below are a starting point: aim for a masterpiece, not the minimum (see `.kiro/steering/00-team-workflow.md` section 6). Propose a bold direction, build it fully with motion and effects, and verify it with screenshots at mobile, tablet and desktop before pushing.
 
-- [ ] **Hero** (`id="home"`, requirements 5.1): `Hero.tsx` using `company.tagline`, `company.positioning`, `company.primaryAction` (Start a Project, link to `/#contact`) and `company.secondaryAction` (Explore Our Work, link to `/#case-studies`) via `Button` (primary and secondary). Keep the single `h1`. The glowing X visual is a later image task; use a gradient glow for now.
+- [ ] **Hero** (`id="home"`, requirements 5.1): `Hero.tsx` using `company.tagline`, `company.positioning`, `company.primaryAction` (Start a Project, link to `/#contact`) and `company.secondaryAction` (Explore Our Work, link to `/#case-studies`) via `Button` (primary and secondary). Keep the single `h1`. Build the signature glowing 3D ribbon "X" as a real interactive visual (for example WebGL / React Three Fiber or an advanced SVG/canvas effect), with a lightweight fallback for reduced motion and devices without WebGL.
 - [ ] **Social proof** (`id="social-proof"`, 5.2, DECISION #1): `SocialProof.tsx` showing the heading "Technologies and platforms we work with" and a row of names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers.
-- [ ] **Services** (`id="services"`, 5.3, DECISION #3): `Services.tsx` with one `Card` per entry in `src/content/services.ts` (name, summary), and `websiteCareNote` as an extra line under Web Development. Leave a labelled slot for each `visualExample`; the visuals themselves come later.
+- [ ] **Services** (`id="services"`, 5.3, DECISION #3): `Services.tsx` with one `Card` per entry in `src/content/services.ts` (name, summary), and `websiteCareNote` as an extra line under Web Development. Give each service an original visual built in code (animated UI mockup, workflow diagram, dashboard and so on) matching its `visualExample`; use real screenshots where they exist.
 - [ ] **Process** (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
 - [ ] **Case studies** (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
 - [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.
@@ -49,7 +49,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] **Contact** (`id="contact"`, 5.10 and 8): `Contact.tsx` with the fields in `contactFormFields` from `src/content/contact.ts`, the details from `contact`, and `workingHours`. Placeholders stay visibly marked. Form sending (server-side validation, spam protection) is a separate task once the organization email exists; build the layout and form UI first.
 
 ### Phase 3: Polish
-- [ ] Motion (subtle, reduced-motion safe)
+- [ ] Site-wide motion system and transitions between sections (ambitious, reduced-motion safe)
 - [ ] Accessibility pass
 - [ ] Performance pass (images, Core Web Vitals)
 - [ ] SEO: metadata, Open Graph image, sitemap, robots, structured data

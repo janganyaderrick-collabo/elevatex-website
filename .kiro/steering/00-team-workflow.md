@@ -41,13 +41,25 @@ Example: `feat(hero): add gradient headline and CTAs [Derrick]`
 3. If the session settled a decision, record it in `docs/DECISIONS.md`.
 4. Commit and push to `main`.
 
-## 6. Using credits efficiently
+## 6. Quality over credits (founders' instruction, DECISIONS #16)
 
-- One clear task per session. Split large features into small tasks listed in `docs/HANDOFF.md`.
-- Read only the files the task needs. Do not re-read the whole repository.
-- Do not run the dev server or browser checks unless the task is visual and the founder asks for it. `lint` and `build` are the required checks.
-- Do not rewrite or refactor code outside the task.
-- If the task is unclear, ask one short question before starting work.
+The founders' aim is a masterpiece: a tech startup website unlike anything already built. Spending credits to reach that quality is approved. Do not hold back to save credits.
+
+- **Use your full strengths.** Explore bold, original design ideas: rich motion, scroll-driven storytelling, 3D and WebGL, shaders, generative visuals, micro-interactions, custom cursors, sound-free cinematic effects. Choose what serves the brand best, not what is cheapest to build.
+- **Propose, then build.** For each section, briefly present the most ambitious direction you recommend (and a safer alternative if useful), then build the chosen one to a finished, polished standard.
+- **Dependencies are allowed** when they raise the quality (for example Motion, GSAP, Three.js / React Three Fiber, Lenis). State the reason in the commit message and log entry.
+- **Verify visually, every time something visible or interactive changes.** Run the site in the sandbox and use the headless browser: take screenshots at mobile (390px), tablet (768px) and desktop (1440px), test clicks, scrolling, keyboard and reduced motion, and fix what you find before pushing. Iterate until it looks world-class, not just working.
+- **Improve freely.** If earlier work (including another founder's) holds the site back, improve it, and record what and why in the log entry (section 7).
+- **Read as much as you need**: the full requirements, the whole codebase, framework docs.
+- **Ask when it matters.** If a choice changes the brand direction, ask the founder first. Otherwise decide and note it in the log.
+
+### Quality guardrails (these make the masterpiece, they do not limit it)
+
+- **Truthful content:** the content integrity rules in `01-project-context.md` always apply. No invented clients, numbers, testimonials or awards.
+- **Fast:** heavy effects load lazily and never block the first view. Target Lighthouse performance 90+ on mobile and good Core Web Vitals.
+- **Accessible:** every effect has a `prefers-reduced-motion` fallback; text stays readable and AA-contrast; everything works with a keyboard.
+- **Works everywhere:** effects degrade gracefully on low-end phones and browsers without WebGL.
+- **One-page structure** (DECISIONS #15) and a passing `lint` and `build` before every push.
 
 ## 7. Respect other founders' work
 

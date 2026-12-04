@@ -35,4 +35,4 @@ docs/                   Requirements, handoff, worklog, decisions, team docs
 - Accessibility: semantic HTML, keyboard navigation, visible focus states, WCAG AA contrast.
 - Mobile-first: design for small phones first, then scale up.
 - Secrets: environment variables only. Document each one in `.env.example`, never commit `.env*` files.
-- No new dependency without a reason stated in the commit message and log entry.
+- Add any dependency that raises quality (animation, 3D, smooth scroll and similar). State the reason in the commit message and log entry, and load heavy libraries lazily (`next/dynamic`, dynamic `import()`).

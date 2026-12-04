@@ -16,6 +16,19 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · Quality over credits: remove limits on Kiro
+- **Task:** drop every rule that held Kiro back to save credits. The aim is a masterpiece, and spending credits to reach it is approved.
+- **Changed:**
+  - `.kiro/steering/00-team-workflow.md`: replaced "Using credits efficiently" with "Quality over credits".
+  - `01-project-context.md`: ambitious motion and 3D now welcome.
+  - `02-code-conventions.md`: quality dependencies allowed.
+  - `docs/HANDOFF.md`: Phase 2 aims for a masterpiece, including a real 3D ribbon "X" in the hero.
+  - `docs/DECISIONS.md`: added #16.
+- **Result:** no visible change; every future session follows the new quality bar.
+- **Check on production:** nothing to check.
+- **Decisions or assumptions:** kept as guardrails, because they are part of a masterpiece: truthful content, speed, accessibility, the one-page structure, and passing lint and build before every push.
+- **Left unfinished / next:** Hero section.
+
 ### 2026-12-04 · Derrick · Fix menu highlight for short sections
 - **Task:** fix the active menu highlight, which showed nothing after clicking About (desktop) and in the mobile menu.
 - **Changed:** `src/components/layout/Header.tsx`. Replaced the IntersectionObserver band with a scroll check: the current section is the last one whose top has reached the bottom of the sticky header, which is where menu clicks land.
