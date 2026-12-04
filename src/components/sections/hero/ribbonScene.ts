@@ -285,12 +285,14 @@ const RIBBON_FRAGMENT = /* glsl */ `
     vec3 R = reflect(-V, N);
     float spec = pow(max(R.y * 0.5 + 0.5, 0.0), 16.0) * 1.1 + pow(max(-R.x * 0.5 + 0.5, 0.0), 28.0) * 0.6;
     // Light streaks flowing along the ribbon.
-    float streak = pow(0.5 + 0.5 * sin((s * 2.4 - uTime * 0.28 + vStroke * 0.37) * 6.2831), 22.0);
+    // Broad, slow and gentle: narrow bright streaks read as flashes when they cross the
+    // ribbon overlap, where the light of both ribbons adds up.
+    float streak = pow(0.5 + 0.5 * sin((s * 1.6 - uTime * 0.16 + vStroke * 0.37) * 6.2831), 6.0);
 
     float hue = s * 0.85 + fres * 0.3 + uTime * 0.025 + vStroke * 0.33;
     vec3 col = palette(hue);
     vec3 c = col * (0.07 + 1.25 * fres + 1.1 * edge);
-    c += mix(col, vec3(1.0), 0.65) * (spec * (0.25 + fres) * 0.7 + streak * (0.25 + edge) * 0.4);
+    c += mix(col, vec3(1.0), 0.65) * (spec * (0.25 + fres) * 0.7 + streak * (0.25 + edge) * 0.22);
 
     // Bright drawing tip while a stroke is still growing.
     float growing = 1.0 - step(0.999, prog);
@@ -298,6 +300,10 @@ const RIBBON_FRAGMENT = /* glsl */ `
     c += mix(col, vec3(1.0), 0.35) * tip * 1.1;
 
     c *= 1.0 + uEnergy * 0.9;
+    // Soft highlight roll-off: keeps the glass look but stops peaks from blowing out to white
+    // (and triggering a bloom burst) where the two ribbons overlap.
+    float peak = max(max(c.r, c.g), c.b);
+    c *= 1.0 / (1.0 + max(peak - 0.55, 0.0) * 1.1);
     float taper = smoothstep(0.0, 0.035, s) * smoothstep(1.0, 0.965, s);
     // Analytic edge anti-aliasing: the bright rim sits right on the ribbon's border, so fade the
     // last ~1.5 screen pixels across the width. Removes the stair-stepping on thin, curved strokes.
@@ -562,22 +568,32 @@ export async function createRibbonScene(opts: RibbonSceneOptions): Promise<Ribbo
     ]);
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.35, 0.62));
+    composer.addPass(new UnrealBloomPass(new Vector2(1, 1), 0.38, 0.35, 0.7));
     composer.addPass(new OutputPass());
   }
 
   // Layout: place and scale the X to fit the anchor element's box.
   const base = { x: 0, y: 0, scale: 1 };
+  let sizedKey = "";
+  // `draw` is defined further down; it exists before resize() can run after startup.
+  let drawAfterResize: (() => void) | null = null;
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
-    renderer.setSize(w, h, false);
-    composer?.setSize(w, h);
-    composer?.setPixelRatio(dpr);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    auroraMat.uniforms.uRes.value.set(w * dpr, h * dpr);
+    // Resizing the drawing buffer wipes the canvas (even at the same size), which showed as a
+    // one-frame blank flash. Only resize when the size really changed, then redraw at once.
+    const key = `${Math.round(w * dpr)}x${Math.round(h * dpr)}@${dpr}`;
+    const bufferChanged = key !== sizedKey;
+    if (bufferChanged) {
+      sizedKey = key;
+      renderer.setSize(w, h, false);
+      composer?.setSize(w, h);
+      composer?.setPixelRatio(dpr);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      auroraMat.uniforms.uRes.value.set(w * dpr, h * dpr);
+    }
 
     const a = anchor.getBoundingClientRect();
     const upp = WORLD_HEIGHT / h; // world units per CSS pixel at z = 0
@@ -587,6 +603,7 @@ export async function createRibbonScene(opts: RibbonSceneOptions): Promise<Ribbo
     base.y = -(cy - h / 2) * upp;
     base.scale = (Math.min(a.width, a.height) * upp) / (X_SIZE * 1.35);
     auroraMat.uniforms.uFocus.value.set(cx / w, 1 - cy / h);
+    if (bufferChanged) drawAfterResize?.();
   };
   resize();
 
@@ -690,6 +707,10 @@ export async function createRibbonScene(opts: RibbonSceneOptions): Promise<Ribbo
     if (composer) composer.render();
     else renderer.render(scene, camera);
   };
+  // After a real buffer resize, redraw in the same frame so the wiped canvas is never shown.
+  drawAfterResize = () => {
+    if (!disposed) draw();
+  };
 
   // Compile shaders without blocking where the browser supports it.
   try {
@@ -727,6 +748,8 @@ export async function createRibbonScene(opts: RibbonSceneOptions): Promise<Ribbo
           composer = null;
           glowMat.uniforms.uGlow.value = 0.13;
         }
+        // Force the buffer update; resize() then redraws at once so no blank frame shows.
+        sizedKey = "";
         resize();
       }
     }
@@ -734,8 +757,9 @@ export async function createRibbonScene(opts: RibbonSceneOptions): Promise<Ribbo
   };
   const schedule = () => {
     const run = visible && onScreen && !reducedMotion && !disposed;
-    // Exposed for testing and debugging: "running" or "paused".
-    section.dataset.rendering = run ? "running" : "paused";
+    // Exposed for testing and debugging: "running" or "paused". Written only on change, not every frame.
+    const state = run ? "running" : "paused";
+    if (section.dataset.rendering !== state) section.dataset.rendering = state;
     if (!raf && run) raf = requestAnimationFrame(frame);
   };
   const renderOnce = () => {

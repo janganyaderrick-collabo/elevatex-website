@@ -16,6 +16,20 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · Hero: stop the repeating flash on the ribbon X
+- **Task:** the 3D X flashed every few seconds, paused, then flashed again.
+- **Cause:** bright light streaks travel along each ribbon (one every ~3.6 s). Where the two ribbons cross, both ribbons' light adds up, blows out to white and sets off a bloom burst. Measured on production with per-frame canvas samples: bursts of up to ~1,300 near-white pixels, plus smaller flickers at the crossing every few seconds afterwards.
+- **Changed:** `src/components/sections/hero/ribbonScene.ts`.
+  - **Streaks:** broader, slower (one every ~6 s) and about half as bright.
+  - **Highlight roll-off:** a soft roll-off in the ribbon shader keeps the glass look but stops peaks from turning white.
+  - **Bloom:** threshold raised slightly (0.62 to 0.7), so only real highlights glow.
+  - **Resize:** the canvas is resized only when its size really changes, and redrawn at once, so a resize can never show a blank frame.
+  - **Performance:** the render loop no longer writes a DOM attribute every frame.
+- **Result:** after the one intended glow when the X completes, the repeated flares are gone. Near-white pixels drop to 0–4 for the rest of a 35-second measurement, against up to 1,300 before.
+- **Check on production:** watch the desktop hero for 30 seconds after load.
+- **Decisions or assumptions:** kept the single soft "energize" glow when the X finishes drawing; it happens once per page load.
+- **Left unfinished / next:** real phone test.
+
 ### 2026-12-04 · Derrick · Hero polish: faster draw-in, smooth ribbon edges
 - **Task:** fix the issues from the review on a real GPU: the draw-in took too long on desktop, and the thin arc had jagged edges.
 - **Changed:** `src/components/sections/hero/ribbonScene.ts`.
