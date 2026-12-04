@@ -8,11 +8,26 @@
   --color-navy: #0b0f1a;
   --color-offwhite: #f8fafc;
 
+  /* Darkened gradient stops so white button text meets WCAG AA (plain indigo/purple fall just short). */
+  --color-primary-strong: color-mix(in oklab, var(--color-primary) 75%, var(--color-navy));
+  --color-accent-strong: color-mix(in oklab, var(--color-accent) 75%, var(--color-navy));
+  /* Subtle raised surface for cards on navy. */
+  --color-surface: color-mix(in oklab, var(--color-offwhite) 5%, var(--color-navy));
+
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
   color-scheme: dark;
+  /* Height of the sticky header. Sections use it so anchored headings land just below it. */
+  --header-height: 4.5rem;
+}
+
+/* Smooth anchor scrolling, only when the visitor has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
