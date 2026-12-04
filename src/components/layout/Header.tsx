@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { company } from "@/content/company";
 import { getInTouch, homeSections, menuItems, visibleSections } from "@/content/navigation";
-import poster from "../../../public/images/hero-ribbon-poster.png";
+import poster from "../../../public/images/hero-glass-poster.png";
 import { Wordmark } from "./Wordmark";
 
 const focusRing =

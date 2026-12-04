@@ -51,21 +51,63 @@ body {
    Hero
    --------------------------------------------------------------------------------------------- */
 
-/* Static aurora: first paint and backdrop until the WebGL scene fades in. Mirrors the shader. */
+/* Aurora backdrop behind the wordmark. The glass shader (glassScene.ts, backdrop()) computes the
+   same three gradients, so what the glass refracts matches what is around it. Keep both in sync. */
 .hero-backdrop {
   background:
-    radial-gradient(60% 45% at 50% 24%, color-mix(in oklab, var(--color-primary) 26%, transparent), transparent 70%),
-    radial-gradient(40% 30% at 70% 12%, color-mix(in oklab, var(--color-secondary) 14%, transparent), transparent 70%),
-    radial-gradient(45% 35% at 25% 18%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
+    radial-gradient(42% 38% at 76% 64%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 26% 20%, color-mix(in oklab, var(--color-secondary) 16%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 50% 42%, color-mix(in oklab, var(--color-primary) 30%, transparent), transparent 70%),
     var(--color-navy);
 }
-@media (min-width: 1024px) {
-  .hero-backdrop {
-    background:
-      radial-gradient(38% 55% at 74% 50%, color-mix(in oklab, var(--color-primary) 24%, transparent), transparent 70%),
-      radial-gradient(35% 30% at 62% 14%, color-mix(in oklab, var(--color-secondary) 12%, transparent), transparent 70%),
-      radial-gradient(30% 35% at 90% 30%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
-      var(--color-navy);
+
+/* The giant wordmark: nearly full width on every screen. */
+.hero-wordmark {
+  font-size: clamp(3.2rem, 15.6vw, 15rem);
+  white-space: nowrap;
+  /* Clip the letters while they rise from the line of light (room for the glyphs' overshoot). */
+  overflow: clip;
+  overflow-clip-margin: 0.04em;
+  padding-block: 0.06em 0.02em;
+}
+.hero-letter {
+  display: inline-block;
+  animation: hero-rise 1.05s cubic-bezier(0.16, 0.9, 0.24, 1) both;
+  animation-delay: calc(0.3s + var(--i) * 0.055s);
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+.hero-horizon {
+  background: linear-gradient(90deg, transparent, var(--color-secondary) 20%, var(--color-primary) 50%, var(--color-accent) 80%, transparent);
+  box-shadow: 0 0 14px 1px color-mix(in oklab, var(--color-secondary) 55%, transparent);
+  transform-origin: 50% 50%;
+  animation: hero-horizon 1.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes hero-horizon {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.22;
+  }
+}
+/* Headline, sentence and actions settle in just after the letters (transform only, so the text is
+   readable and clickable from the first frame). */
+.hero-fade {
+  animation: hero-settle 1s cubic-bezier(0.16, 0.9, 0.24, 1) 0.55s both;
+}
+@keyframes hero-settle {
+  from {
+    transform: translateY(14px);
   }
 }
 

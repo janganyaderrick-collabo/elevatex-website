@@ -31,7 +31,7 @@ The tokens are defined in `src/app/globals.css`. Use the Tailwind classes (`bg-n
 
 ## Visual style
 
-Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, glow and light effects. The signature visual is the glowing 3D ribbon "X". Ambitious motion, 3D and scroll-driven storytelling are welcome, always with a `prefers-reduced-motion` fallback and without hurting load speed. The palette and brand marks are fixed; everything else is open to bold ideas.
+Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, glow and light effects. The signature visual is the hero's "Liquid Glass Monolith": a liquid-glass X refracting the giant ELEVATEX wordmark, in a centred, layered composition rather than a text-left, image-right split. Ambitious motion, 3D and scroll-driven storytelling are welcome, always with a `prefers-reduced-motion` fallback and without hurting load speed. The palette and brand marks are fixed; everything else is open to bold ideas.
 
 ## Content integrity rules (non-negotiable)
 

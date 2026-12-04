@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * How the hero visual is shown (also written to data-visual on the hero <section>):
- *   loading  nothing yet; CSS aurora (desktop) or the poster image (phones) is on screen
- *   ready    live WebGL scene is on screen
- *   poster   poster image only (reduced motion, no WebGL, or no hardware GPU)
+ *   loading  nothing yet; the wordmark and aurora (desktop) or the poster glass (phones) are on screen
+ *   ready    live WebGL glass is on screen
+ *   poster   poster glass image only (reduced motion, no WebGL, or no hardware GPU)
  */
 type Status = "loading" | "ready" | "poster";
 
@@ -94,12 +94,39 @@ function whenIdle(cb: () => void): () => void {
 }
 
 /**
- * Hero background: full-bleed WebGL canvas (aurora + Living Ribbon X), loaded lazily.
- *   - Desktop with a hardware GPU: the X draws itself in, stroke by stroke.
- *   - Phones and tablets: the poster image shows at once, then the live scene crossfades in
- *     over it in the same pose.
+ * Phones and tablets: their poster already shows the glass, so the live scene (and the 3D library,
+ * the heaviest script on the page) waits for the first touch, scroll or key press, or 8 seconds.
+ * That keeps the page responsive while a phone is still loading.
+ */
+function whenEngaged(cb: () => void): () => void {
+  const events = ["pointerdown", "touchstart", "scroll", "wheel", "keydown"] as const;
+  let cancelIdle: (() => void) | undefined;
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    cleanup();
+    cancelIdle = whenIdle(cb);
+  };
+  const timer = setTimeout(go, 8000);
+  const cleanup = () => {
+    clearTimeout(timer);
+    events.forEach((e) => window.removeEventListener(e, go));
+  };
+  events.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
+  return () => {
+    cleanup();
+    cancelIdle?.();
+  };
+}
+
+/**
+ * The hero's 3D layer: a transparent WebGL canvas over the giant wordmark, drawing the liquid
+ * glass that refracts it (glassScene.ts). Loaded after the page has settled.
+ *   - Desktop with a hardware GPU: the glass forms as the X, then flows.
+ *   - Phones and tablets: the poster image shows at once; the live glass crossfades in after the
+ *     first touch or scroll (see whenEngaged).
  *   - Reduced motion, no WebGL, or a software-only GPU: the poster image only.
- * Also sets data-word on the section (0 | 1 | 2 | done) so the headline word lights up in step.
  *
  * URL switches for testing: `?hero-poster` renders the poster source (scripts/render-hero-poster.mjs);
  * `?hero-3d=force` runs the live scene on a software GPU, for headless screenshots.
@@ -111,7 +138,7 @@ export function HeroVisual() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = canvas?.closest("section");
-    const anchor = section?.querySelector<HTMLElement>("[data-ribbon-anchor]");
+    const anchor = section?.querySelector<HTMLElement>("[data-glass-anchor]");
     if (!canvas || !section || !anchor) return;
 
     let dispose: (() => void) | undefined;
@@ -123,15 +150,14 @@ export function HeroVisual() {
 
     const params = new URLSearchParams(window.location.search);
     const posterMode = params.has("hero-poster");
-    // Testing only: run the live scene even on a software GPU (headless browsers).
     const force3d = params.get("hero-3d") === "force";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion && !posterMode) {
       setVisual("poster");
       return;
     }
-    // Phones and tablets already show the poster; the live scene continues from the same pose.
-    const startComplete = !window.matchMedia("(min-width: 1024px)").matches;
+    // Phones and tablets already show the poster; the live glass continues from the same pose.
+    const startFormed = !window.matchMedia("(min-width: 1024px)").matches;
 
     const start = async () => {
       if (cancelled) return;
@@ -140,18 +166,15 @@ export function HeroVisual() {
         return;
       }
       if (cancelled) return;
-      import("./ribbonScene")
-        .then(({ createRibbonScene }) =>
-          createRibbonScene({
+      import("./glassScene")
+        .then(({ createGlassScene }) =>
+          createGlassScene({
             canvas,
-            anchor,
             section,
+            anchor,
             reducedMotion,
-            startComplete,
+            startFormed,
             posterMode,
-            onWord: (i) => {
-              section.dataset.word = i >= 3 ? "done" : String(i);
-            },
             onReady: () => {
               if (!cancelled) setVisual("ready");
             },
@@ -166,7 +189,9 @@ export function HeroVisual() {
         });
     };
 
-    const cancelIdle = posterMode ? (void start(), () => {}) : whenIdle(() => void start());
+    const cancelIdle = posterMode
+      ? (void start(), () => {})
+      : (startFormed ? whenEngaged : whenIdle)(() => void start());
     return () => {
       cancelled = true;
       cancelIdle();
@@ -178,8 +203,7 @@ export function HeroVisual() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      // pan-y keeps vertical page scrolling native on touch screens; horizontal drag spins the X.
-      className={`absolute inset-0 h-full w-full touch-pan-y transition-opacity duration-1000 ease-out ${
+      className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700 ease-out ${
         status === "ready" ? "opacity-100" : "opacity-0"
       }`}
     />

@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-04, by Derrick (Living Ribbon hero and floating capsule navigation)
+**Last updated:** 2026-12-04, by Derrick (new hero: Liquid Glass Monolith)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -10,11 +10,20 @@ Read this first when you start a session. Update it at the end of every session.
 
 The site is a **one-page website** (DECISIONS #15).
 - **Header** (`src/components/layout/Header.tsx`): a floating glass capsule. A gradient pill glides to the section on screen and a reading-progress line fills as you scroll. The capsule hides on scroll down and returns on scroll up. Phones and tablets get a full-screen menu.
-- **Hero** (`src/components/sections/hero/`): finished. "ElevateX" lockup, the headline as the only `h1`, the two buttons, and the Living Ribbon X. The X is a WebGL glass ribbon drawn over a shader aurora, and its three strokes draw in step with "Innovate. Build. Elevate.".
+- **Hero** (`src/components/sections/hero/`): finished, "Liquid Glass Monolith". A centred, layered composition on every screen size:
+  - **Wordmark:** a giant full-width ELEVATEX (real HTML text) rises from a line of light.
+  - **Glass:** a WebGL liquid-glass X floats in front of the wordmark and refracts the letters behind it. It forms as the X, melts into a flowing knot, and flows back into the X every 11 seconds.
+  - **Text and actions:** the headline (the only `h1`), the supporting sentence and the two buttons sit along the bottom.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
 **Hero notes for whoever touches it next:**
-- The 3D loads only after the page has loaded. Without a hardware GPU, or with reduced motion, visitors see the poster image `public/images/hero-ribbon-poster.png` instead. That image is a frame of the same scene. If you change the ribbon's shape or colours, re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script).
+- **How the 3D loads:**
+  - Desktop loads the 3D after the page has loaded.
+  - Phones and tablets show the poster at once and load the live glass after the first touch or scroll, or after 8 seconds. This keeps mobile Lighthouse at about 95.
+  - Without a hardware GPU, or with reduced motion, visitors see the poster image `public/images/hero-glass-poster.png`, semi-transparent glass with the real wordmark showing through.
+- **If you change the glass shape or colours:** re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script).
+- **Two places to keep in sync:** the glass shader's `backdrop()` in `glassScene.ts` mirrors `.hero-backdrop` in `globals.css`. Change them together.
+- **What the glass refracts:** elements marked `data-refract-text`, drawn from their live position on screen.
 - The space under the hero buttons is reserved for the social proof row. Pass it through the `socialProof` prop of `<Hero />` in `src/app/page.tsx`.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
@@ -73,5 +82,6 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Environment setup: Next.js scaffold, brand tokens, steering rules, team docs (Derrick)
 - [x] Production URL added to this file (Derrick)
 - [x] Phase 1 foundation: content files, UI blocks, header, footer, homepage shell, one-page rule (Derrick)
-- [x] Hero: Living Ribbon X with shader aurora, synced headline, poster fallback (Derrick, 2026-12-04)
+- [x] Hero: Living Ribbon X with shader aurora, synced headline, poster fallback (Derrick, 2026-12-04), replaced the same day by:
+- [x] Hero: Liquid Glass Monolith, a full-width wordmark refracted by a liquid-glass X, with a centred layout on all screens (Derrick, 2026-12-04)
 - [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)

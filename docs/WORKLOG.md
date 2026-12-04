@@ -16,6 +16,36 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · New hero: Liquid Glass Monolith
+- **Task:** replace the text-left, X-right hero with a modern, centred 3D composition that looks right on phones and computers.
+- **Changed:**
+  - `src/components/sections/hero/Hero.tsx`: new layered layout.
+  - `glassScene.ts`: new, the WebGL glass.
+  - `HeroVisual.tsx`: loads the glass.
+  - `globals.css`: backdrop, letter rise, line of light.
+  - `public/images/hero-glass-poster.png`: new poster.
+  - `scripts/render-hero-poster.mjs`: updated for the glass.
+  - Removed `ribbonScene.ts` and the ribbon poster.
+  - The mobile menu background now uses the glass poster.
+- **Result:**
+  - **Opening:** a line of light draws across, the giant ELEVATEX rises from it letter by letter, and a liquid-glass X forms in front of the wordmark.
+  - **Refraction:** the glass bends the real letters behind it, with chromatic fringes.
+  - **Motion:** it melts into a flowing knot, flows back into the X every 11 seconds, tilts towards the mouse, can be spun with a finger drag, and drifts and fades on scroll.
+  - **Layout:** the headline, sentence and buttons sit along the bottom.
+- **Check on production:** the hero at 1440, 768 and 390 px; watch for 15 seconds, move the mouse, scroll.
+- **Verified locally on a real GPU:**
+  - **Screenshots:** 1440, 768 and 390 px, with motion on and reduced.
+  - **Menu checks:** all 10 pass.
+  - **Lighthouse mobile:** performance 95 / 82 / 95, accessibility, best practices and SEO 100, CLS 0.
+  - **Errors:** no console errors.
+- **Decisions or assumptions:**
+  - **Wordmark:** stays one line on phones too (not split around the glass), because it reads better at that size.
+  - **Phone loading:** phones and tablets load the live glass after the first touch or scroll (or 8 s). The poster already shows the same X, and this took mobile Lighthouse from about 73 to about 95.
+  - **Effects:** no post-processing bloom (glow is built into the glass shader), so there are no bloom flashes.
+- **Left unfinished / next:**
+  - Test on real phones.
+  - The "glass flows into the Services section" idea needs the Services section first.
+
 ### 2026-12-04 · Derrick · Hero: stop the repeating flash on the ribbon X
 - **Task:** the 3D X flashed every few seconds, paused, then flashed again.
 - **Cause:** bright light streaks travel along each ribbon (one every ~3.6 s). Where the two ribbons cross, both ribbons' light adds up, blows out to white and sets off a bloom burst. Measured on production with per-frame canvas samples: bursts of up to ~1,300 near-white pixels, plus smaller flickers at the crossing every few seconds afterwards.
