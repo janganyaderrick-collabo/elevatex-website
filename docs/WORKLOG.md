@@ -16,6 +16,76 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · Living Ribbon hero and floating capsule navigation
+- **Task:**
+  - Build the hero, using direction A (Living Ribbon) plus the shader aurora from direction C.
+  - Redesign the navigation to match it.
+  - Derrick was offline, so Kiro made the design calls below without him.
+- **Changed:**
+  - **Hero:** `src/components/sections/hero/` holds three files:
+    - `Hero.tsx`: layout and text.
+    - `HeroVisual.tsx`: loading, the GPU check and the fallbacks.
+    - `ribbonScene.ts`: the Three.js scene and shaders.
+  - **Poster:** `public/images/hero-ribbon-poster.png` and `scripts/render-hero-poster.mjs`.
+  - **Header and wordmark:** `src/components/layout/Header.tsx` was rewritten. It is my own Phase 1 header, replaced by the capsule design. `Wordmark.tsx` gained a glint.
+  - **Global styles:** `src/app/globals.css` has new hero and nav styles, and `--header-height` is now 5.5rem.
+  - **Config and content:**
+    - `next.config.ts` serves AVIF images first.
+    - `src/content/company.ts` has a new `hero` block.
+    - The Privacy and Terms pages have top padding for the fixed header.
+- **New dependencies:**
+  - `three` and `@types/three`, for the real-time 3D ribbon and aurora.
+  - I chose vanilla Three.js over React Three Fiber, which the proposal named. It gives a smaller bundle and direct control of the render loop (pausing, adaptive quality).
+  - Bloom loads from `three/addons` only on capable desktops.
+- **Result (production):**
+  - **Desktop with a GPU:** the X draws itself in three strokes, timed with "Innovate. Build. Elevate.". It then turns slowly, breathes, and tilts toward the mouse.
+  - **Phones and tablets:** the poster shows at once and the live scene fades in over it in the same pose. A horizontal finger drag on the X spins it, and vertical scrolling is never blocked.
+  - **Header:** a floating glass capsule with a gliding indicator, a reading-progress line, magnetic links, a living gradient border on "Get in Touch", a glint on the wordmark X, and hide on scroll down / show on scroll up. Below 1024px it becomes a full-screen menu.
+- **Check on production:**
+  1. **Desktop, motion on:** load the home page and watch the draw-in with the headline words lighting up. Move the mouse to tilt the X.
+  2. **Desktop, scrolling:** scroll down and the X drifts up and fades while the header hides. Scroll up a little and the header returns. Click each menu item: the pill glides, the page scrolls and the URL changes.
+  3. **Phone:** open the menu. Links appear one after another. Tapping one closes the menu and scrolls, and Escape closes it.
+  4. **Reduced motion on:** the static poster shows, and scrolling jumps.
+  5. **Shared link:** `/#services` opens at Services with the header visible.
+- **Checks run in the sandbox:**
+  - **Screenshots:** 390, 768 and 1440 px, with motion on and reduced. Final set in `.kiro/artifacts/screenshots/`: `hero-*-final.png` and `nav-*-final.png`.
+  - **Automated hero checks:**
+    - Headline word sync.
+    - The scene pauses when the hero is off-screen and resumes on return.
+    - A single `h1`.
+    - The buttons can be clicked before the 3D loads.
+  - **Automated header checks:**
+    - Active highlight, URL hash and the scroll offset under the header.
+    - Hide and show on scroll, and the header showing when keyboard focus enters it.
+    - Wordmark back to top, and deep links.
+    - Magnetic hover.
+    - Mobile menu: focus moves to the first link, Tab stays inside, and Escape returns focus to the menu button.
+    - Tapping a link closes the menu, scrolls, and unlocks page scroll.
+  - **Lighthouse mobile, last 5 runs:** Performance 99, 99, 99, 94, 92. Accessibility 100. Best Practices 100. SEO 100. Single runs vary by about 10 points in this sandbox; the pre-hero baseline also dipped to 90 on one run in three.
+- **Decisions or assumptions (please review on production):**
+  1. **Brand lockup:** "ElevateX" large with a gradient X, plus "TECHNOLOGIES" in wide spaced capitals under it, as in the logo (requirements 2.1). The headline "Innovate. Build. Elevate." is the only `h1`.
+  2. **The X:** two twisting glass-ribbon strokes plus a third, finer arc that rises around the X. The draw-in maps them to Innovate, Build and Elevate, and an energy pulse plays when the X completes. After the sequence, "Elevate." stays in the brand gradient. That is also the state without 3D.
+  3. **Material:** additive "liquid light" shading (fresnel edges, iridescent indigo, cyan and purple, flowing specular streaks, a soft halo). The bloom was tuned down after the first desktop render blew the X out to white. I had no internet browsing in the sandbox, so I compared against my own knowledge of award-winning 3D sites, not live references.
+  4. **Who gets the live scene:** devices whose WebGL runs on a software GPU (no graphics hardware) get the poster, not the live scene. Rendering on the CPU blocked the main thread for 1–4 s in tests. Lighthouse runs on such a GPU, so its scores measure the poster version. Real phones and laptops with a GPU get the live scene after page load. The GPU check runs in a Web Worker so it never blocks the page.
+  5. **Phones and tablets skip the draw-in.** They start from the finished X so the scene can fade in seamlessly over the poster.
+  6. **Quality limits on small and low-power devices:** pixel ratio capped at 1.25 (1.75 on desktop), fewer ribbon segments, no bloom, and a lighter aurora. If the first frames are slow, the pixel ratio drops to 1 and bloom turns off. Rendering stops when the hero is off-screen or the tab is hidden.
+  7. **Device tilt (gyroscope) not used.** iPhones require a permission prompt for it. Phones use finger drag instead.
+  8. **Reduced motion:** the poster image only, with no 3D loaded at all.
+  9. **Layout:** the hero fills the screen. The ribbon is on the right on desktop and above the text on phones and tablets. The space under the buttons is reserved for social proof.
+  10. **Removed for speed:** a constant colour drift on the big hero X, and a blurred-glass effect on the "Explore Our Work" button. Each cost 1 s or more of Lighthouse blocking time.
+  11. **Menu breakpoint:** the full menu shows in the capsule from 1024px. Below that, including 768px tablets, it uses the full-screen menu, because the five links plus the button were cramped in the capsule at tablet width.
+  12. **Capsule styling:** "more glass" on scroll means the frosted blur turns on only after scrolling, and the capsule tightens from 64px to 56px. Its border is a fine line with a brand-gradient highlight along the top edge. A masked gradient ring and a large glow shadow were dropped: together they cost about 0.8 s of Lighthouse blocking time.
+  13. **Living border on "Get in Touch":** a rotating conic gradient behind the fill, using transform only. Reduced motion stops it.
+  14. **Hide and show rules:** the header hides after scrolling down past 120px and returns on scrolling up. It stays visible during menu-click scrolls, while a shared link scrolls on load, on back/forward, and whenever keyboard focus is inside it.
+  15. **Scroll offset:** `--header-height` is now 5.5rem, so anchored sections land below the floating capsule.
+  16. **Mobile menu taps:** links close the menu first, then scroll with JavaScript and add the `#section` to the URL. The browser's native jump would have fired while page scroll was still locked.
+  17. **Mobile menu background:** the menu shows the ribbon poster faintly in the background, and the active section is in the brand gradient. Links are numbered 01–05 as a design detail.
+  18. **New file layout:** the hero lives in a `hero/` subfolder under `sections/`, because it has three files.
+- **Left unfinished / next:**
+  - **Social proof row:** handoff updated with how to place it in the hero.
+  - **Live 3D on real devices is unchecked:** the sandbox only has a software GPU, so the 3D was screenshotted with `?hero-3d=force`. Please check frame rate and battery feel on a real mid-range Android phone and an iPhone.
+  - **Possible future upgrade:** an SVG logo lockup, once `public/brand/` has the files.
+
 ### 2026-12-04 · Derrick · Quality over credits: remove limits on Kiro
 - **Task:** drop every rule that held Kiro back to save credits. The aim is a masterpiece, and spending credits to reach it is approved.
 - **Changed:**

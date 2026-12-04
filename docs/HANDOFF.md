@@ -2,13 +2,21 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-03, by Derrick (Phase 1 foundation built)
+**Last updated:** 2026-12-04, by Derrick (Living Ribbon hero and floating capsule navigation)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
 ## Current state
 
-The site frame is built as a **one-page website** (DECISIONS #15): sticky header with smooth-scrolling menu and active-section highlight, footer, and the homepage shell with every section anchored in order and showing only its heading. All approved copy lives in `src/content/`. UI blocks are in `src/components/ui/`. Privacy and Terms are one-line placeholder pages. Testimonials is hidden (`hidden: true` in `src/content/navigation.ts`). No section content (hero visual, cards, forms) is built yet.
+The site is a **one-page website** (DECISIONS #15).
+- **Header** (`src/components/layout/Header.tsx`): a floating glass capsule. A gradient pill glides to the section on screen and a reading-progress line fills as you scroll. The capsule hides on scroll down and returns on scroll up. Phones and tablets get a full-screen menu.
+- **Hero** (`src/components/sections/hero/`): finished. "ElevateX" lockup, the headline as the only `h1`, the two buttons, and the Living Ribbon X. The X is a WebGL glass ribbon drawn over a shader aurora, and its three strokes draw in step with "Innovate. Build. Elevate.".
+- **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
+
+**Hero notes for whoever touches it next:**
+- The 3D loads only after the page has loaded. Without a hardware GPU, or with reduced motion, visitors see the poster image `public/images/hero-ribbon-poster.png` instead. That image is a frame of the same scene. If you change the ribbon's shape or colours, re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script).
+- The space under the hero buttons is reserved for the social proof row. Pass it through the `socialProof` prop of `<Hero />` in `src/app/page.tsx`.
+- Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
 **How a section task works:** create `src/components/sections/<Name>.tsx`, then in `src/app/page.tsx` replace that section's placeholder `<Section>` with it. Keep the same `id` and heading id so the menu, anchors and active highlight keep working. Use `Section`, `SectionHeading`, `Card` and `Button` from `src/components/ui/`, and read all text from `src/content/`. Never add new routes (one-page rule).
 
@@ -29,7 +37,7 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 - [ ] Add logo files to `public/brand/` (SVG, dark and white versions, icon mark), then swap the text `Wordmark` in `src/components/layout/Wordmark.tsx` for the logo
 - [x] Choose and set the typeface: Plus Jakarta Sans, self-hosted (Setup 2; DECISIONS #13 still open)
 - [x] Build `ui/` basics: Button, Container, Section, SectionHeading, Card (Derrick)
-- [x] Build Header with navigation and "Get in Touch" button (Derrick)
+- [x] Build Header with navigation and "Get in Touch" button (Derrick; redesigned 2026-12-04 as the floating glass capsule)
 - [x] Build Footer (Derrick)
 - [x] Move all copy from the requirements into `src/content/` (Derrick)
 - [x] Homepage shell, Privacy and Terms placeholder pages (Derrick)
@@ -37,8 +45,7 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 ### Phase 2: Homepage sections
 Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/page.tsx` for the matching placeholder, keep the section `id` unchanged, read text only from `src/content/`. Check the requirements section named in brackets before starting. Add no routes. The component names below are a starting point: aim for a masterpiece, not the minimum (see `.kiro/steering/00-team-workflow.md` section 6). Propose a bold direction, build it fully with motion and effects, and verify it with screenshots at mobile, tablet and desktop before pushing.
 
-- [ ] **Hero** (`id="home"`, requirements 5.1): `Hero.tsx` using `company.tagline`, `company.positioning`, `company.primaryAction` (Start a Project, link to `/#contact`) and `company.secondaryAction` (Explore Our Work, link to `/#case-studies`) via `Button` (primary and secondary). Keep the single `h1`. Build the signature glowing 3D ribbon "X" as a real interactive visual (for example WebGL / React Three Fiber or an advanced SVG/canvas effect), with a lightweight fallback for reduced motion and devices without WebGL.
-- [ ] **Social proof** (`id="social-proof"`, 5.2, DECISION #1): `SocialProof.tsx` showing the heading "Technologies and platforms we work with" and a row of names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers.
+- [ ] **Social proof** (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
 - [ ] **Services** (`id="services"`, 5.3, DECISION #3): `Services.tsx` with one `Card` per entry in `src/content/services.ts` (name, summary), and `websiteCareNote` as an extra line under Web Development. Give each service an original visual built in code (animated UI mockup, workflow diagram, dashboard and so on) matching its `visualExample`; use real screenshots where they exist.
 - [ ] **Process** (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
 - [ ] **Case studies** (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
@@ -51,7 +58,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 ### Phase 3: Polish
 - [ ] Site-wide motion system and transitions between sections (ambitious, reduced-motion safe)
 - [ ] Accessibility pass
-- [ ] Performance pass (images, Core Web Vitals)
+- [ ] Performance pass (images, Core Web Vitals). Baseline on 2026-12-04, Lighthouse mobile in the sandbox: Performance 92–99, Accessibility 100. Re-run it after each big section.
 - [ ] SEO: metadata, Open Graph image, sitemap, robots, structured data
 - [ ] Privacy Policy and Terms pages
 - [ ] Analytics
@@ -66,3 +73,5 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Environment setup: Next.js scaffold, brand tokens, steering rules, team docs (Derrick)
 - [x] Production URL added to this file (Derrick)
 - [x] Phase 1 foundation: content files, UI blocks, header, footer, homepage shell, one-page rule (Derrick)
+- [x] Hero: Living Ribbon X with shader aurora, synced headline, poster fallback (Derrick, 2026-12-04)
+- [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)
