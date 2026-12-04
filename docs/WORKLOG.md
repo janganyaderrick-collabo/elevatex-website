@@ -16,6 +16,22 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Header: sticky everywhere, full-width bar on desktop
+- **Task:** make the header stay at the top while scrolling, and give desktop and laptop screens a bar that runs from one edge of the screen to the other. Chosen from three samples (A midnight bar, B daylight glass, C clear then midnight): C.
+- **Changed:**
+  - `src/components/layout/Header.tsx`: removed the hide-on-scroll logic (the header now stays at the top on every screen size); on 1024 px and wider the capsule becomes a full-width grid bar (logo left, links centred, "Get in Touch" right).
+  - `src/app/globals.css`: desktop bar styles (bottom hairline, brand-gradient line, clear top state with navy text, dark navy glass after scrolling).
+- **Result:**
+  - **Desktop and laptop:** full-width bar, 72 px at the top of the page and 64 px after scrolling. Clear over the light hero at the top, dark navy glass with light text once you scroll. The reading-progress line runs the full width.
+  - **Phones and tablets:** the same capsule and full-screen menu as before, now sticky too.
+- **Check on production:** scroll the page down and back up at desktop width and on a phone; the header should never leave the top.
+- **Verified locally:**
+  - **Sticky test:** at 1440, 1024, 768 and 390 px the header stays at the top after scrolling down and back up; on 1024 px and wider it spans the full width.
+  - **Menu checks:** all 10 pass.
+  - **Lighthouse:** mobile performance 94, accessibility 100 (colour contrast passes, including the navy links on the clear bar), CLS 0.
+  - **Errors:** no console errors.
+- **Decisions or assumptions:** phones are sticky too (Derrick's request).
+- **Left unfinished / next:** Lighthouse desktop scores performance 75: building the cube scene on desktop blocks the page for about 0.6 s about a second after load (from the hero, not the header). Worth a dedicated performance pass.
 ### 2026-12-05 · Derrick · New hero: Obsidian Core cube on the studio brand floor
 - **Task:** replace the Liquid Glass Monolith (not approved) with a black tech cube carrying the X emblem, turning on one axis, with a curated brand background and a better display font. Chosen from side-by-side samples: Studio background, Unbounded font, letter style B, brand floor A.
 - **Changed:**

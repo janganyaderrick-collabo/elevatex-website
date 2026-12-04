@@ -2,14 +2,17 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (new hero: Obsidian Core cube on the studio brand floor)
+**Last updated:** 2026-12-05, by Derrick (sticky full-width desktop header)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
 ## Current state
 
 The site is a **one-page website** (DECISIONS #15).
-- **Header** (`src/components/layout/Header.tsx`): a floating glass capsule. A gradient pill glides to the section on screen and a reading-progress line fills as you scroll. The capsule hides on scroll down and returns on scroll up. Phones and tablets get a full-screen menu.
+- **Header** (`src/components/layout/Header.tsx`): sticky on every screen size; it always stays at the top and never hides on scroll.
+  - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. At the top of the page the bar is clear with navy text on the light hero; once you scroll it fills to dark navy glass with light text. A faint brand-gradient line and the reading-progress line run along its bottom edge.
+  - **Phones and tablets:** the floating dark capsule with the full-screen menu.
+  - **On both:** a gradient pill glides to the section on screen.
 - **Hero** (`src/components/sections/hero/`): finished, "Obsidian Core" on the Studio background. A centred, layered composition on every screen size:
   - **Background:** a light off-white studio (`.hero-studio`). The 3D floor under the cube adds a faint blueprint grid, a brand-coloured glow and circuit traces with light pulses running outwards.
   - **Cube:** a large black cube in the centre with engraved circuit traces and the X emblem on its front and back faces. It turns steadily on its vertical axis and never moves.
@@ -89,3 +92,4 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Hero: Liquid Glass Monolith, a full-width wordmark refracted by a liquid-glass X, with a centred layout on all screens (Derrick, 2026-12-04), replaced by:
 - [x] Hero: Obsidian Core, a turning black cube with the X emblem and 3D ELEVATE letters on a light studio brand floor (Derrick, 2026-12-05)
 - [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)
+- [x] Header: sticky on all screens; full-width desktop bar, clear at the top then dark navy glass (Derrick, 2026-12-05)

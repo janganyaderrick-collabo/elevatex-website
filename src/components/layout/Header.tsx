@@ -30,8 +30,10 @@ function headerOffset(): number {
 type Indicator = { x: number; width: number; visible: boolean; animate: boolean };
 
 /**
- * Floating glass capsule header (one-page site, DECISIONS #15).
- *  - Tightens and gains more glass once the page scrolls; hides on scroll down, returns on scroll up.
+ * Site header (one-page site, DECISIONS #15). Sticky on every screen size: it always stays at the top.
+ *  - Desktop and laptop (1024px and wider): a full-width bar. Clear over the top of the light hero,
+ *    with dark text; once the page scrolls it fills to the dark navy glass bar.
+ *  - Phones and tablets: a floating dark capsule that tightens and gains more glass on scroll.
  *  - A gradient pill glides between menu items to show the section on screen.
  *  - A thin brand-gradient line fills as the page is read.
  *  - Phones and tablets: a full-screen menu with large links that appear one after another.
@@ -39,7 +41,6 @@ type Indicator = { x: number; width: number; visible: boolean; animate: boolean 
  */
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [indicator, setIndicator] = useState<Indicator>({
@@ -49,33 +50,26 @@ export function Header() {
     animate: false,
   });
 
-  const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>());
   const overlayRef = useRef<HTMLDivElement>(null);
-  // While a menu click is scrolling the page, keep the header visible and the target highlighted.
+  // While a menu click is scrolling the page, keep its target highlighted.
   const lockRef = useRef<{ until: number; target: string | null }>({ until: 0, target: null });
-  const focusWithinRef = useRef(false);
 
   const lockForScroll = useCallback((target: string | null) => {
     lockRef.current = { until: performance.now() + 1400, target };
-    setHidden(false);
     if (target) setActiveId(menuIdFor(target));
   }, []);
 
-  // One scroll handler: glass state, hide/show, progress line, active section.
+  // One scroll handler: glass state, progress line, active section. The header itself always stays
+  // at the top of the screen (sticky on every screen size).
   useEffect(() => {
     const elements = visibleSections
       .map((s) => document.getElementById(s.id))
       .filter((el): el is HTMLElement => el !== null);
     let frame = 0;
-    let lastY = window.scrollY;
-    // The first reading (for example a shared /#services link) is not a scroll direction.
-    let first = true;
-    // A shared link such as /#services scrolls on load: keep the header visible during it.
-    if (window.location.hash) lockRef.current = { until: performance.now() + 1500, target: null };
     let offset = headerOffset();
 
     const update = () => {
@@ -87,16 +81,7 @@ export function Header() {
       }
       setScrolled(y > 12);
 
-      const locked = performance.now() < lockRef.current.until;
-      if (first || locked) lastY = y;
-      first = false;
-      const dy = y - lastY;
-      if (y < 120 || locked || focusWithinRef.current) setHidden(false);
-      else if (dy > 6) setHidden(true);
-      else if (dy < -6) setHidden(false);
-      if (Math.abs(dy) > 6 || y < 120) lastY = y;
-
-      if (locked && lockRef.current.target) return;
+      if (performance.now() < lockRef.current.until && lockRef.current.target) return;
       // Current section: the last one whose top has reached the header line.
       const line = offset + 8;
       let current = elements[0];
@@ -112,15 +97,7 @@ export function Header() {
       offset = headerOffset();
       onScroll();
     };
-    // Back/forward between sections, or a hash change: show the header at the new position.
-    const onHashChange = () => {
-      lockRef.current = { until: performance.now() + 1400, target: null };
-      lastY = window.scrollY;
-      setHidden(false);
-    };
     const onScrollEnd = () => {
-      // A menu-click scroll (instant with reduced motion) must not count as scrolling down.
-      if (lockRef.current.until) lastY = window.scrollY;
       lockRef.current.until = 0;
       lockRef.current.target = null;
       onScroll();
@@ -130,34 +107,11 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("scrollend", onScrollEnd);
-    window.addEventListener("hashchange", onHashChange);
-    window.addEventListener("popstate", onHashChange);
     return () => {
-      window.removeEventListener("hashchange", onHashChange);
-      window.removeEventListener("popstate", onHashChange);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scrollend", onScrollEnd);
-    };
-  }, []);
-
-  // Keep the header visible while keyboard focus is inside it.
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const onIn = () => {
-      focusWithinRef.current = true;
-      setHidden(false);
-    };
-    const onOut = (e: FocusEvent) => {
-      if (!el.contains(e.relatedTarget as Node | null)) focusWithinRef.current = false;
-    };
-    el.addEventListener("focusin", onIn);
-    el.addEventListener("focusout", onOut);
-    return () => {
-      el.removeEventListener("focusin", onIn);
-      el.removeEventListener("focusout", onOut);
     };
   }, []);
 
@@ -269,19 +223,15 @@ export function Header() {
   const showGlass = scrolled || open;
 
   return (
-    // The header itself has no transform, so the fixed full-screen menu inside it stays
-    // positioned against the viewport. Only the capsule wrapper slides away on scroll.
-    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-50">
-      <div
-        className={`pt-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:pt-4 ${
-          hidden && !open ? "-translate-y-[130%]" : "translate-y-0"
-        }`}
-      >
+    // The header has no transform, so the fixed full-screen menu inside it stays positioned
+    // against the viewport.
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <div className="pt-3 sm:pt-4 lg:pt-0">
         <div
-          className={`nav-capsule pointer-events-auto relative mx-auto flex items-center justify-between gap-4 rounded-full transition-[max-width,height,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`nav-capsule pointer-events-auto relative mx-auto flex items-center justify-between gap-4 rounded-full transition-[max-width,height,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:max-w-none lg:grid-cols-[1fr_auto_1fr] lg:rounded-none lg:pr-12 lg:pl-12 ${
             showGlass
-              ? "nav-capsule--glass h-14 max-w-[min(60rem,calc(100%-1.5rem))] pr-2 pl-5"
-              : "h-16 max-w-[min(72rem,calc(100%-1.5rem))] pr-2.5 pl-6"
+              ? "nav-capsule--glass h-14 max-w-[min(60rem,calc(100%-1.5rem))] pr-2 pl-5 lg:h-16"
+              : "h-16 max-w-[min(72rem,calc(100%-1.5rem))] pr-2.5 pl-6 lg:h-[4.5rem]"
           }`}
         >
           {/* Plain anchor on purpose: native smooth scroll to the top and hash update (DECISIONS #15). */}
@@ -289,7 +239,7 @@ export function Header() {
           <a
             href="/#home"
             aria-label={`${company.name}, back to top`}
-            className={`relative z-10 rounded-md ${focusRing}`}
+            className={`nav-logo relative z-10 rounded-md lg:justify-self-start ${focusRing}`}
             onClick={() => {
               lockForScroll("home");
               setOpen(false);
@@ -334,7 +284,7 @@ export function Header() {
             </div>
           </nav>
 
-          <div className="relative z-10 flex items-center gap-2">
+          <div className="relative z-10 flex items-center gap-2 lg:justify-self-end">
             <a
               href={`/#${getInTouch.sectionId}`}
               onClick={() => lockForScroll(getInTouch.sectionId)}
@@ -389,16 +339,16 @@ export function Header() {
           {/* Fine gradient highlight along the top edge. */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-secondary/70 to-transparent"
+          className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-secondary/70 to-transparent lg:hidden"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -top-px right-1/2 left-14 h-px bg-gradient-to-r from-transparent to-accent/60"
+          className="pointer-events-none absolute -top-px right-1/2 left-14 h-px bg-gradient-to-r from-transparent to-accent/60 lg:hidden"
         />
         {/* Reading progress. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 bottom-0 h-px overflow-hidden rounded-full"
+            className="pointer-events-none absolute inset-x-6 bottom-0 h-px overflow-hidden rounded-full lg:inset-x-0 lg:-bottom-px lg:h-0.5 lg:rounded-none"
           >
             <span
               ref={progressRef}
