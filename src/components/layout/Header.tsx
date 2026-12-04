@@ -28,36 +28,46 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const closeMenu = useCallback((returnFocus: boolean) => {
     setOpen(false);
     if (returnFocus) toggleRef.current?.focus();
   }, []);
 
-  // Translucent blur background once the page has scrolled.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Highlight the menu item for the section in the middle band of the viewport.
+  // On scroll: blur background once scrolled, and highlight the menu item for the current section.
+  // The current section is the last one whose top has reached the bottom of the sticky header,
+  // which is exactly where menu clicks land. Works for short and tall sections on any screen size
+  // (a narrow IntersectionObserver band skipped short sections).
   useEffect(() => {
     const elements = visibleSections
       .map((s) => document.getElementById(s.id))
       .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveId(menuIdFor(entry.target.id));
-        }
-      },
-      { rootMargin: "-40% 0px -55% 0px" },
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 8);
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
+      const line = headerBottom + 8;
+      let current = elements[0];
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= line) current = el;
+      }
+      setActiveId(current ? menuIdFor(current.id) : null);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   // Escape closes the mobile menu and returns focus to the menu button.
@@ -93,6 +103,7 @@ export function Header() {
 
   return (
     <header
+      ref={headerRef}
       onBlurCapture={onBlurCapture}
       className={`sticky top-0 z-50 h-[var(--header-height)] border-b transition-colors duration-200 ${
         scrolled || open

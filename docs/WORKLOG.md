@@ -16,6 +16,14 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-04 · Derrick · Fix menu highlight for short sections
+- **Task:** fix the active menu highlight, which showed nothing after clicking About (desktop) and in the mobile menu.
+- **Changed:** `src/components/layout/Header.tsx`. Replaced the IntersectionObserver band with a scroll check: the current section is the last one whose top has reached the bottom of the sticky header, which is where menu clicks land.
+- **Result:** every menu item scrolls to its section, lands below the header, updates the URL and highlights itself, on desktop and mobile.
+- **Check on production:** click each menu item; open the mobile menu after jumping to About.
+- **Decisions or assumptions:** verified locally in Chrome (desktop 1280×800 and mobile 390×844) with 10 automated checks, all passing.
+- **Left unfinished / next:** Phase 2 tasks in `docs/HANDOFF.md`.
+
 ### 2026-12-03 · Derrick · Phase 1 foundation: content, UI blocks, header, footer, homepage shell
 - **Task:** build the site frame and reusable blocks so each homepage section can be one small task.
 - **Changed:**
