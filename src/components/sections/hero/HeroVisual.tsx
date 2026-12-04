@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * How the hero visual is shown (also written to data-visual on the hero <section>):
- *   loading  nothing yet; the wordmark and aurora (desktop) or the poster glass (phones) are on screen
- *   ready    live WebGL glass is on screen
- *   poster   poster glass image only (reduced motion, no WebGL, or no hardware GPU)
+ *   loading  nothing live yet; the poster image of the cube is on screen
+ *   ready    the live WebGL cube is on screen
+ *   poster   the poster image only (reduced motion, no WebGL, or no hardware GPU)
  */
 type Status = "loading" | "ready" | "poster";
 
@@ -94,7 +94,7 @@ function whenIdle(cb: () => void): () => void {
 }
 
 /**
- * Phones and tablets: their poster already shows the glass, so the live scene (and the 3D library,
+ * Phones and tablets: their poster already shows the cube, so the live scene (and the 3D library,
  * the heaviest script on the page) waits for the first touch, scroll or key press, or 8 seconds.
  * That keeps the page responsive while a phone is still loading.
  */
@@ -121,10 +121,10 @@ function whenEngaged(cb: () => void): () => void {
 }
 
 /**
- * The hero's 3D layer: a transparent WebGL canvas over the giant wordmark, drawing the liquid
- * glass that refracts it (glassScene.ts). Loaded after the page has settled.
- *   - Desktop with a hardware GPU: the glass forms as the X, then flows.
- *   - Phones and tablets: the poster image shows at once; the live glass crossfades in after the
+ * The hero's 3D layer: a transparent WebGL canvas filling the hero's stage, drawing the turning
+ * cube, its 3D name and the brand floor (cubeScene.ts). Loaded after the page has settled.
+ *   - Desktop with a hardware GPU: the poster shows at once and the live cube takes over from it.
+ *   - Phones and tablets: the poster image shows at once; the live cube crossfades in after the
  *     first touch or scroll (see whenEngaged).
  *   - Reduced motion, no WebGL, or a software-only GPU: the poster image only.
  *
@@ -138,8 +138,7 @@ export function HeroVisual() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const section = canvas?.closest("section");
-    const anchor = section?.querySelector<HTMLElement>("[data-glass-anchor]");
-    if (!canvas || !section || !anchor) return;
+    if (!canvas || !section) return;
 
     let dispose: (() => void) | undefined;
     let cancelled = false;
@@ -156,8 +155,9 @@ export function HeroVisual() {
       setVisual("poster");
       return;
     }
-    // Phones and tablets already show the poster; the live glass continues from the same pose.
-    const startFormed = !window.matchMedia("(min-width: 1024px)").matches;
+    // Every screen shows the poster at once and the live cube continues from the same pose.
+    // Phones and tablets wait for the first touch or scroll before loading it (whenEngaged).
+    const small = !window.matchMedia("(min-width: 1024px)").matches;
 
     const start = async () => {
       if (cancelled) return;
@@ -166,14 +166,13 @@ export function HeroVisual() {
         return;
       }
       if (cancelled) return;
-      import("./glassScene")
-        .then(({ createGlassScene }) =>
-          createGlassScene({
+      import("./cubeScene")
+        .then(({ createCubeScene }) =>
+          createCubeScene({
             canvas,
             section,
-            anchor,
-            reducedMotion,
-            startFormed,
+            fontUrl: "/fonts/unbounded-800.woff",
+            startFormed: true,
             posterMode,
             onReady: () => {
               if (!cancelled) setVisual("ready");
@@ -191,7 +190,7 @@ export function HeroVisual() {
 
     const cancelIdle = posterMode
       ? (void start(), () => {})
-      : (startFormed ? whenEngaged : whenIdle)(() => void start());
+      : (small ? whenEngaged : whenIdle)(() => void start());
     return () => {
       cancelled = true;
       cancelIdle();

@@ -24,14 +24,14 @@ The whole site is a single scrolling homepage. Every menu link scrolls to its se
 | primary (indigo) | #6366F1 | Main buttons, links, highlights |
 | secondary (cyan) | #06B6D4 | Gradients, accents |
 | accent (purple) | #A855F7 | Gradients, creative highlights |
-| navy (neutral dark) | #0B0F1A | Default page background |
+| navy (neutral dark) | #0B0F1A | Dark sections, header, footer |
 | offwhite (neutral light) | #F8FAFC | Text on dark, light sections |
 
 The tokens are defined in `src/app/globals.css`. Use the Tailwind classes (`bg-navy`, `text-primary`, `from-primary`) and never hard-code hex values in components.
 
 ## Visual style
 
-Dark-first, deep navy backgrounds, indigo-cyan-purple gradients, glow and light effects. The signature visual is the hero's "Liquid Glass Monolith": a liquid-glass X refracting the giant ELEVATEX wordmark, in a centred, layered composition rather than a text-left, image-right split. Ambitious motion, 3D and scroll-driven storytelling are welcome, always with a `prefers-reduced-motion` fallback and without hurting load speed. The palette and brand marks are fixed; everything else is open to bold ideas.
+Light and dark sections alternate down the page (DECISIONS #17): hero light studio, Services off-white, Process navy, Case Studies off-white, Tech Stack gradient band, About off-white, final CTA brand-gradient field, footer navy. Indigo-cyan-purple gradients, glow and light effects; no random colour blobs. Typefaces (DECISIONS #13): Unbounded for display headings (`font-display`), Plus Jakarta Sans for everything else. The signature visual is the hero's "Obsidian Core": a large black cube with the X emblem turning on one axis, "ELEVATE" in 3D letters standing on top of it, over a brand floor of blueprint grid, brand glow and circuit traces, in a centred, layered composition rather than a text-left, image-right split. Ambitious motion, 3D and scroll-driven storytelling are welcome, always with a `prefers-reduced-motion` fallback and without hurting load speed. The palette and brand marks are fixed; everything else is open to bold ideas.
 
 ## Content integrity rules (non-negotiable)
 

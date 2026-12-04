@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
+// Display font for headlines (DECISIONS #13). Also used, as a file in public/fonts, for the hero's 3D letters.
+import "@fontsource/unbounded/latin-800.css";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { company } from "@/content/company";

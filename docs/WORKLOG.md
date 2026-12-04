@@ -16,6 +16,41 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · New hero: Obsidian Core cube on the studio brand floor
+- **Task:** replace the Liquid Glass Monolith (not approved) with a black tech cube carrying the X emblem, turning on one axis, with a curated brand background and a better display font. Chosen from side-by-side samples: Studio background, Unbounded font, letter style B, brand floor A.
+- **Changed:**
+  - `src/components/sections/hero/cubeScene.ts`: new, the WebGL scene (cube, 3D letters, floor, poster capture).
+  - `Hero.tsx`: new layout (cube stage, headline and sentence centred below, buttons at the left and right edges).
+  - `HeroVisual.tsx`: loads the cube scene.
+  - `globals.css`: `.hero-studio`, `.hero-stage`, `.hero-poster`, `.hero-secondary`, `--font-display`; the header capsule is now 90% solid navy so it reads on the light hero.
+  - `layout.tsx`: loads Unbounded 800 (`@fontsource/unbounded`).
+  - `public/fonts/unbounded-800.woff` and its OFL licence: the font file the 3D letters are built from (`opentype.js`, types in `src/types/opentype.d.ts`).
+  - `public/images/hero-cube-poster.png`: new poster (renamed from the glass poster). The mobile menu background uses it.
+  - `scripts/render-hero-poster.mjs`: updated for the cube.
+  - Removed `glassScene.ts`.
+- **Result:**
+  - **Cube:** polished black with engraved circuit traces (light pulses run along them) and the X emblem on its front and back faces. One full turn takes about 20 seconds; it never changes position.
+  - **Name:** "ELEVATE" in solid 3D letters (glossy black tops, indigo-cyan-purple sides with a soft glow) stands on top of the cube above the X face. As one X face turns away its letters sink into the cube one by one; as the other X face arrives they rise out. The cube hides them, so there is no fade or jump.
+  - **Background:** off-white studio. On the floor: a faint blueprint grid, a brand glow under the cube and circuit traces with pulses running outwards.
+  - **Text and actions:** headline (Unbounded) and sentence centred under the cube; "Start a Project" at the left edge, "Explore Our Work" at the right edge.
+- **Check on production:** the hero at 1440, 768 and 390 px. Watch a full turn (about 20 s) to see the name switch faces.
+- **Verified locally on a real GPU:**
+  - **Screenshots:** 1440, 1280, 768 and 390 px, motion on and reduced.
+  - **Poster to live handoff:** a 50/50 blend of the poster and the first live frame shows no offset at 1440, 768 and 390 px.
+  - **Menu checks:** all 10 pass. Touch test: phones load the live cube after the first touch, or after 8 s without one.
+  - **Lighthouse mobile (local):** performance 93 / 84 / 87 / 90, accessibility 100, best practices 100, SEO 100, CLS 0, LCP about 1.75 s. Total blocking time 330–630 ms, mostly page hydration. Production on the same machine scored 36 and 63 for the previous hero, so these numbers depend heavily on machine load.
+  - **Errors:** no console errors.
+- **Decisions or assumptions:**
+  - DECISIONS #13 (typeface) and #17 (backgrounds and section rhythm) are recorded as decided by Derrick.
+  - **Layout geometry:** the camera never moves. Each screen shows a 2D crop and scale of one fixed view (`setViewOffset`), so the poster lines up with the live cube exactly on every screen.
+  - **Bottom edge:** the stage fades its last 3.5rem into the page, so the floor and the shadow never end in a hard line.
+  - **Text:** headline and buttons are visible at once (not revealed on scroll).
+  - **Effects:** no bloom post-processing (it caused the earlier flashes).
+- **Left unfinished / next:**
+  - Test on real phones.
+  - Open questions for Derrick: should the name pause at the front for a moment each turn, and should the headline reveal on scroll?
+  - Performance pass: look at reducing hydration work to bring mobile total blocking time down.
+
 ### 2026-12-04 · Derrick · New hero: Liquid Glass Monolith
 - **Task:** replace the text-left, X-right hero with a modern, centred 3D composition that looks right on phones and computers.
 - **Changed:**

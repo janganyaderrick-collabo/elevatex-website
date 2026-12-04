@@ -16,10 +16,11 @@ Open decisions come from section 13 of the requirements. Until a decision is mad
 | 10 | "What first-time clients should know" | Short strip under the Process steps | Open | | |
 | 11 | Time zone for working hours | East Africa Time (EAT) | Open | | |
 | 12 | Domain name | Vercel default URL until decided | Open | | |
-| 13 | Typeface | Plus Jakarta Sans | Open | | |
+| 13 | Typeface | Unbounded (ExtraBold) for display headings and the 3D hero letters; Plus Jakarta Sans for body text and UI. Both self-hosted | Decided | Unbounded display + Plus Jakarta Sans body (chosen from side-by-side samples; Clash Display and Syne rejected) | 2026-12-05 · Derrick |
 | 14 | Workflow | Direct to `main`, no branches or pull requests, production is the review surface | Decided | Direct-to-main | Setup · Derrick |
 | 15 | Site structure | One-page website: a single scrolling homepage; every menu link scrolls to its section. No separate pages except Privacy and Terms (footer links only) | Decided | One-page site | 2026-12-03 · Derrick |
 | 16 | Quality bar | Masterpiece first: no credit-saving limits on Kiro. Bold design, rich motion and 3D, any dependency that raises quality, visual checks in the sandbox browser before every visible change. Guardrails: truthful content, fast, accessible, one-page | Decided | Quality over credits | 2026-12-04 · Derrick |
+| 17 | Backgrounds and section rhythm | Hero: light "Studio" (off-white room) with a brand floor (blueprint grid, brand glow, circuit traces with pulses); no random colour blobs. Light and dark sections alternate down the page: hero studio light, Services off-white, Process navy, Case Studies off-white, Tech Stack gradient band, About off-white, final CTA brand-gradient field, footer navy | Decided | Studio + brand floor, alternating light/dark rhythm | 2026-12-05 · Derrick |
 
 ## Pending inputs (from requirements section 14)
 

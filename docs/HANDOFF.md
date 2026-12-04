@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-04, by Derrick (new hero: Liquid Glass Monolith)
+**Last updated:** 2026-12-05, by Derrick (new hero: Obsidian Core cube on the studio brand floor)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -10,20 +10,23 @@ Read this first when you start a session. Update it at the end of every session.
 
 The site is a **one-page website** (DECISIONS #15).
 - **Header** (`src/components/layout/Header.tsx`): a floating glass capsule. A gradient pill glides to the section on screen and a reading-progress line fills as you scroll. The capsule hides on scroll down and returns on scroll up. Phones and tablets get a full-screen menu.
-- **Hero** (`src/components/sections/hero/`): finished, "Liquid Glass Monolith". A centred, layered composition on every screen size:
-  - **Wordmark:** a giant full-width ELEVATEX (real HTML text) rises from a line of light.
-  - **Glass:** a WebGL liquid-glass X floats in front of the wordmark and refracts the letters behind it. It forms as the X, melts into a flowing knot, and flows back into the X every 11 seconds.
-  - **Text and actions:** the headline (the only `h1`), the supporting sentence and the two buttons sit along the bottom.
+- **Hero** (`src/components/sections/hero/`): finished, "Obsidian Core" on the Studio background. A centred, layered composition on every screen size:
+  - **Background:** a light off-white studio (`.hero-studio`). The 3D floor under the cube adds a faint blueprint grid, a brand-coloured glow and circuit traces with light pulses running outwards.
+  - **Cube:** a large black cube in the centre with engraved circuit traces and the X emblem on its front and back faces. It turns steadily on its vertical axis and never moves.
+  - **Name:** "ELEVATE" in solid 3D letters (Unbounded, glossy black tops, brand-gradient sides) stands on top of the cube above the X face, so together they read ElevateX. When an X face turns away its letters sink into the cube one by one, and they rise out above the other X face as it comes round. The cube hides the letters while they are inside, so the switch can't be seen.
+  - **Text and actions:** the headline (the only `h1`, in the Unbounded display font) and the supporting sentence are centred under the cube. "Start a Project" sits at the left edge of the screen and "Explore Our Work" at the right edge.
+- **Section rhythm** (DECISIONS #17): the hero is light. Follow the light/dark order listed there when building the other sections.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
 **Hero notes for whoever touches it next:**
 - **How the 3D loads:**
-  - Desktop loads the 3D after the page has loaded.
-  - Phones and tablets show the poster at once and load the live glass after the first touch or scroll, or after 8 seconds. This keeps mobile Lighthouse at about 95.
-  - Without a hardware GPU, or with reduced motion, visitors see the poster image `public/images/hero-glass-poster.png`, semi-transparent glass with the real wordmark showing through.
-- **If you change the glass shape or colours:** re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script).
-- **Two places to keep in sync:** the glass shader's `backdrop()` in `glassScene.ts` mirrors `.hero-backdrop` in `globals.css`. Change them together.
-- **What the glass refracts:** elements marked `data-refract-text`, drawn from their live position on screen.
+  - Every screen shows the poster `public/images/hero-cube-poster.png` at once (the cube at its starting angle on the floor). The live scene starts from the same pose and crossfades in, so there is no jump.
+  - Desktop (1024 px and wider) loads the live scene once the page is idle.
+  - Phones and tablets load it after the first touch or scroll, or after 8 seconds. This keeps the page responsive while a phone is still loading.
+  - With reduced motion, or without a hardware GPU (checked in a Web Worker), visitors keep the poster.
+- **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
+- **Two places to keep in sync:** `heroLayout()` and the constants `FIT_H`, `FIT_W`, `RAISE` and `POSTER_SIDE` in `cubeScene.ts` are mirrored by `.hero-poster` in `globals.css`. They decide where the cube sits on screen. Change them together, or the poster and the live cube won't line up.
+- **Fonts:** the 3D letters are built from `public/fonts/unbounded-800.woff` (with its OFL licence next to it) using `opentype.js`. The page text uses the same font through `@fontsource/unbounded`.
 - The space under the hero buttons is reserved for the social proof row. Pass it through the `socialProof` prop of `<Hero />` in `src/app/page.tsx`.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
@@ -44,7 +47,7 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 ### Phase 1: Foundation
 - [ ] Settle open decisions in `docs/DECISIONS.md` (team meeting, James leads)
 - [ ] Add logo files to `public/brand/` (SVG, dark and white versions, icon mark), then swap the text `Wordmark` in `src/components/layout/Wordmark.tsx` for the logo
-- [x] Choose and set the typeface: Plus Jakarta Sans, self-hosted (Setup 2; DECISIONS #13 still open)
+- [x] Choose and set the typeface: Plus Jakarta Sans for body text, Unbounded for display headings, both self-hosted (DECISIONS #13)
 - [x] Build `ui/` basics: Button, Container, Section, SectionHeading, Card (Derrick)
 - [x] Build Header with navigation and "Get in Touch" button (Derrick; redesigned 2026-12-04 as the floating glass capsule)
 - [x] Build Footer (Derrick)
@@ -83,5 +86,6 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Production URL added to this file (Derrick)
 - [x] Phase 1 foundation: content files, UI blocks, header, footer, homepage shell, one-page rule (Derrick)
 - [x] Hero: Living Ribbon X with shader aurora, synced headline, poster fallback (Derrick, 2026-12-04), replaced the same day by:
-- [x] Hero: Liquid Glass Monolith, a full-width wordmark refracted by a liquid-glass X, with a centred layout on all screens (Derrick, 2026-12-04)
+- [x] Hero: Liquid Glass Monolith, a full-width wordmark refracted by a liquid-glass X, with a centred layout on all screens (Derrick, 2026-12-04), replaced by:
+- [x] Hero: Obsidian Core, a turning black cube with the X emblem and 3D ELEVATE letters on a light studio brand floor (Derrick, 2026-12-05)
 - [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)
