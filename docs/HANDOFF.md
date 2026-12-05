@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (sticky full-width desktop header)
+**Last updated:** 2026-12-05, by Derrick (hero 3D no longer freezes the page while it loads)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -27,6 +27,7 @@ The site is a **one-page website** (DECISIONS #15).
   - Desktop (1024 px and wider) loads the live scene once the page is idle.
   - Phones and tablets load it after the first touch or scroll, or after 8 seconds. This keeps the page responsive while a phone is still loading.
   - With reduced motion, or without a hardware GPU (checked in a Web Worker), visitors keep the poster.
+- **Building the scene in short steps:** `createCubeScene` pauses between steps (`yieldToMain`), uploads the textures one per step, and compiles every shader in parallel before the first frame, including three's environment-lighting shaders (`precompileEnvironment`). This took the main-thread blocking from about 0.7 s to almost nothing on desktop. Keep new setup work in small steps with a `yieldToMain()` between them. `precompileEnvironment` uses PMREMGenerator internals of three 0.187: after upgrading three, check it still runs (if not, it is skipped and the old blocking compile comes back).
 - **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
 - **Two places to keep in sync:** `heroLayout()` and the constants `FIT_H`, `FIT_W`, `RAISE` and `POSTER_SIDE` in `cubeScene.ts` are mirrored by `.hero-poster` in `globals.css`. They decide where the cube sits on screen. Change them together, or the poster and the live cube won't line up.
 - **Fonts:** the 3D letters are built from `public/fonts/unbounded-800.woff` (with its OFL licence next to it) using `opentype.js`. The page text uses the same font through `@fontsource/unbounded`.

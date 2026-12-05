@@ -16,6 +16,23 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Hero 3D: no more page freeze while the cube loads
+- **Task:** on desktop, building the 3D cube froze the page for about 0.6 s about a second after load (Lighthouse desktop performance 75). Fix it without changing how the cube looks.
+- **Cause (measured with timing marks, fresh browser each run):** compiling the shaders for the environment lighting (three's PMREMGenerator) took 500–620 ms in one go on a first visit. Texture uploads in the first frame and building the 3D letters added another 100–200 ms.
+- **Changed:** `src/components/sections/hero/cubeScene.ts`.
+  - **Short steps:** setup pauses between steps (`yieldToMain`, using `scheduler.yield()` where available), so the browser can handle input and paint in between.
+  - **Lighting shaders:** `precompileEnvironment` compiles the light dome, the strips and PMREMGenerator's blur and filtering shaders in parallel before the lighting is built (`KHR_parallel_shader_compile` through `compileAsync`), so they no longer block.
+  - **Textures:** the face, floor and shadow textures go to the GPU one per step before the first frame.
+  - **Letters:** the two words are built in separate steps.
+- **Result:**
+  - **Main thread blocked by the 3D (desktop, first visit):** 670–775 ms before, 0–18 ms after.
+  - **Lighthouse desktop:** performance 75 before; 94 / 80 / 99 after (the 80 run's long tasks came from page start-up, not the 3D). Accessibility 100.
+  - **Lighthouse mobile:** 93 / 93, accessibility 100.
+  - **Looks the same:** the first live frame matches the frame from before the change pixel for pixel, so the poster still lines up.
+- **Check on production:** load the site on a laptop and move the mouse or scroll right after it loads; nothing should stutter while the cube appears.
+- **Verified locally:** menu checks (10/10), sticky header checks, touch loading on phones, reduced motion (poster only), screenshots at 1440, 1280, 768 and 390 px, no console errors.
+- **Decisions or assumptions:** `precompileEnvironment` relies on PMREMGenerator internals in three 0.187. If a future three version changes them, the step is skipped safely and only the old freeze returns.
+- **Left unfinished / next:** the remaining long tasks on a cold load are page start-up (React hydration) and loading the 3D library itself.
 ### 2026-12-05 · Derrick · Header: sticky everywhere, full-width bar on desktop
 - **Task:** make the header stay at the top while scrolling, and give desktop and laptop screens a bar that runs from one edge of the screen to the other. Chosen from three samples (A midnight bar, B daylight glass, C clear then midnight): C.
 - **Changed:**

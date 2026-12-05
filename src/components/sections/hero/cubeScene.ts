@@ -23,6 +23,7 @@ import {
   Color,
   ExtrudeGeometry,
   Group,
+  HalfFloatType,
   LinearFilter,
   LinearMipmapLinearFilter,
   LinearSRGBColorSpace,
@@ -30,6 +31,7 @@ import {
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   NoColorSpace,
+  Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
@@ -39,6 +41,7 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -77,6 +80,16 @@ function rng(seed: number) {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+/**
+ * Hand the main thread back to the browser for a moment (input, paint), so the scene is built in
+ * many short tasks instead of one long one that would freeze the page.
+ */
+function yieldToMain(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (typeof s?.yield === "function") return s.yield();
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 const smoothstep = (a: number, b: number, x: number) => {
@@ -345,7 +358,7 @@ function updateWords(words: Word[], angle: number, intro: number) {
 // Lighting: a gradient dome plus thin strip lights. (Large lights reflect as big white patches on
 // the flat glossy faces; thin strips become fine lines of light that sweep across them.)
 
-function makeEnvironment(renderer: WebGLRenderer) {
+async function makeEnvironment(renderer: WebGLRenderer) {
   const env = new Scene();
   env.add(
     new Mesh(
@@ -375,9 +388,67 @@ function makeEnvironment(renderer: WebGLRenderer) {
   strip(0.5, 8, -8, 0, -6, new Color(CYAN).multiplyScalar(1.6)); // brand-coloured rim strips behind
   strip(0.5, 8, 6, 0, -8, new Color(INDIGO).multiplyScalar(1.6));
   const pmrem = new PMREMGenerator(renderer);
+  await precompileEnvironment(renderer, pmrem, env);
   const target = pmrem.fromScene(env, 0.02);
   pmrem.dispose();
   return target;
+}
+
+/** The parts of three's PMREMGenerator (0.187) used to compile its shaders ahead of time. */
+type PMREMInternals = {
+  _renderCube?: unknown;
+  _boxMesh?: Mesh;
+  _blurMaterial?: ShaderMaterial | null;
+  _ggxMaterial?: ShaderMaterial | null;
+  _integrationMaterial?: ShaderMaterial | null;
+};
+
+/**
+ * Compile every shader the lighting needs (the light dome, the strips and PMREMGenerator's
+ * blur and filtering shaders) in parallel, off the main thread, before the environment is built.
+ * Compiling them on first use instead blocks the page for half a second or more on a first visit.
+ * The generator creates its shaders only when it first runs, so it runs once with drawing switched
+ * off, which creates them without using them. If three's internals ever change, this step is
+ * skipped and the environment is still built correctly, only with the old blocking compile.
+ */
+async function precompileEnvironment(renderer: WebGLRenderer, pmrem: PMREMGenerator, env: Scene) {
+  const p = pmrem as unknown as PMREMInternals;
+  if (typeof p._renderCube !== "function" || !p._boxMesh) return;
+  // Programs are compiled for the kind of target they draw into: any offscreen target matches.
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+  const camera = new PerspectiveCamera();
+  const compile = async (object: Object3D) => {
+    const previous = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    // compileAsync starts compiling synchronously, then waits for the driver without blocking.
+    const ready = renderer.compileAsync(object, camera);
+    renderer.setRenderTarget(previous);
+    await ready;
+  };
+  try {
+    await compile(env);
+    await yieldToMain();
+    const renderCube = p._renderCube;
+    p._renderCube = () => {};
+    try {
+      pmrem.fromScene(env, 0.02).dispose();
+    } finally {
+      p._renderCube = renderCube;
+    }
+    const box = p._boxMesh;
+    const original = box.material;
+    for (const m of [p._blurMaterial, p._ggxMaterial, p._integrationMaterial]) {
+      if (!m) continue;
+      await yieldToMain();
+      box.material = m;
+      await compile(box);
+    }
+    box.material = original;
+  } catch {
+    // Fall back to compiling on first use.
+  } finally {
+    target.dispose();
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -566,6 +637,8 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   const { canvas, section, fontUrl, startFormed = false, posterMode = false, onReady } = opts;
   const quality = posterMode ? { dpr: window.devicePixelRatio || 1, face: 1024, floor: 2048 } : chooseQuality();
   const glyphsPromise = loadGlyphs(fontUrl);
+  // Loading this module (the 3D library) was one step; creating the WebGL context is the next.
+  await yieldToMain();
 
   const renderer = new WebGLRenderer({
     canvas,
@@ -580,9 +653,12 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = SRGBColorSpace;
-
+  // Setup runs in short steps with pauses between them (yieldToMain), so the page stays
+  // responsive while the scene is built.
+  await yieldToMain();
   const scene = new Scene();
-  const envTarget = makeEnvironment(renderer);
+  const envTarget = await makeEnvironment(renderer);
+  await yieldToMain();
   scene.environment = envTarget.texture;
   const camera = new PerspectiveCamera(28, 1, 0.1, 100);
   camera.position.set(0, 2.6, 10.6);
@@ -614,7 +690,11 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
     );
   };
   const glyphs = await glyphsPromise;
-  const words = [buildWord(cube, glyphs, false, cap, side), buildWord(cube, glyphs, true, cap, side)];
+  await yieldToMain();
+  const front = buildWord(cube, glyphs, false, cap, side);
+  await yieldToMain();
+  const words = [front, buildWord(cube, glyphs, true, cap, side)];
+  await yieldToMain();
 
   const shadow = new Mesh(
     new PlaneGeometry(3.8, 3.8),
@@ -673,11 +753,22 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
     if (!disposed) draw();
   };
 
+  // Upload the textures to the GPU one per step (the first frame would otherwise upload them all
+  // at once), then compile the scene's shaders in parallel before drawing anything.
+  const shadowMap = (shadow.material as MeshBasicMaterial).map;
+  const floorMap = (floor.material as ShaderMaterial).uniforms.uTrace.value as CanvasTexture;
+  for (const tex of [...faceTextures, floorMap, shadowMap]) {
+    if (!tex) continue;
+    await yieldToMain();
+    renderer.initTexture(tex);
+  }
+  await yieldToMain();
   try {
     await renderer.compileAsync(scene, camera);
   } catch {
     // Older browsers compile on first render instead.
   }
+  await yieldToMain();
 
   let raf = 0;
   let last = 0;
@@ -728,7 +819,6 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   document.addEventListener("visibilitychange", onVisibility);
   const ro = new ResizeObserver(() => resize());
   ro.observe(canvas);
-
   update(0);
   draw();
   if (posterMode) capturePoster(canvas);
