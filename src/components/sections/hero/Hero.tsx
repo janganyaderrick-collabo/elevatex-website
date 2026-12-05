@@ -42,7 +42,7 @@ export function Hero({ socialProof }: HeroProps) {
           alt=""
           priority
           sizes="(min-width: 1024px) 70vw, 130vw"
-          className="hero-poster pointer-events-none absolute max-w-none transition-opacity duration-700 ease-out group-data-[visual=ready]/hero:opacity-0"
+          className="hero-poster pointer-events-none absolute max-w-none group-data-[visual=ready]/hero:opacity-0"
         />
         <HeroVisual />
       </div>

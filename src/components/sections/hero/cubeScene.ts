@@ -40,26 +40,41 @@ import {
   ShapePath,
   SphereGeometry,
   SRGBColorSpace,
+  Texture,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { ELEVATE_GLYPHS } from "./elevateGlyphs";
 
 export type CubeSceneOptions = {
-  canvas: HTMLCanvasElement;
-  /** The hero section: used to pause rendering when it is off-screen. */
-  section: HTMLElement;
-  /** URL of the display font (WOFF) used for the 3D letters. */
-  fontUrl: string;
-  /** Start with the name already standing (phones: the live scene crossfades in over the poster). */
+  /** The page's canvas, or its OffscreenCanvas when the scene runs in a Web Worker (cubeWorker.ts). */
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  /** Size of the hero stage in CSS pixels. Later changes go through handle.resize(). */
+  width: number;
+  height: number;
+  /** The device's pixel ratio (window.devicePixelRatio). */
+  devicePixelRatio: number;
+  /** Phones and low-power devices: lower pixel ratio and smaller floor texture. */
+  lowPower: boolean;
+  /** Start with the name already standing (the live scene takes over from the poster). */
   startFormed?: boolean;
-  /** Render one still frame in the poster pose and expose it as window.__heroPoster (PNG data URL). */
+  /** Render one still frame in the poster pose and expose it as window.__heroPoster (PNG data URL). Page only. */
   posterMode?: boolean;
-  /** Called once the first frame (with the name in place) is on screen. */
+  /** Called once the first frame (with the name in place) has been drawn. */
   onReady?: () => void;
 };
 
-export type CubeSceneHandle = { dispose: () => void };
+/**
+ * The running scene. The page tells it the stage size and whether the hero is on screen; it keeps
+ * no references to the page itself, so the same code runs on the page or in a Web Worker.
+ */
+export type CubeSceneHandle = {
+  resize: (width: number, height: number) => void;
+  /** Render only while the hero is on screen and the tab is visible. */
+  setActive: (active: boolean) => void;
+  dispose: () => void;
+};
 
 // Brand colours (requirements 2.3).
 const INDIGO = "#6366f1";
@@ -108,7 +123,16 @@ const DIRS = [
   [-1, -1],
 ];
 
-function canvasTexture(c: HTMLCanvasElement) {
+/** A drawing surface for the generated textures: OffscreenCanvas where available (also in workers). */
+function makeCanvas(size: number): HTMLCanvasElement | OffscreenCanvas {
+  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(size, size);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  return c;
+}
+type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function canvasTexture(c: HTMLCanvasElement | OffscreenCanvas) {
   const tex = new CanvasTexture(c);
   tex.colorSpace = NoColorSpace;
   tex.minFilter = LinearMipmapLinearFilter;
@@ -125,9 +149,8 @@ function canvasTexture(c: HTMLCanvasElement) {
  *   R = position along a trace (pulse phase), G = engraved trace / pad mask, B = emblem mask.
  */
 function faceTexture(seed: number, emblem: boolean, size: number) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
+  const c = makeCanvas(size);
+  const g = c.getContext("2d") as Ctx2D;
   g.fillStyle = "#000";
   g.fillRect(0, 0, size, size);
   const rand = rng(seed);
@@ -218,7 +241,7 @@ function faceTexture(seed: number, emblem: boolean, size: number) {
   return canvasTexture(c);
 }
 
-function cubeMaterial(deco: CanvasTexture, time: { value: number }) {
+function cubeMaterial(deco: Texture, time: { value: number }) {
   const m = new MeshPhysicalMaterial({
     color: new Color("#040408"),
     metalness: 0.6,
@@ -268,25 +291,28 @@ function cubeMaterial(deco: CanvasTexture, time: { value: number }) {
 
 type Word = { back: boolean; letters: Mesh[]; top: number; hide: number };
 
-type Glyph = { commands: { type: string; x: number; y: number; x1: number; y1: number; x2: number; y2: number }[] };
+/** One letter outline as drawing commands, decoded from the compact strings in elevateGlyphs.ts. */
+type Command = { type: string; v: number[] };
 
-async function loadGlyphs(fontUrl: string): Promise<Glyph[]> {
-  const [{ parse }, buf] = await Promise.all([import("opentype.js"), fetch(fontUrl).then((r) => r.arrayBuffer())]);
-  return parse(buf).getPaths("ELEVATE", 0, 0, 100) as Glyph[];
+function decodeGlyph(path: string): Command[] {
+  const out: Command[] = [];
+  for (const [, type, args] of path.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
+    out.push({ type, v: args.trim() ? args.trim().split(/\s+/).map(Number) : [] });
+  }
+  return out;
 }
-
 /**
  * The letters of one word, one mesh per letter (so they can rise in sequence), placed inside the
  * cube just under its top face along the given X face. updateWords() raises them.
  */
-function buildWord(cube: Mesh, glyphs: Glyph[], back: boolean, cap: MeshPhysicalMaterial, side: MeshPhysicalMaterial): Word {
-  const geos = glyphs.map((path) => {
+function buildWord(cube: Mesh, glyphs: Command[][], back: boolean, cap: MeshPhysicalMaterial, side: MeshPhysicalMaterial): Word {
+  const geos = glyphs.map((commands) => {
     const sp = new ShapePath();
-    for (const c of path.commands) {
-      if (c.type === "M") sp.moveTo(c.x, -c.y);
-      else if (c.type === "L") sp.lineTo(c.x, -c.y);
-      else if (c.type === "Q") sp.quadraticCurveTo(c.x1, -c.y1, c.x, -c.y);
-      else if (c.type === "C") sp.bezierCurveTo(c.x1, -c.y1, c.x2, -c.y2, c.x, -c.y);
+    for (const { type, v } of commands) {
+      if (type === "M") sp.moveTo(v[0], -v[1]);
+      else if (type === "L") sp.lineTo(v[0], -v[1]);
+      else if (type === "Q") sp.quadraticCurveTo(v[0], -v[1], v[2], -v[3]);
+      else if (type === "C") sp.bezierCurveTo(v[0], -v[1], v[2], -v[3], v[4], -v[5]);
     }
     const g = new ExtrudeGeometry(sp.toShapes(), { depth: 34, curveSegments: 10, bevelEnabled: true, bevelThickness: 3, bevelSize: 2, bevelSegments: 4 });
     g.computeBoundingBox();
@@ -358,7 +384,7 @@ function updateWords(words: Word[], angle: number, intro: number) {
 // Lighting: a gradient dome plus thin strip lights. (Large lights reflect as big white patches on
 // the flat glossy faces; thin strips become fine lines of light that sweep across them.)
 
-async function makeEnvironment(renderer: WebGLRenderer) {
+function environmentScene() {
   const env = new Scene();
   env.add(
     new Mesh(
@@ -387,11 +413,7 @@ async function makeEnvironment(renderer: WebGLRenderer) {
   strip(0.3, 10, -9, 1, 3, new Color(1.1, 1.1, 1.1)); // left, dimmer
   strip(0.5, 8, -8, 0, -6, new Color(CYAN).multiplyScalar(1.6)); // brand-coloured rim strips behind
   strip(0.5, 8, 6, 0, -8, new Color(INDIGO).multiplyScalar(1.6));
-  const pmrem = new PMREMGenerator(renderer);
-  await precompileEnvironment(renderer, pmrem, env);
-  const target = pmrem.fromScene(env, 0.02);
-  pmrem.dispose();
-  return target;
+  return env;
 }
 
 /** The parts of three's PMREMGenerator (0.187) used to compile its shaders ahead of time. */
@@ -403,54 +425,86 @@ type PMREMInternals = {
   _integrationMaterial?: ShaderMaterial | null;
 };
 
+type EnvironmentPrep = {
+  /** Stands in for the finished lighting while the scene's own shaders compile (same size and kind). */
+  placeholder: Texture | null;
+  /** Resolves once every lighting shader is compiled. */
+  compiled: Promise<unknown>;
+  /** Build the lighting (quick once compiled) and free everything used to make it. */
+  build: () => WebGLRenderTarget;
+};
+
 /**
- * Compile every shader the lighting needs (the light dome, the strips and PMREMGenerator's
- * blur and filtering shaders) in parallel, off the main thread, before the environment is built.
+ * Start compiling every shader the lighting needs (the light dome, the strips and PMREMGenerator's
+ * blur and filtering shaders) in the background, in parallel, without blocking the page.
  * Compiling them on first use instead blocks the page for half a second or more on a first visit.
  * The generator creates its shaders only when it first runs, so it runs once with drawing switched
- * off, which creates them without using them. If three's internals ever change, this step is
- * skipped and the environment is still built correctly, only with the old blocking compile.
+ * off: that creates them, and also gives a stand-in lighting texture of the right size, so the
+ * cube's own shaders can compile at the same time as the lighting's. If three's internals ever
+ * change, this is skipped and the lighting is still built correctly, only with a blocking compile.
  */
-async function precompileEnvironment(renderer: WebGLRenderer, pmrem: PMREMGenerator, env: Scene) {
+async function prepareEnvironment(renderer: WebGLRenderer): Promise<EnvironmentPrep> {
+  const env = environmentScene();
+  const pmrem = new PMREMGenerator(renderer);
+  const finish = () => {
+    const result = pmrem.fromScene(env, 0.02);
+    pmrem.dispose();
+    return result;
+  };
   const p = pmrem as unknown as PMREMInternals;
-  if (typeof p._renderCube !== "function" || !p._boxMesh) return;
+  if (typeof p._renderCube !== "function" || !p._boxMesh) {
+    return { placeholder: null, compiled: Promise.resolve(), build: finish };
+  }
   // Programs are compiled for the kind of target they draw into: any offscreen target matches.
   const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
   const camera = new PerspectiveCamera();
-  const compile = async (object: Object3D) => {
+  // compileAsync starts compiling synchronously, then waits for the driver without blocking.
+  const compile = (object: Object3D) => {
     const previous = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
-    // compileAsync starts compiling synchronously, then waits for the driver without blocking.
     const ready = renderer.compileAsync(object, camera);
     renderer.setRenderTarget(previous);
-    await ready;
+    return ready;
   };
+  let stand: WebGLRenderTarget | null = null;
   try {
+    // The dome and strips are drawn during the dry run, so compile them (small shaders) first.
     await compile(env);
     await yieldToMain();
     const renderCube = p._renderCube;
     p._renderCube = () => {};
     try {
-      pmrem.fromScene(env, 0.02).dispose();
+      stand = pmrem.fromScene(env, 0.02);
     } finally {
       p._renderCube = renderCube;
     }
     const box = p._boxMesh;
     const original = box.material;
+    const pending: Promise<unknown>[] = [];
     for (const m of [p._blurMaterial, p._ggxMaterial, p._integrationMaterial]) {
       if (!m) continue;
-      await yieldToMain();
       box.material = m;
-      await compile(box);
+      pending.push(compile(box));
     }
     box.material = original;
+    const placeholder = stand;
+    return {
+      placeholder: placeholder.texture,
+      compiled: Promise.all(pending).catch(() => {}),
+      build: () => {
+        const result = finish();
+        placeholder.dispose();
+        target.dispose();
+        return result;
+      },
+    };
   } catch {
     // Fall back to compiling on first use.
-  } finally {
+    stand?.dispose();
     target.dispose();
+    return { placeholder: null, compiled: Promise.resolve(), build: finish };
   }
 }
-
 // ---------------------------------------------------------------------------------------------
 // Brand floor
 
@@ -458,9 +512,8 @@ const FLOOR_EXTENT = 9; // half-size of the trace texture, in cube units (the cu
 
 /** Traces running out from the cube's footprint. R = distance along the trace (pulse phase), G = mask. */
 function floorTraceTexture(size: number) {
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const g = c.getContext("2d")!;
+  const c = makeCanvas(size);
+  const g = c.getContext("2d") as Ctx2D;
   g.fillStyle = "#000";
   g.fillRect(0, 0, size, size);
   const rand = rng(97);
@@ -581,9 +634,8 @@ function createFloor(time: { value: number }, textureSize: number) {
 }
 
 function shadowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 256;
-  const g = c.getContext("2d")!;
+  const c = makeCanvas(256);
+  const g = c.getContext("2d") as Ctx2D;
   const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   grad.addColorStop(0, "rgba(10,12,30,0.42)");
   grad.addColorStop(0.45, "rgba(10,12,30,0.12)");
@@ -598,11 +650,7 @@ function shadowTexture() {
 // ---------------------------------------------------------------------------------------------
 // Scene
 
-function chooseQuality() {
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const small = window.innerWidth < 768;
-  const lowPower = small || (nav.hardwareConcurrency ?? 4) <= 4 || (nav.deviceMemory ?? 8) <= 4;
-  const deviceDpr = window.devicePixelRatio || 1;
+function chooseQuality(lowPower: boolean, deviceDpr: number) {
   return lowPower ? { dpr: Math.min(deviceDpr, 1.5), face: 1024, floor: 1536 } : { dpr: Math.min(deviceDpr, 2), face: 1024, floor: 2048 };
 }
 
@@ -629,14 +677,18 @@ export function heroLayout(w: number, h: number) {
 }
 
 /** Expose the rendered square as window.__heroPoster (PNG with transparency). */
-function capturePoster(canvas: HTMLCanvasElement) {
+function capturePoster(canvas: HTMLCanvasElement | OffscreenCanvas) {
+  if (!("toDataURL" in canvas)) return;
   (window as Window & { __heroPoster?: string }).__heroPoster = canvas.toDataURL("image/png");
 }
 
 export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeSceneHandle> {
-  const { canvas, section, fontUrl, startFormed = false, posterMode = false, onReady } = opts;
-  const quality = posterMode ? { dpr: window.devicePixelRatio || 1, face: 1024, floor: 2048 } : chooseQuality();
-  const glyphsPromise = loadGlyphs(fontUrl);
+  const { canvas, startFormed = false, posterMode = false, onReady } = opts;
+  const quality = posterMode
+    ? { dpr: opts.devicePixelRatio || 1, face: 1024, floor: 2048 }
+    : chooseQuality(opts.lowPower, opts.devicePixelRatio || 1);
+  let stageW = Math.max(1, opts.width);
+  let stageH = Math.max(1, opts.height);
   // Loading this module (the 3D library) was one step; creating the WebGL context is the next.
   await yieldToMain();
 
@@ -657,9 +709,10 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   // responsive while the scene is built.
   await yieldToMain();
   const scene = new Scene();
-  const envTarget = await makeEnvironment(renderer);
+  // The lighting's shaders compile in the background while the cube is built below.
+  const envPrep = await prepareEnvironment(renderer);
+  scene.environment = envPrep.placeholder;
   await yieldToMain();
-  scene.environment = envTarget.texture;
   const camera = new PerspectiveCamera(28, 1, 0.1, 100);
   camera.position.set(0, 2.6, 10.6);
   camera.lookAt(0, 0, 0);
@@ -689,7 +742,7 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
       "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * 0.5;",
     );
   };
-  const glyphs = await glyphsPromise;
+  const glyphs = ELEVATE_GLYPHS.map(decodeGlyph);
   await yieldToMain();
   const front = buildWord(cube, glyphs, false, cap, side);
   await yieldToMain();
@@ -715,10 +768,9 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   let sizedKey = "";
   let drawNow: (() => void) | null = null;
   const resize = () => {
-    const r = canvas.getBoundingClientRect();
     // Poster mode renders a square of side POSTER_SIDE * u around the cube.
-    const w = posterMode ? POSTER_PX : Math.max(1, r.width);
-    const h = posterMode ? POSTER_PX : Math.max(1, r.height);
+    const w = posterMode ? POSTER_PX : stageW;
+    const h = posterMode ? POSTER_PX : stageH;
     const key = `${Math.round(w * dpr)}x${Math.round(h * dpr)}@${dpr}`;
     if (key === sizedKey) return;
     sizedKey = key;
@@ -763,17 +815,28 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
     renderer.initTexture(tex);
   }
   await yieldToMain();
-  try {
-    await renderer.compileAsync(scene, camera);
-  } catch {
-    // Older browsers compile on first render instead.
-  }
+  // The cube's shaders compile alongside the lighting's (started above); wait for both.
+  await Promise.all([
+    renderer.compileAsync(scene, camera).catch(() => {
+      // Older browsers compile on first render instead.
+    }),
+    envPrep.compiled,
+  ]);
+  await yieldToMain();
+  const envTarget = envPrep.build();
+  scene.environment = envTarget.texture;
   await yieldToMain();
 
+  // Workers have requestAnimationFrame in current browsers; fall back to a 60 fps timer.
+  const nextFrame: (cb: (now: number) => void) => number =
+    typeof requestAnimationFrame === "function"
+      ? (cb) => requestAnimationFrame(cb)
+      : (cb) => setTimeout(() => cb(performance.now()), 16) as unknown as number;
+  const cancelFrame = (id: number) =>
+    typeof cancelAnimationFrame === "function" ? cancelAnimationFrame(id) : clearTimeout(id);
   let raf = 0;
   let last = 0;
-  let visible = document.visibilityState === "visible";
-  let onScreen = true;
+  let active = true;
   let disposed = false;
   let sampled = 0;
   let slow = 0;
@@ -799,26 +862,9 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
     schedule();
   };
   const schedule = () => {
-    const run = visible && onScreen && !posterMode && !disposed;
-    const state = run ? "running" : "paused";
-    if (section.dataset.rendering !== state) section.dataset.rendering = state;
-    if (!raf && run) raf = requestAnimationFrame(frame);
+    const run = active && !posterMode && !disposed;
+    if (!raf && run) raf = nextFrame(frame);
   };
-
-  const io = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (onScreen) last = 0;
-    schedule();
-  });
-  io.observe(section);
-  const onVisibility = () => {
-    visible = document.visibilityState === "visible";
-    if (visible) last = 0;
-    schedule();
-  };
-  document.addEventListener("visibilitychange", onVisibility);
-  const ro = new ResizeObserver(() => resize());
-  ro.observe(canvas);
   update(0);
   draw();
   if (posterMode) capturePoster(canvas);
@@ -826,12 +872,25 @@ export async function createCubeScene(opts: CubeSceneOptions): Promise<CubeScene
   schedule();
 
   return {
+    resize: (width: number, height: number) => {
+      stageW = Math.max(1, width);
+      stageH = Math.max(1, height);
+      resize();
+    },
+    setActive: (on: boolean) => {
+      if (on === active) return;
+      active = on;
+      // Time only advances while rendering: restart the clock so nothing jumps.
+      if (on) last = 0;
+      else if (raf) {
+        cancelFrame(raf);
+        raf = 0;
+      }
+      schedule();
+    },
     dispose: () => {
       disposed = true;
-      if (raf) cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
+      if (raf) cancelFrame(raf);
       scene.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose();
       });

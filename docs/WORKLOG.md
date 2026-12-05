@@ -16,6 +16,21 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Hero cube turns as soon as the page appears, phones included
+- **Task:** on a fresh load the cube sat still for a few seconds before it started turning: almost instant on a laptop, about 5 s on a phone. Make it start at once, everywhere.
+- **Cause:** phones deliberately waited for the first touch or scroll, or 8 s, before loading the live 3D (to protect the mobile speed score). After that, the 3D code, the letters' font and a font parser were downloaded one after another, and building the scene shared the page's main thread.
+- **Changed:**
+  - `cubeWorker.ts` (new): runs the scene in a Web Worker on an OffscreenCanvas, off the main thread. `HeroVisual.tsx` starts it as soon as the page appears, on every screen size; the phone wait is gone.
+  - `cubeScene.ts`: no longer touches the page (stage size and on/off come from `HeroVisual` through `resize` and `setActive`), so it runs in the worker or on the page. The lighting shaders compile alongside the cube's instead of before them.
+  - `elevateGlyphs.ts` + `scripts/build-hero-glyphs.mjs` (new): the outlines of "ELEVATE" baked at build time (1 KB), so the page skips the font file (27 KB) and the font parser (235 KB). `opentype.js` is now a dev dependency only; `src/types/opentype.d.ts` removed.
+  - `Hero.tsx` / `HeroVisual.tsx`: the poster is hidden in the same moment the live cube's first frame appears (no crossfade, so no double cube while it turns).
+- **Result (local, phone size, fresh browser):** the cube turns about 1.0–1.1 s after the page first paints (before: waited for a touch or 8 s). On a simulated slow phone (4x slower CPU, slow 4G): about 4 s after first paint.
+  - **Lighthouse mobile:** 93 / 91 / 97, accessibility 100. **Desktop:** 100 / 100.
+  - **Looks the same:** the poster rendered from the new code matches the committed poster pixel for pixel.
+- **Check on production:** open the site on a phone in a private tab; the cube should be turning within about a second, with no jump from the still image.
+- **Verified locally:** worker and page-fallback paths both turn, resize and pause off screen without errors; menu checks 10/10; sticky header checks; reduced motion shows the poster only; screenshots at 1440, 1280, 768 and 390 px.
+- **Decisions or assumptions:** browsers without WebGL in workers (older Safari) use the page fallback, which starts once the page has loaded.
+- **Left unfinished / next:** test on real phones (Android and iPhone).
 ### 2026-12-05 · Derrick · Hero 3D: no more page freeze while the cube loads
 - **Task:** on desktop, building the 3D cube froze the page for about 0.6 s about a second after load (Lighthouse desktop performance 75). Fix it without changing how the cube looks.
 - **Cause (measured with timing marks, fresh browser each run):** compiling the shaders for the environment lighting (three's PMREMGenerator) took 500–620 ms in one go on a first visit. Texture uploads in the first frame and building the 3D letters added another 100–200 ms.

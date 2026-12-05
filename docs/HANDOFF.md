@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (hero 3D no longer freezes the page while it loads)
+**Last updated:** 2026-12-05, by Derrick (hero cube starts turning as soon as the page appears, on phones too)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -23,14 +23,14 @@ The site is a **one-page website** (DECISIONS #15).
 
 **Hero notes for whoever touches it next:**
 - **How the 3D loads:**
-  - Every screen shows the poster `public/images/hero-cube-poster.png` at once (the cube at its starting angle on the floor). The live scene starts from the same pose and crossfades in, so there is no jump.
-  - Desktop (1024 px and wider) loads the live scene once the page is idle.
-  - Phones and tablets load it after the first touch or scroll, or after 8 seconds. This keeps the page responsive while a phone is still loading.
+  - Every screen shows the poster `public/images/hero-cube-poster.png` at once. The live cube's first frame matches it, and the poster is hidden in the same moment the cube appears, so the swap can't be seen.
+  - **Web Worker (current Chrome, Edge, Firefox, Safari 17+):** the scene runs in `cubeWorker.ts` on an OffscreenCanvas. It starts the moment the page appears, on phones and desktops alike, and nothing it does slows the page (Lighthouse mobile 91–97, desktop 100).
+  - **Fallback (no WebGL in workers):** the scene runs on the page once it has loaded, built in short steps (`yieldToMain`).
   - With reduced motion, or without a hardware GPU (checked in a Web Worker), visitors keep the poster.
-- **Building the scene in short steps:** `createCubeScene` pauses between steps (`yieldToMain`), uploads the textures one per step, and compiles every shader in parallel before the first frame, including three's environment-lighting shaders (`precompileEnvironment`). This took the main-thread blocking from about 0.7 s to almost nothing on desktop. Keep new setup work in small steps with a `yieldToMain()` between them. `precompileEnvironment` uses PMREMGenerator internals of three 0.187: after upgrading three, check it still runs (if not, it is skipped and the old blocking compile comes back).
-- **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
+- **The scene never touches the page:** `cubeScene.ts` gets the stage size and an on/off signal from `HeroVisual.tsx` (`resize`, `setActive`), so the same code runs in the worker or on the page. Keep it that way: no `document` or `window` in `cubeScene.ts`.
+- **Lighting shaders:** `prepareEnvironment` compiles three's environment-lighting shaders in the background, alongside the cube's own. It uses PMREMGenerator internals of three 0.187: after upgrading three, check it still runs (if not, it is skipped and the lighting compiles the old, slower way).
+- **The 3D letters** come from `elevateGlyphs.ts`, the outlines of "ELEVATE" baked from `public/fonts/unbounded-800.woff` by `node scripts/build-hero-glyphs.mjs` (re-run it if the font or the word changes). The page no longer downloads the font file or a font parser for the cube.- **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
 - **Two places to keep in sync:** `heroLayout()` and the constants `FIT_H`, `FIT_W`, `RAISE` and `POSTER_SIDE` in `cubeScene.ts` are mirrored by `.hero-poster` in `globals.css`. They decide where the cube sits on screen. Change them together, or the poster and the live cube won't line up.
-- **Fonts:** the 3D letters are built from `public/fonts/unbounded-800.woff` (with its OFL licence next to it) using `opentype.js`. The page text uses the same font through `@fontsource/unbounded`.
 - The space under the hero buttons is reserved for the social proof row. Pass it through the `socialProof` prop of `<Hero />` in `src/app/page.tsx`.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
