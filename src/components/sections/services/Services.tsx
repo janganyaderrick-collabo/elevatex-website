@@ -5,7 +5,7 @@ import { InViewTile } from "./InViewTile";
 import { AiVisual, BrandVisual, MobileVisual, SeoVisual, WebVisual } from "./ServiceVisuals";
 
 // Services (requirements 5.3, DECISION #3), the "bento" layout chosen by Derrick on 2026-12-05.
-// Off-white section (DECISIONS #17) with glossy black tiles like the hero cube's faces. Each tile
+// "Brand ink" section (indigo-to-violet, DECISIONS #17) with glossy black tiles like the hero cube's faces. Each tile
 // has the service's name, its sentence from src/content/services.ts and a moving visual of what
 // the service looks like.
 //   Desktop: Web Development and AI Automation on the first row (7 + 5 of 12 columns), the other
@@ -22,14 +22,14 @@ const layout: Record<string, { span: string; visual: () => ReactNode; tall?: boo
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-heading" className="services-field relative scroll-mt-[var(--header-height)] overflow-hidden py-20 text-navy sm:py-28">
+    <section id="services" aria-labelledby="services-heading" className="services-field relative scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28">
       <Container className="relative">
         <header className="max-w-3xl">
-          <p className="text-sm font-semibold tracking-[0.25em] text-primary-strong uppercase">What we do</p>
+          <p className="text-sm font-semibold tracking-[0.25em] text-cyan-200 uppercase">What we do</p>
           <h2 id="services-heading" className="font-display mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl lg:text-5xl">
             Services
           </h2>
-          <p className="mt-4 text-base leading-7 text-navy/70 sm:text-lg">Five ways we help businesses grow online.</p>
+          <p className="mt-4 text-base leading-7 text-offwhite/75 sm:text-lg">Five ways we help businesses grow online.</p>
         </header>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-12">

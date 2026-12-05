@@ -16,6 +16,12 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Services background: Brand ink
+- **Task:** the Services section used the same off-white as the hero, so the two read as one repeated section. Chosen from three samples (A Midnight, B Brand ink, C Lilac): B.
+- **Changed:** `src/app/globals.css` (`.services-field`: indigo-to-violet gradient, cyan glow in the top corner, fine grid fading down; deeper tile shadows), `Services.tsx` (heading in light text, pale cyan label). Sample styles removed.
+- **Result:** a clear break from the light hero; the black tiles and the screenshots stand out against the brand gradient.
+- **Decisions:** DECISIONS #17 updated so the page keeps alternating: hero light, Services Brand ink, Process off-white, Case Studies navy, Tech Stack off-white, About navy, final CTA brand gradient, footer navy. Rule added: never give two neighbouring sections the same background.
+- **Verified locally:** screenshots at 1440, 768 and 390 px; Lighthouse (contrast included); menu and sticky header checks.
 ### 2026-12-05 · Derrick · Services section: bento tiles with moving visuals
 - **Task:** build the Services section (requirements 5.3). Derrick chose the bento layout (option B) and the intro line, and added screenshots of the two real sites.
 - **Changed:**

@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (Services section built; social proof placeholder hidden)
+**Last updated:** 2026-12-05, by Derrick (Services background changed to Brand ink; section rhythm updated)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -19,7 +19,7 @@ The site is a **one-page website** (DECISIONS #15).
   - **Name:** "ELEVATE" in solid 3D letters (Unbounded, glossy black tops, brand-gradient sides) stands on top of the cube above the X face, so together they read ElevateX. When an X face turns away its letters sink into the cube one by one, and they rise out above the other X face as it comes round. The cube hides the letters while they are inside, so the switch can't be seen.
   - **Text and actions:** the headline (the only `h1`, in the Unbounded display font) and the supporting sentence are centred under the cube. "Start a Project" sits at the left edge of the screen and "Explore Our Work" at the right edge.
 - **Section rhythm** (DECISIONS #17): the hero is light. Follow the light/dark order listed there when building the other sections.
-- **Services** (`src/components/sections/services/`): finished, bento layout on the off-white field. Five glossy black tiles (like the cube's faces), each with a moving visual built in code: the two real sites in a browser (screenshots `public/images/the-olanalumint.png`, `yoniserd.png`), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
+- **Services** (`src/components/sections/services/`): finished, bento layout on the "Brand ink" field (indigo-to-violet gradient with a cyan glow and a fine grid). Five glossy black tiles (like the cube's faces), each with a moving visual built in code: the two real sites in a browser (screenshots `public/images/the-olanalumint.png`, `yoniserd.png`), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
 - **Social proof row** (DECISION #1): hidden for now (`hidden: true` in `src/content/navigation.ts`). Its dark placeholder band broke the light flow from the hero into Services.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
@@ -65,7 +65,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 
 - [ ] **Social proof** (hidden for now; agree the design and placement with the team first) (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
 - [x] **Services** (`id="services"`, 5.3, DECISION #3): bento layout with moving visuals (Derrick, 2026-12-05).
-- [ ] **Process** (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
+- [ ] **Process** (light off-white section, DECISIONS #17) (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
 - [ ] **Case studies** (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
 - [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.
 - [ ] **Testimonials** (`id="testimonials"`, 5.7): leave hidden. When real, permitted quotes exist, add them to a new `src/content/testimonials.ts`, build `Testimonials.tsx`, and remove `hidden: true` from the testimonials entry in `src/content/navigation.ts` and from the filter in `page.tsx` if needed.
