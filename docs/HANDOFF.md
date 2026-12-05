@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (hero cube starts turning as soon as the page appears, on phones too)
+**Last updated:** 2026-12-05, by Derrick (Services section built; social proof placeholder hidden)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -19,6 +19,8 @@ The site is a **one-page website** (DECISIONS #15).
   - **Name:** "ELEVATE" in solid 3D letters (Unbounded, glossy black tops, brand-gradient sides) stands on top of the cube above the X face, so together they read ElevateX. When an X face turns away its letters sink into the cube one by one, and they rise out above the other X face as it comes round. The cube hides the letters while they are inside, so the switch can't be seen.
   - **Text and actions:** the headline (the only `h1`, in the Unbounded display font) and the supporting sentence are centred under the cube. "Start a Project" sits at the left edge of the screen and "Explore Our Work" at the right edge.
 - **Section rhythm** (DECISIONS #17): the hero is light. Follow the light/dark order listed there when building the other sections.
+- **Services** (`src/components/sections/services/`): finished, bento layout on the off-white field. Five glossy black tiles (like the cube's faces), each with a moving visual built in code: the two real sites in a browser (screenshots `public/images/the-olanalumint.png`, `yoniserd.png`), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
+- **Social proof row** (DECISION #1): hidden for now (`hidden: true` in `src/content/navigation.ts`). Its dark placeholder band broke the light flow from the hero into Services.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
 **Hero notes for whoever touches it next:**
@@ -31,7 +33,7 @@ The site is a **one-page website** (DECISIONS #15).
 - **Lighting shaders:** `prepareEnvironment` compiles three's environment-lighting shaders in the background, alongside the cube's own. It uses PMREMGenerator internals of three 0.187: after upgrading three, check it still runs (if not, it is skipped and the lighting compiles the old, slower way).
 - **The 3D letters** come from `elevateGlyphs.ts`, the outlines of "ELEVATE" baked from `public/fonts/unbounded-800.woff` by `node scripts/build-hero-glyphs.mjs` (re-run it if the font or the word changes). The page no longer downloads the font file or a font parser for the cube.- **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
 - **Two places to keep in sync:** `heroLayout()` and the constants `FIT_H`, `FIT_W`, `RAISE` and `POSTER_SIDE` in `cubeScene.ts` are mirrored by `.hero-poster` in `globals.css`. They decide where the cube sits on screen. Change them together, or the poster and the live cube won't line up.
-- The space under the hero buttons is reserved for the social proof row. Pass it through the `socialProof` prop of `<Hero />` in `src/app/page.tsx`.
+- The `socialProof` prop of `<Hero />` can hold a row under the buttons, but the hero is approved as it is: design the social proof row as its own task and agree where it goes first.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
 **How a section task works:** create `src/components/sections/<Name>.tsx`, then in `src/app/page.tsx` replace that section's placeholder `<Section>` with it. Keep the same `id` and heading id so the menu, anchors and active highlight keep working. Use `Section`, `SectionHeading`, `Card` and `Button` from `src/components/ui/`, and read all text from `src/content/`. Never add new routes (one-page rule).
@@ -61,8 +63,8 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 ### Phase 2: Homepage sections
 Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/page.tsx` for the matching placeholder, keep the section `id` unchanged, read text only from `src/content/`. Check the requirements section named in brackets before starting. Add no routes. The component names below are a starting point: aim for a masterpiece, not the minimum (see `.kiro/steering/00-team-workflow.md` section 6). Propose a bold direction, build it fully with motion and effects, and verify it with screenshots at mobile, tablet and desktop before pushing.
 
-- [ ] **Social proof** (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
-- [ ] **Services** (`id="services"`, 5.3, DECISION #3): `Services.tsx` with one `Card` per entry in `src/content/services.ts` (name, summary), and `websiteCareNote` as an extra line under Web Development. Give each service an original visual built in code (animated UI mockup, workflow diagram, dashboard and so on) matching its `visualExample`; use real screenshots where they exist.
+- [ ] **Social proof** (hidden for now; agree the design and placement with the team first) (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
+- [x] **Services** (`id="services"`, 5.3, DECISION #3): bento layout with moving visuals (Derrick, 2026-12-05).
 - [ ] **Process** (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
 - [ ] **Case studies** (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
 - [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.

@@ -91,6 +91,127 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
+   Services: off-white field with glossy black "cube face" tiles (Services.tsx)
+   --------------------------------------------------------------------------------------------- */
+/* Starts in the hero's bottom colour so the two sections flow into each other, with the hero
+   floor's blueprint grid continuing faintly behind the heading. */
+.services-field {
+  background: linear-gradient(180deg, #e9ebf7 0%, #f4f5fb 22%, #f6f7fb 100%);
+  color-scheme: light;
+}
+.services-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-primary) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 9%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(70% 34% at 50% 34%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 34% at 50% 34%, #000, transparent 75%);
+}
+.svc-tile {
+  background:
+    radial-gradient(120% 70% at 15% 0%, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 60%),
+    linear-gradient(180deg, #0c0e19, #05060b);
+  border: 1px solid rgb(255 255 255 / 0.07);
+  box-shadow: 0 30px 60px -36px rgb(11 15 26 / 0.6);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--svc-delay, 0s),
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--svc-delay, 0s);
+}
+/* The fine engraved frame of the cube's faces. */
+.svc-tile::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 1.2rem;
+  border: 1px solid rgb(255 255 255 / 0.045);
+  pointer-events: none;
+}
+.svc-tile:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 40px 70px -34px color-mix(in oklab, var(--color-primary) 70%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-secondary) 35%, transparent);
+}
+.svc-tile:nth-child(2) { --svc-delay: 0.08s; }
+.svc-tile:nth-child(3) { --svc-delay: 0.12s; }
+.svc-tile:nth-child(4) { --svc-delay: 0.2s; }
+.svc-tile:nth-child(5) { --svc-delay: 0.28s; }
+/* Entrance: tiles rise in the first time they scroll into view (only when scripts run, so the
+   content is never hidden without JavaScript). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .svc-tile:not([data-seen]) {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+/* Visuals animate only while their tile is on screen. */
+.svc-tile:not([data-play]) * {
+  animation-play-state: paused !important;
+}
+
+/* Web Development: the two sites take turns in the browser. The second wipes in over the first
+   behind a thin line of light (screenshots); the address bar text swaps at the same moment. */
+span.svc-swap--a { animation: svc-swap-a 10s ease-in-out infinite; }
+span.svc-swap--b { opacity: 0; animation: svc-swap-b 10s ease-in-out infinite; }
+@keyframes svc-swap-a { 0%, 45.9% { opacity: 1; } 46%, 95.9% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes svc-swap-b { 0%, 45.9% { opacity: 0; } 46%, 95.9% { opacity: 1; } 96%, 100% { opacity: 0; } }
+img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes svc-wipe { 0%, 40% { clip-path: inset(0 100% 0 0); } 52%, 90% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+.svc-wipe-line { opacity: 0; animation: svc-wipe-line 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes svc-wipe-line { 0%, 40% { left: 0; opacity: 0; } 41% { opacity: 1; } 51% { opacity: 1; } 52% { left: 100%; opacity: 0; } 90% { left: 0; opacity: 0; } 91%, 99% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.svc-shot { transition: scale 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.svc-tile:hover .svc-shot { scale: 1.03; }
+
+/* AI Automation: a pulse travels the route; each step lights up as it arrives. */
+.svc-pulse {
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  animation: svc-flow 3.6s linear infinite;
+}
+@keyframes svc-flow { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -100; } }
+.svc-node { animation: svc-node 3.6s ease-out infinite; }
+@keyframes svc-node { 0% { opacity: 1; } 22% { opacity: 0.55; } 96% { opacity: 0.55; } 100% { opacity: 1; } }
+.svc-spark { transform-origin: 375px 28px; animation: svc-twinkle 2.4s ease-in-out infinite; }
+@keyframes svc-twinkle { 0%, 100% { opacity: 0.4; scale: 0.8; } 50% { opacity: 1; scale: 1.15; } }
+
+/* Digital Marketing & SEO: "Your Business" climbs to the top; visits grow. */
+.svc-result--you { translate: 0 0; animation: svc-climb-you 6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.svc-result--0 { translate: 0 38px; animation: svc-climb-0 6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.svc-result--1 { translate: 0 76px; animation: svc-climb-1 6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes svc-climb-you { 0% { opacity: 0; translate: 0 76px; } 5%, 22% { opacity: 1; translate: 0 76px; } 45%, 92% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 0; } }
+@keyframes svc-climb-0 { 0% { opacity: 0; translate: 0 0; } 5%, 22% { opacity: 1; translate: 0 0; } 45%, 92% { opacity: 1; translate: 0 38px; } 100% { opacity: 0; translate: 0 38px; } }
+@keyframes svc-climb-1 { 0% { opacity: 0; translate: 0 38px; } 5%, 22% { opacity: 1; translate: 0 38px; } 45%, 92% { opacity: 1; translate: 0 76px; } 100% { opacity: 0; translate: 0 76px; } }
+.svc-bar { animation: svc-grow 6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes svc-grow { 0%, 15% { scale: 1 0.15; } 50%, 92% { scale: 1 1; } 100% { scale: 1 0.15; } }
+
+/* Graphic Design & Branding: the X is drawn over its construction, then the palette appears. */
+.svc-draw { stroke-dasharray: 100; stroke-dashoffset: 0; animation: svc-draw 6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.svc-draw--b { animation-delay: 0.45s; }
+@keyframes svc-draw { 0%, 8% { stroke-dashoffset: 100; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 100; } }
+.svc-swatch { animation: svc-swatch 6s ease-out infinite; }
+@keyframes svc-swatch { 0%, 12% { opacity: 0; translate: -6px 0; } 22%, 88% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: -6px 0; } }
+
+/* Mobile App Development: the app screen scrolls past. */
+.svc-scroll { animation: svc-scroll 9s linear infinite; }
+@keyframes svc-scroll { from { translate: 0 0; } to { translate: 0 -50%; } }
+
+/* Reduced motion: every visual rests in its finished state. */
+@media (prefers-reduced-motion: reduce) {
+  .svc-tile * {
+    animation: none !important;
+  }
+  .svc-pulse {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
    Navigation
    Animations here use only transform and opacity, so they run on the compositor and never
    repaint on the main thread (keeps Lighthouse Total Blocking Time low).

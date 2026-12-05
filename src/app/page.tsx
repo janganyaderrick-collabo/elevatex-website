@@ -1,4 +1,5 @@
 import { Hero } from "@/components/sections/hero/Hero";
+import { Services } from "@/components/sections/services/Services";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { company } from "@/content/company";
@@ -30,6 +31,8 @@ export default function Home() {
         .map((s, i) =>
           s.id === "home" ? (
             <Hero key={s.id} />
+          ) : s.id === "services" ? (
+            <Services key={s.id} />
           ) : (
             <Section
               key={s.id}

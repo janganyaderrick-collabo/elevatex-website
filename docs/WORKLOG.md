@@ -16,6 +16,24 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Services section: bento tiles with moving visuals
+- **Task:** build the Services section (requirements 5.3). Derrick chose the bento layout (option B) and the intro line, and added screenshots of the two real sites.
+- **Changed:**
+  - `src/components/sections/services/Services.tsx` (new): heading ("WHAT WE DO" / "Services" / "Five ways we help businesses grow online."), the five tiles from `src/content/services.ts`, "Website care & support" as an extra line under Web Development.
+  - `ServiceVisuals.tsx` (new): the five visuals. `InViewTile.tsx` (new): entrance on first view, animation only while on screen.
+  - `src/app/globals.css`: the Services block (field, tiles, `svc-` animations, reduced-motion states).
+  - `public/images/the-olanalumint.png`, `public/images/yoniserd.png`: screenshots supplied by Derrick.
+  - `src/app/page.tsx`: renders `<Services />`.
+  - `src/content/navigation.ts`: social proof row hidden (`hidden: true`).
+- **Result:**
+  - **Layout:** desktop has Web Development (wide) and AI Automation on the first row, the other three on the second; tablet has Web Development full width, then two by two; phone has one tile per row.
+  - **Visuals:** the two real sites wipe into each other in a browser with their real addresses; a pulse runs an AI workflow (a column on phones); "Your Business" climbs to first place in search results for "bakery near me" with a growing visits chart (no numbers); the ElevateX X is drawn over its construction lines next to the five brand colours; a phone with an app screen scrolling.
+- **Check on production:** scroll to Services at desktop, tablet and phone widths; hover the tiles on desktop.
+- **Verified locally:** screenshots at 1440, 768 and 390 px; no console errors; no sideways overflow; menu checks 10/10; Lighthouse mobile 92 / 93, accessibility 100, best practices 100.
+- **Decisions or assumptions (Derrick asked for what is best for the site):**
+  - Kept "bakery near me" as the example search: a plain local-customer search, not a claim about a real client.
+  - Hid the social proof placeholder band instead of adding a row under the approved hero. DECISION #1 stays open; the technologies themselves will show in the Tech Stack section.
+- **Left unfinished / next:** Process section (`id="process"`, navy per DECISIONS #17).
 ### 2026-12-05 · Derrick · Hero cube turns as soon as the page appears, phones included
 - **Task:** on a fresh load the cube sat still for a few seconds before it started turning: almost instant on a laptop, about 5 s on a phone. Make it start at once, everywhere.
 - **Cause:** phones deliberately waited for the first touch or scroll, or 8 s, before loading the live 3D (to protect the mobile speed score). After that, the 3D code, the letters' font and a font parser were downloaded one after another, and building the scene shared the page's main thread.
