@@ -336,16 +336,7 @@ export function Header() {
             </button>
           </div>
 
-          {/* Fine gradient highlight along the top edge. */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-secondary/70 to-transparent lg:hidden"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-px right-1/2 left-14 h-px bg-gradient-to-r from-transparent to-accent/60 lg:hidden"
-        />
-        {/* Reading progress. */}
+          {/* Reading progress. */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-6 bottom-0 h-px overflow-hidden rounded-full lg:inset-x-0 lg:-bottom-px lg:h-0.5 lg:rounded-none"

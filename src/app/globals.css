@@ -351,6 +351,16 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   background-color: color-mix(in oklab, var(--color-navy) 90%, transparent);
   border: 1px solid color-mix(in oklab, var(--color-offwhite) 10%, transparent);
 }
+/* Phones and tablets: a fine indigo-cyan-purple border. A border-box gradient under the nearly
+   solid fill is a plain background paint (the masked ring this replaced was costly on load). */
+@media (max-width: 1023.98px) {
+  .nav-capsule {
+    border-color: transparent;
+    background:
+      linear-gradient(color-mix(in oklab, var(--color-navy) 92%, transparent), color-mix(in oklab, var(--color-navy) 92%, transparent)) padding-box,
+      linear-gradient(100deg, color-mix(in oklab, var(--color-primary) 75%, transparent), color-mix(in oklab, var(--color-secondary) 60%, transparent), color-mix(in oklab, var(--color-accent) 75%, transparent)) border-box;
+  }
+}
 /* After scrolling: more glass (frosted blur, denser fill), a brighter border and a soft glow. */
 .nav-capsule--glass {
   background-color: color-mix(in oklab, var(--color-navy) 84%, transparent);
@@ -358,6 +368,14 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
   backdrop-filter: blur(18px) saturate(1.6);
   box-shadow: 0 14px 44px -20px color-mix(in oklab, var(--color-primary) 60%, transparent);
+}
+@media (max-width: 1023.98px) {
+  .nav-capsule--glass {
+    border-color: transparent;
+    background:
+      linear-gradient(color-mix(in oklab, var(--color-navy) 86%, transparent), color-mix(in oklab, var(--color-navy) 86%, transparent)) padding-box,
+      linear-gradient(100deg, var(--color-primary), color-mix(in oklab, var(--color-secondary) 80%, transparent), var(--color-accent)) border-box;
+  }
 }
 
 /* Desktop and laptop (1024px and wider): a full-width bar fixed to the top edge. Square corners,
@@ -399,26 +417,16 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   .nav-capsule:not(.nav-capsule--glass) nav a:not([aria-current]):hover {
     color: var(--color-navy);
   }
+  /* Over the light hero: a lighter indigo pill so the navy label keeps its contrast. */
   .nav-capsule:not(.nav-capsule--glass) .nav-indicator {
-    background-color: color-mix(in oklab, var(--color-navy) 6%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-navy) 9%, transparent);
+    background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 38%, transparent);
   }
 }
-/* Gliding indicator: a soft glass pill with a short gradient underline. */
+/* Gliding indicator: a filled indigo pill with a faint indigo border (the active menu item). */
 .nav-indicator {
-  background-color: color-mix(in oklab, var(--color-offwhite) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-offwhite) 10%, transparent);
-}
-.nav-indicator::after {
-  content: "";
-  position: absolute;
-  left: 30%;
-  right: 30%;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary), var(--color-accent));
-  box-shadow: 0 0 8px color-mix(in oklab, var(--color-secondary) 80%, transparent);
+  background-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 50%, transparent);
 }
 
 /* "Get in Touch": a living gradient border (a rotating conic ring behind the fill). */
