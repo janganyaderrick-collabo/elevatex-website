@@ -16,6 +16,46 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-07 · Derrick · How we work section and menu item
+- **Task:** build the "How we work" section to Derrick's spec and add it to the menu. Derrick was offline, so Kiro made the calls listed below.
+- **Changed:**
+  - **Section:** `src/components/sections/how-we-work/HowWeWork.tsx` (new), placed after Services in `src/app/page.tsx`. It replaces the Process placeholder; the section id changed from `process` to `how-we-work` in `src/content/navigation.ts`.
+  - **Copy:** `src/content/process.ts` rewritten with Derrick's wording (heading, steps, What to expect items and notes). The old requirement-5.4 wording and `processTimeline` / `firstTimeClients` were removed; nothing else used them.
+  - **Shared pieces:** `src/components/ui/icons.tsx` (new hand-drawn icon set), `src/components/ui/RevealOnView.tsx` (new one-time entrance), `SectionHeading` gained `eyebrowStyle="pill"`, `titleHighlight` and `titleClassName` (existing uses unchanged).
+  - **Styles:** a "How we work" block in `globals.css` (`hww-` classes) and one new derived token, `--color-brand-blue` (indigo mixed with cyan, for step 2).
+  - **Header:** "How we work" added to the menu between Services and Case Studies (desktop, mobile menu as 03, footer). Active item restyled as a filled indigo pill with a faint indigo border. Phones and tablets: the capsule now has a fine indigo-cyan-purple border (the two short top highlight lines it replaces were removed).
+  - Two commits (`519b3a7` section, `44a947c` header) plus this docs commit. No new dependencies.
+- **Result:** production shows the section after Services, and the menu item highlights while it is on screen.
+- **Check on production:**
+  1. Click "How we work" in the menu (desktop and phone): it glides there, the heading sits below the header, the URL shows `/#how-we-work`, and the item is highlighted. On the phone menu it is number 03.
+  2. Scroll down from the top: the line draws left to right (top to bottom on a phone) and the steps rise in one after another, once.
+  3. Hover a step card, or Tab to it: it lifts with a stronger glow.
+  4. Open `/#how-we-work` in a new tab, or turn on reduced motion: everything is visible at once, no movement.
+- **Checks run in the sandbox:**
+  - Screenshots at 390, 768, 1024 and 1440 px, motion on and reduced (`.kiro/artifacts/screenshots/hww-*-final.png`, `nav-*-final.png`, `p2-nav-*`). No horizontal overflow at any width.
+  - Section structure: one `h2`, an `ol` with four `li`, an `h3` per step. Description text 14px on phones, 13px on desktop.
+  - Header: menu order on desktop and in the mobile menu; click, keyboard Tab + Enter and deep link all land on the section with the heading below the bar; scrolling through the page highlights Home > Services > How we work > Case Studies > Tech Stack > About; mobile menu closes after a tap, unlocks page scroll, closes on Escape and returns focus to the menu button; the 1024px bar fits six links without wrapping. All with motion on and reduced.
+  - Lint, `tsc --noEmit` and build pass.
+  - Lighthouse mobile, 3 runs: Performance 98, 99, 97; Accessibility 100; Best Practices 100; SEO 100.
+- **Decisions or assumptions (please review on production):**
+  1. **Navy instead of off-white.** The spec asked for a navy section; DECISIONS #17 had planned Process as off-white. I followed the spec and noted it on #17. Services, How we work and the planned Case Studies are now all dark, so I suggest Case Studies becomes the off-white section.
+  2. **Wording:** Derrick's shorter step texts replace the requirement-5.4 wording, used exactly as given. The intro line, the What to expect items and both notes are his too.
+  3. **Desktop header kept as the full-width bar.** The spec described a floating capsule, but the header had already been redesigned (full-width on desktop, clear over the light hero). As the spec allowed, I kept that behaviour and only added the item and the matching styling: the filled indigo active pill, and a gradient border on the phone and tablet capsule. The wordmark, the gradient "Get in Touch" button and the progress line already matched.
+  4. **Active pill over the light hero:** a lighter indigo pill (14% fill) so the navy label keeps its contrast; on the dark bar it is a 28% indigo fill with white text.
+  5. **"Start a Project" uses the existing primary button** (indigo to purple), the same as the hero, as the spec asked to reuse it. An indigo-to-cyan fill would also fail contrast with white text. I added a soft resting glow under it.
+  6. **Step labels** ("STEP 01") use each accent lightened towards off-white, because plain indigo and purple fall just under AA at that size on the cards.
+  7. **The second accent "blue"** is a mix of the brand indigo and cyan (`--color-brand-blue`), so no off-palette colour was added.
+  8. **Step names** use Plus Jakarta Sans at medium weight. Only the 800 weight of Unbounded is loaded, so a medium Unbounded is not available; the `h2` uses Unbounded like Services.
+  9. **Step cards are focusable** (one Tab stop each, announced by the step name) so keyboard users get the same lift as hover. If the extra Tab stops feel like too many, remove `tabIndex` in `HowWeWork.tsx`.
+  10. **The large faint numbers** are drawn as CSS generated content, so screen readers do not read them.
+  11. **Tablet layout:** two by two with the nodes above each card and no line.
+  12. **The entrance only plays** if the section is still below the screen when the page loads; arriving at or past it (shared link, back button) shows it at once, so content is never held back.
+  13. **No blur on the section's glass** (cards and panel use translucent gradient fills): backdrop blur was measured as costly on this site.
+  14. **Scroll offset:** unchanged (`--header-height`, 5.5rem). On desktop the bar is 64px, so about 24px of the previous section shows above each anchored section; that is the same for every section.
+- **Left unfinished / next:**
+  - Decide the Case Studies background (see decision 1).
+  - Possibly a shared desktop scroll offset matching the 64px bar, for all sections.
+
 ### 2026-12-05 · Derrick · Codespaces setup
 - **Task:** let the team continue in GitHub Codespaces.
 - **Changed:** `.devcontainer/devcontainer.json` (new): Node.js 22 image, `npm ci` on create, port 3000 forwarded, ESLint and Tailwind extensions. HANDOFF has a short "Working in GitHub Codespaces" note.

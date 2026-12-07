@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-05, by Derrick (Services background changed to Brand ink; section rhythm updated)
+**Last updated:** 2026-12-07, by Derrick (How we work section and menu item)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -12,7 +12,7 @@ The site is a **one-page website** (DECISIONS #15).
 - **Header** (`src/components/layout/Header.tsx`): sticky on every screen size; it always stays at the top and never hides on scroll.
   - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. At the top of the page the bar is clear with navy text on the light hero; once you scroll it fills to dark navy glass with light text. A faint brand-gradient line and the reading-progress line run along its bottom edge.
   - **Phones and tablets:** the floating dark capsule with the full-screen menu.
-  - **On both:** a gradient pill glides to the section on screen.
+  - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, How we work, Case Studies, Tech Stack, About, then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border.
 - **Hero** (`src/components/sections/hero/`): finished, "Obsidian Core" on the Studio background. A centred, layered composition on every screen size:
   - **Background:** a light off-white studio (`.hero-studio`). The 3D floor under the cube adds a faint blueprint grid, a brand-coloured glow and circuit traces with light pulses running outwards.
   - **Cube:** a large black cube in the centre with engraved circuit traces and the X emblem on its front and back faces. It turns steadily on its vertical axis and never moves.
@@ -20,6 +20,8 @@ The site is a **one-page website** (DECISIONS #15).
   - **Text and actions:** the headline (the only `h1`, in the Unbounded display font) and the supporting sentence are centred under the cube. "Start a Project" sits at the left edge of the screen and "Explore Our Work" at the right edge.
 - **Section rhythm** (DECISIONS #17): the hero is light. Follow the light/dark order listed there when building the other sections.
 - **Services** (`src/components/sections/services/`): finished, bento layout on the "Brand ink" field (indigo-to-violet gradient with a cyan glow and a fine grid). Five glossy black tiles (like the cube's faces), each with a moving visual built in code: the two real sites in a browser (screenshots `public/images/the-olanalumint.png`, `yoniserd.png`), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
+- **How we work** (`src/components/sections/how-we-work/HowWeWork.tsx`, `id="how-we-work"`, after Services): finished. Navy field with a soft aurora; the four steps (Discover, Design, Build, Launch & Grow) joined by one gradient line through their icon nodes (across on desktop, down the left on phones, hidden on tablets where the steps are two by two); a "What to expect" panel; and the hero's "Start a Project" button. All wording is in `src/content/process.ts`. The line draws and the steps rise in once as the section scrolls into view (`RevealOnView` in `src/components/ui/`, styles in the "How we work" block of `globals.css`, `hww-` classes); with reduced motion, or when you arrive at or below the section, everything is visible at once. Icons come from the new `src/components/ui/icons.tsx` (hand-drawn, no library).
+  - **Rhythm note (please decide):** DECISIONS #17 planned Process as off-white. Derrick's spec asked for navy, so Services (Brand ink, dark), How we work (navy) and the planned Case Studies (navy) are now three dark sections in a row. Suggest making Case Studies the off-white section instead.
 - **Social proof row** (DECISION #1): hidden for now (`hidden: true` in `src/content/navigation.ts`). Its dark placeholder band broke the light flow from the hero into Services.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
@@ -67,8 +69,8 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 
 - [ ] **Social proof** (hidden for now; agree the design and placement with the team first) (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
 - [x] **Services** (`id="services"`, 5.3, DECISION #3): bento layout with moving visuals (Derrick, 2026-12-05).
-- [ ] **Process** (light off-white section, DECISIONS #17) (`id="process"`, 5.4, DECISION #10): `Process.tsx` with the four numbered steps from `src/content/process.ts`, `processTimeline`, and the `firstTimeClients` strip under the steps. Use `Card`.
-- [ ] **Case studies** (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
+- [x] **How we work** (was Process; `id="how-we-work"`, 5.4, DECISION #10): joined steps, What to expect strip, Start a Project (Derrick, 2026-12-07).
+- [ ] **Case studies** (consider off-white, see the rhythm note under Current state) (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
 - [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.
 - [ ] **Testimonials** (`id="testimonials"`, 5.7): leave hidden. When real, permitted quotes exist, add them to a new `src/content/testimonials.ts`, build `Testimonials.tsx`, and remove `hidden: true` from the testimonials entry in `src/content/navigation.ts` and from the filter in `page.tsx` if needed.
 - [ ] **About** (`id="about"`, 5.9, section 7): `About.tsx` with `company.about`, `company.mission`, `company.vision`, `company.values`, and one `Card` per founder from `src/content/team.ts`. Where `bio`, `photoUrl` or links are `null`, show nothing invented (a neutral initials avatar is fine).
@@ -98,3 +100,4 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Hero: Obsidian Core, a turning black cube with the X emblem and 3D ELEVATE letters on a light studio brand floor (Derrick, 2026-12-05)
 - [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)
 - [x] Header: sticky on all screens; full-width desktop bar, clear at the top then dark navy glass (Derrick, 2026-12-05)
+- [x] How we work section and its menu item (Derrick, 2026-12-07)
