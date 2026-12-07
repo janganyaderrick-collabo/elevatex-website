@@ -1,4 +1,5 @@
 import { Hero } from "@/components/sections/hero/Hero";
+import { HowWeWork } from "@/components/sections/how-we-work/HowWeWork";
 import { Services } from "@/components/sections/services/Services";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -14,7 +15,6 @@ import { homeSections } from "@/content/navigation";
 const headings: Record<string, string> = {
   "social-proof": "Technologies and platforms we work with",
   services: "Services",
-  process: "How we work",
   "case-studies": "Case Studies",
   "tech-stack": "Tech Stack",
   testimonials: "Testimonials",
@@ -33,6 +33,8 @@ export default function Home() {
             <Hero key={s.id} />
           ) : s.id === "services" ? (
             <Services key={s.id} />
+          ) : s.id === "how-we-work" ? (
+            <HowWeWork key={s.id} />
           ) : (
             <Section
               key={s.id}

@@ -23,7 +23,7 @@ export const homeSections: readonly HomeSection[] = [
   // Hidden until the row is designed (DECISION #1); its placeholder band broke the light flow from the hero into Services.
   { id: "social-proof", label: "Social Proof", inMenu: false, highlightAs: "home", hidden: true },
   { id: "services", label: "Services", inMenu: true },
-  { id: "process", label: "Process", inMenu: false, highlightAs: "services" },
+  { id: "how-we-work", label: "How we work", inMenu: false, highlightAs: "services" },
   { id: "case-studies", label: "Case Studies", inMenu: true },
   { id: "tech-stack", label: "Tech Stack", inMenu: true },
   // Hidden until real testimonials exist (requirements 5.7, content integrity rules).

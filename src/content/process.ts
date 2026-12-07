@@ -1,33 +1,54 @@
-// Process: Discover, Design, Build, Launch & Grow. Requirements section 5.4.
+// "How we work" section (requirements 5.4, DECISION #10). Wording supplied by Derrick on
+// 2026-12-06; edit it here, not in the component. Keep to what the team can promise: no
+// timelines, deliverables or "you get" claims beyond this text.
 
-export const processSteps = [
-  {
-    title: "Discover",
-    description:
-      "We understand the client’s business, goals, challenges, target audience, and project requirements before recommending a solution.",
-  },
-  {
-    title: "Design",
-    description:
-      "We develop the project strategy, architecture, user experience, and design concepts to ensure the solution aligns with the client’s objectives.",
-  },
-  {
-    title: "Build",
-    description:
-      "We transform approved designs and plans into functional, reliable, and scalable digital solutions through development, testing, and quality assurance.",
-  },
-  {
-    title: "Launch & Grow",
-    description:
-      "We deploy the completed solution, monitor its performance, provide ongoing support, and identify opportunities for continuous improvement.",
-  },
-] as const;
+/** Icon names available to the section (drawn in src/components/ui/icons.tsx). */
+export type ProcessIcon = "search" | "pencil" | "code" | "rocket" | "chat" | "eye" | "users" | "shield";
 
-export const processTimeline =
-  "Project timelines are determined and agreed upon by the team based on project scope, complexity, and client requirements.";
+export type ProcessStep = { title: string; description: string; icon: ProcessIcon };
 
-// DECISION #10: shown as a short "What to expect" strip under the process steps.
-export const firstTimeClients = {
-  title: "What to expect",
-  text: "We prioritize clear communication, transparency, collaboration, and quality. Clients are involved throughout the process, receive regular progress updates, and have opportunities to provide feedback before major project milestones.",
+export const howWeWork = {
+  eyebrow: "Our process",
+  /** The h2 reads "How we work"; `highlight` is shown in the brand gradient. */
+  heading: { lead: "How", highlight: "we work" },
+  intro: "A clear, collaborative path from first conversation to ongoing growth.",
+  /** Prefix for the small label on each card: "Step 01", "Step 02", ... */
+  stepLabel: "Step",
+  steps: [
+    {
+      title: "Discover",
+      description:
+        "We understand your business, goals, challenges, audience and project requirements before recommending a solution.",
+      icon: "search",
+    },
+    {
+      title: "Design",
+      description:
+        "We shape the strategy, architecture, user experience and design concepts so the solution fits your objectives.",
+      icon: "pencil",
+    },
+    {
+      title: "Build",
+      description:
+        "We turn approved designs into functional, reliable, scalable solutions through development, testing and quality assurance.",
+      icon: "code",
+    },
+    {
+      title: "Launch & Grow",
+      description: "We deploy, monitor performance, provide ongoing support and find ways to keep improving.",
+      icon: "rocket",
+    },
+  ] satisfies ProcessStep[],
+  // DECISION #10: a "What to expect" strip under the steps.
+  expect: {
+    label: "What to expect",
+    items: [
+      { title: "Clear communication", icon: "chat" },
+      { title: "Transparency", icon: "eye" },
+      { title: "Collaboration", icon: "users" },
+      { title: "Quality", icon: "shield" },
+    ] satisfies { title: string; icon: ProcessIcon }[],
+    note: "You’ll get regular progress updates and a chance to give feedback before major milestones.",
+    timeline: "Project timelines are agreed with you based on scope, complexity and your requirements.",
+  },
 } as const;
