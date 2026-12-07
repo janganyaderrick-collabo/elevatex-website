@@ -16,6 +16,12 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-05 · Derrick · Codespaces setup
+- **Task:** let the team continue in GitHub Codespaces.
+- **Changed:** `.devcontainer/devcontainer.json` (new): Node.js 22 image, `npm ci` on create, port 3000 forwarded, ESLint and Tailwind extensions. HANDOFF has a short "Working in GitHub Codespaces" note.
+- **Result:** no change to the live site.
+- **Left unfinished / next:** Process section (light off-white, DECISIONS #17).
+
 ### 2026-12-05 · Derrick · Services background: Brand ink
 - **Task:** the Services section used the same off-white as the hero, so the two read as one repeated section. Chosen from three samples (A Midnight, B Brand ink, C Lilac): B.
 - **Changed:** `src/app/globals.css` (`.services-field`: indigo-to-violet gradient, cyan glow in the top corner, fine grid fading down; deeper tile shadows), `Services.tsx` (heading in light text, pale cyan label). Sample styles removed.

@@ -36,6 +36,8 @@ The site is a **one-page website** (DECISIONS #15).
 - The `socialProof` prop of `<Hero />` can hold a row under the buttons, but the hero is approved as it is: design the social proof row as its own task and agree where it goes first.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
+**Working in GitHub Codespaces:** `.devcontainer/devcontainer.json` sets up Node.js 22 and runs `npm ci` when the codespace is created. Run `npm run dev` and open the forwarded port 3000 in your own browser (the codespace has no GPU; your browser draws the 3D). Check your first commit uses your `...@users.noreply.github.com` email. Stop the codespace when done to save free hours.
+
 **How a section task works:** create `src/components/sections/<Name>.tsx`, then in `src/app/page.tsx` replace that section's placeholder `<Section>` with it. Keep the same `id` and heading id so the menu, anchors and active highlight keep working. Use `Section`, `SectionHeading`, `Card` and `Button` from `src/components/ui/`, and read all text from `src/content/`. Never add new routes (one-page rule).
 
 ## Feedback on production (any founder can add here)

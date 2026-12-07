@@ -1,0 +1,17 @@
+// GitHub Codespaces setup: opens with Node.js, installs the project, and forwards the site's port.
+// Start the site with `npm run dev` (or `npm run build && npm start`), then open the forwarded
+// port 3000 in your own browser: your laptop's graphics card draws the 3D hero.
+{
+  "name": "ElevateX website",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "ElevateX site", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "bradlc.vscode-tailwindcss"]
+    }
+  }
+}
