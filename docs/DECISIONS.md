@@ -28,7 +28,9 @@ Open decisions come from section 13 of the requirements. Until a decision is mad
 - [ ] Organization email on the company domain
 - [ ] Company social accounts and handles
 - [ ] Wycliff's headshot and GitHub
-- [ ] James's one-line bio and GitHub
+- [x] James's one-line bio (supplied 2026-12-07)
+- [ ] James's GitHub (optional)
+- [ ] Derrick's headshot as a file (the requirements link is on Google Drive)
 - [ ] Wycliff's projects hosted live, with screenshots and write-ups
 - [ ] Real testimonials with client permission
 - [ ] Logo files in SVG (dark, white, icon)

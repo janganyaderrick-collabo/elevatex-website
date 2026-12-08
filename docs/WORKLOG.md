@@ -16,6 +16,50 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-07 · Derrick · About ElevateX section
+- **Task:** replace the About placeholder with the full section from Derrick's spec. Kiro made the calls listed below.
+- **Changed:**
+  - **Section:** `src/components/sections/about/About.tsx` (new), used in `src/app/page.tsx` for `id="about"` (position unchanged, after Tech Stack).
+  - **Copy:** `src/content/about.ts` (new). The paragraph, mission, vision and subtitle reuse `company.about`, `company.mission`, `company.vision` and `company.positioning`, which match the spec word for word. `src/content/team.ts` rewritten with the spec's card content. It adds `initials`, `accent`, a `links` list, and an optional `photo`, and drops the old `photoUrl`, `github` and `linkedin` fields. Nothing else used them.
+  - **Shared pieces:**
+    - `RevealOnView` gained an `each` mode, so items reveal one by one (How we work is unchanged).
+    - `SectionHeading` gained `titleHighlightSpaced`, so only the final X of "ElevateX" is highlighted.
+    - `icons.tsx` gained building, bolt, compass, target, bulb, circle-check, GitHub and LinkedIn.
+  - **Styles:** an "About" block in `globals.css` (`abt-` classes).
+  - **Dependencies:** none added.
+- **Result:** production shows the full About section; the "About" menu item scrolls to it and highlights.
+- **Check on production:**
+  1. Click "About" in the menu (desktop and phone): it glides there, the pill label and heading sit below the header, and the URL shows `/#about`.
+  2. Scroll down slowly: each block rises in once.
+  3. Hover a card or Tab to a profile link: the card lifts with a stronger glow. Profile links open in a new tab.
+  4. Turn on reduced motion: no movement; everything visible.
+- **Checks run in the sandbox:**
+  - **Screenshots:** 390, 768 and 1440 px, with motion on and reduced (`.kiro/artifacts/screenshots/abt-*-final-*.png`, one per screen height). No horizontal overflow, no text under 11px, and profile links are 44px high.
+  - **Structure:** one `h2`, `h3`s for mission, vision, values, why choose and team, an `h4` for each person, and the team as a `ul` with three `li`.
+  - **Navigation:** menu click, shared `/#about` link and mobile-menu tap all land with the heading below the bar. The highlight runs Home > Services > How we work > Case Studies > Tech Stack > About. The mobile menu shows About as 06, and Escape returns focus to the menu button. All checked with motion on and reduced.
+  - **Keyboard:** each profile link has a visible cyan outline.
+  - **Build:** lint, `tsc --noEmit` and build pass.
+  - **Lighthouse mobile, 3 runs:** Performance 98, 99, 98. Accessibility 100, Best Practices 100, SEO 100.
+- **Decisions or assumptions (please review on production):**
+  1. **Wording** is exactly as supplied, including the shorter bios. The bios replace the longer requirement-7 texts for Derrick and Wycliff, and James's role is now "Co-Founder, ElevateX" (was "Co-Founder, ElevateX Technologies" in the old content file). Titles (#5), the spelling "Wycliff Opella" (#6) and "global" (#8) stay open and are listed in HANDOFF to confirm before launch.
+  2. **"Global Support" left out** of Why choose, as instructed; noted in HANDOFF.
+  3. **Photos:** initials by default; one optional `photo` field per person (local file, next/image, circular). Derrick's Drive headshot is not hotlinked.
+  4. **Links** show the platform name with its icon, plus a small "opens in new tab" arrow, for all three. James's could show `linkedin.com/in/james-arogo` instead if preferred. The accessible name is "<name> on <platform> (opens in a new tab)".
+  5. **Heading order:** h2 section, h3 sub-blocks (Our mission, Our vision, Our core values, Why choose ElevateX, The people behind ElevateX), h4 names. The "WHY CHOOSE ELEVATEX" label is styled small but is a real h3.
+  6. **Core values are a list of titles,** not headings, as the spec says titles only.
+  7. **Hover only, no extra Tab stops:** mission, vision and value cards lift on hover but are not focusable, because they contain no links. Team cards lift on keyboard focus through their profile link (`:focus-within`). This avoids the extra Tab stops noted as a concern in How we work.
+  8. **Accent text lightened for AA:** "OUR MISSION" and "OUR VISION" labels and the role badge text use their accent lightened towards off-white. Grey labels are off-white at 62%, and the value numbers are off-white at 60%.
+  9. **Decorative text is CSS generated content:** the watermark ("ABOUT", up to 12rem, top right) is never read out or contrast-checked.
+  10. **About paragraph at 14px,** as specified, with 1.85 line height. The mission and vision text are 15–16px, so the cards read clearly.
+  11. **Tablet:** Block 1 stacks; values and Why choose show four across; team cards are two columns with the third centred at the same width.
+  12. **Card heights:** team cards stretch to equal height, with the link row pinned to the bottom. Derrick's card has some empty space above the link because his text is shortest.
+  13. **Entrance rules:** blocks already on screen at load, or reached by a shared link, are shown at once. Only blocks below the screen play the entrance. The divider glow pulses every 6 s (opacity only), and stops with reduced motion.
+  14. **Scroll offset:** the existing `--header-height` (5.5rem), the same as every other section.
+- **Left unfinished / next:**
+  - Confirm #5, #6 and #8.
+  - Add Derrick's headshot and Wycliff's headshot and GitHub.
+  - Background rhythm: About is navy as planned, but its neighbours are still placeholders. Check the alternation once Case Studies and Tech Stack are built.
+
 ### 2026-12-07 · Derrick · How we work section and menu item
 - **Task:** build the "How we work" section to Derrick's spec and add it to the menu. Derrick was offline, so Kiro made the calls listed below.
 - **Changed:**

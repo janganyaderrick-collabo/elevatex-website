@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-07, by Derrick (How we work section and menu item)
+**Last updated:** 2026-12-07, by Derrick (About ElevateX section)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -22,6 +22,10 @@ The site is a **one-page website** (DECISIONS #15).
 - **Services** (`src/components/sections/services/`): finished, bento layout on the "Brand ink" field (indigo-to-violet gradient with a cyan glow and a fine grid). Five glossy black tiles (like the cube's faces), each with a moving visual built in code: the two real sites in a browser (screenshots `public/images/the-olanalumint.png`, `yoniserd.png`), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
 - **How we work** (`src/components/sections/how-we-work/HowWeWork.tsx`, `id="how-we-work"`, after Services): finished. Navy field with a soft aurora; the four steps (Discover, Design, Build, Launch & Grow) joined by one gradient line through their icon nodes (across on desktop, down the left on phones, hidden on tablets where the steps are two by two); a "What to expect" panel; and the hero's "Start a Project" button. All wording is in `src/content/process.ts`. The line draws and the steps rise in once as the section scrolls into view (`RevealOnView` in `src/components/ui/`, styles in the "How we work" block of `globals.css`, `hww-` classes); with reduced motion, or when you arrive at or below the section, everything is visible at once. Icons come from the new `src/components/ui/icons.tsx` (hand-drawn, no library).
   - **Rhythm note (please decide):** DECISIONS #17 planned Process as off-white. Derrick's spec asked for navy, so Services (Brand ink, dark), How we work (navy) and the planned Case Studies (navy) are now three dark sections in a row. Suggest making Case Studies the off-white section instead.
+- **About** (`src/components/sections/about/About.tsx`, `id="about"`, after Tech Stack): finished. Navy field with a soft aurora and a faint "ABOUT" watermark. Four blocks: the About paragraph with the three value-proposition rows and the mission and vision cards; the four core values; a "Why choose ElevateX" panel; and the three team cards. Wording is in `src/content/about.ts`. Team cards (bios, roles, skills, links, photos) are in `src/content/team.ts`. Each block rises in once as it scrolls into view (`RevealOnView each=...`, styles in the "About" block of `globals.css`, `abt-` classes). With reduced motion everything is visible at once.
+  - **Adding a photo:** save a square image (at least 200 × 200) to `public/images/team/`, then add `photo: { src: "/images/team/derrick.jpg", alt: "Portrait of Derrick Omwanza Atandi" }` to that person in `team.ts`. The card shows it as a circle, and the initials remain the fallback.
+  - **Adding a link:** add `{ platform: "GitHub", url: "..." }` to that person's `links` in `team.ts` (GitHub and LinkedIn icons exist).
+  - **"Global Support" left out on purpose:** the company profile mockup lists it under "Why choose ElevateX", but it conflicts with the current "online presence for now" status. Add it back only if the team can offer it.
 - **Social proof row** (DECISION #1): hidden for now (`hidden: true` in `src/content/navigation.ts`). Its dark placeholder band broke the light flow from the hero into Services.
 - **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
 
@@ -73,7 +77,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] **Case studies** (consider off-white, see the rhythm note under Current state) (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-up as an in-page expandable area, not a new page. Screenshots later.
 - [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.
 - [ ] **Testimonials** (`id="testimonials"`, 5.7): leave hidden. When real, permitted quotes exist, add them to a new `src/content/testimonials.ts`, build `Testimonials.tsx`, and remove `hidden: true` from the testimonials entry in `src/content/navigation.ts` and from the filter in `page.tsx` if needed.
-- [ ] **About** (`id="about"`, 5.9, section 7): `About.tsx` with `company.about`, `company.mission`, `company.vision`, `company.values`, and one `Card` per founder from `src/content/team.ts`. Where `bio`, `photoUrl` or links are `null`, show nothing invented (a neutral initials avatar is fine).
+- [x] **About** (`id="about"`, 5.9, section 7): mission and vision, core values, why choose us, team cards (Derrick, 2026-12-07).
 - [ ] **Final CTA** (`id="get-started"`, 5.8): `FinalCta.tsx` using `company.cta` (heading, banner, text) and a primary `Button` labelled `company.cta.button` linking to `/#contact`.
 - [ ] **Contact** (`id="contact"`, 5.10 and 8): `Contact.tsx` with the fields in `contactFormFields` from `src/content/contact.ts`, the details from `contact`, and `workingHours`. Placeholders stay visibly marked. Form sending (server-side validation, spam protection) is a separate task once the organization email exists; build the layout and form UI first.
 
@@ -86,6 +90,9 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] Analytics
 
 ### Phase 4: Launch
+- [ ] Confirm before launch (About section uses the approved wording until then): founder titles (DECISION #5), the spelling "Wycliff Opella" (DECISION #6), and the word "global" in the About paragraph (DECISION #8)
+- [ ] Add Derrick's headshot (the requirements link is on Google Drive and is not hotlinked; save the file to `public/images/team/` and add it in `team.ts`)
+- [ ] Add Wycliff's headshot and GitHub link when ready (pending)
 - [ ] Replace all placeholders with real contact details
 - [ ] Connect the final domain
 - [ ] Final review by all three founders
@@ -101,3 +108,4 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] Navigation redesign: floating glass capsule, gliding indicator, progress line, full-screen mobile menu (Derrick, 2026-12-04)
 - [x] Header: sticky on all screens; full-width desktop bar, clear at the top then dark navy glass (Derrick, 2026-12-05)
 - [x] How we work section and its menu item (Derrick, 2026-12-07)
+- [x] About ElevateX section (Derrick, 2026-12-07)
