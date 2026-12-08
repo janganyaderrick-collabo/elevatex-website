@@ -1,3 +1,4 @@
+import { About } from "@/components/sections/about/About";
 import { Hero } from "@/components/sections/hero/Hero";
 import { HowWeWork } from "@/components/sections/how-we-work/HowWeWork";
 import { Services } from "@/components/sections/services/Services";
@@ -18,7 +19,6 @@ const headings: Record<string, string> = {
   "case-studies": "Case Studies",
   "tech-stack": "Tech Stack",
   testimonials: "Testimonials",
-  about: "About ElevateX",
   "get-started": company.cta.heading,
   contact: "Contact",
 };
@@ -35,6 +35,8 @@ export default function Home() {
             <Services key={s.id} />
           ) : s.id === "how-we-work" ? (
             <HowWeWork key={s.id} />
+          ) : s.id === "about" ? (
+            <About key={s.id} />
           ) : (
             <Section
               key={s.id}

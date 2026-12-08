@@ -13,6 +13,8 @@ type SectionHeadingProps = {
   titleHighlight?: string;
   /** Extra classes for the title, for example `font-display`. */
   titleClassName?: string;
+  /** Put a space between `title` and `titleHighlight` (default). Turn off to highlight part of a word, as in "Elevate" + "X". */
+  titleHighlightSpaced?: boolean;
 };
 
 /** Eyebrow, title and optional subtitle for a section. */
@@ -26,6 +28,7 @@ export function SectionHeading({
   eyebrowStyle = "text",
   titleHighlight,
   titleClassName = "",
+  titleHighlightSpaced = true,
 }: SectionHeadingProps) {
   const alignClass = align === "center" ? "mx-auto text-center" : "";
   return (
@@ -48,7 +51,7 @@ export function SectionHeading({
         {title}
         {titleHighlight ? (
           <>
-            {" "}
+            {titleHighlightSpaced ? " " : null}
             <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
               {titleHighlight}
             </span>
