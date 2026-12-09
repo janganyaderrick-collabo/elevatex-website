@@ -51,47 +51,102 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Hero: "Obsidian Core" on the Studio background
+   Hero: "ElevateX globe" on the light studio background (Hero.tsx, globeScene.ts)
    --------------------------------------------------------------------------------------------- */
-/* A clean off-white room with a soft light from above. All colour comes from the cube, its glow on
-   the floor and the circuit traces (cubeScene.ts). */
+/* A clean lavender-white room with a soft light from above and a faint grid. */
 .hero-studio {
   background:
     radial-gradient(70% 45% at 50% 0%, rgb(255 255 255 / 0.9), transparent 70%),
-    linear-gradient(180deg, #fbfcfe 0%, #f3f4fb 50%, #e9ebf7 100%);
+    linear-gradient(color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(180deg, #f7f7fd 0%, #f1f1fb 55%, #ecebf8 100%);
   color-scheme: light;
 }
-/* The stage is a size container, so the poster can be placed with the same geometry as the live
-   scene (heroLayout: FIT_H, FIT_W, RAISE and POSTER_SIDE in cubeScene.ts). Its mask clips the
-   poster and the 3D canvas at the stage edges and fades their last 3.5rem (floor and shadow) into
-   the page. */
+.hero-trace {
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+.hero-trace--indigo {
+  stroke: color-mix(in oklab, var(--color-primary) 45%, transparent);
+}
+.hero-trace--cyan {
+  stroke: color-mix(in oklab, var(--color-secondary) 50%, transparent);
+}
+circle.hero-trace {
+  fill: #f7f7fd;
+}
+/* The stage is a size container, so the poster, the halo and the glow can be placed with the
+   same geometry as the live scene (heroLayout in globeScene.ts):
+     u = min(H / 2.36, W / 3), the globe's radius; its centre is the centre of the stage.
+   Height: up to about three quarters of the screen, less on narrow screens so the globe still
+   fills the width there. */
 .hero-stage {
   container-type: size;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 3.5rem), transparent);
+  height: clamp(19rem, min(74svh, 100vw * 2.36 / 3), 56rem);
+  --u: min(100cqh / 2.36, 100cqw / 3);
 }
 .hero-poster {
-  --u: min(100cqh / 3.25, 100cqw / 2.75);
-  --cy: calc(50cqh - 0.35 * (100cqh - 3.25 * var(--u)) - 0.22 * var(--u));
-  width: calc(5 * var(--u));
-  height: calc(5 * var(--u));
-  left: calc(50cqw - 2.5 * var(--u));
-  top: calc(var(--cy) - 2.5 * var(--u));
-  /* The square crop cuts through the floor; fade its edges into the background. */
-  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  width: calc(3.4 * var(--u));
+  height: calc(3.4 * var(--u));
+  left: calc(50cqw - 1.7 * var(--u));
+  top: calc(50cqh - 1.7 * var(--u));
 }
-/* "Explore Our Work" on the light background. */
+/* A light periwinkle halo hugging the globe, fading outwards. */
+.hero-halo {
+  width: calc(2.5 * var(--u));
+  height: calc(2.5 * var(--u));
+  left: calc(50cqw - 1.25 * var(--u));
+  top: calc(50cqh - 1.25 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 76%,
+    color-mix(in oklab, #a5b4fc 95%, transparent) 81%,
+    color-mix(in oklab, var(--color-primary) 32%, transparent) 86%,
+    color-mix(in oklab, var(--color-secondary) 10%, transparent) 93%,
+    transparent 100%
+  );
+}
+/* The violet glow on the "floor" under the globe. */
+.hero-floor-glow {
+  width: calc(4.2 * var(--u));
+  height: calc(0.9 * var(--u));
+  left: calc(50cqw - 2.1 * var(--u));
+  top: calc(50cqh + 0.62 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--color-accent) 34%, transparent),
+    color-mix(in oklab, var(--color-primary) 14%, transparent) 55%,
+    transparent
+  );
+}
+/* Pause button: bottom right of the stage; top right on phones, clear of the headline. */
+.hero-pause {
+  right: max(1.25rem, calc(50cqw - 36rem));
+  bottom: 0.5rem;
+}
+@media (max-width: 639.98px) {
+  .hero-pause {
+    top: 0.25rem;
+    bottom: auto;
+    right: 0.75rem;
+  }
+}
+/* "Start a Project": a soft indigo glow under the button. */
+.hero-primary {
+  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--color-primary) 80%, transparent);
+}
+/* "Explore Our Work" on the light background: a white pill. */
 .hero-secondary {
-  border-color: color-mix(in oklab, var(--color-navy) 22%, transparent);
-  background-color: rgb(255 255 255 / 0.55);
+  border-color: color-mix(in oklab, var(--color-navy) 14%, transparent);
+  background-color: #fff;
   color: var(--color-navy);
 }
 .hero-secondary:hover {
   border-color: var(--color-primary);
   color: var(--color-primary-strong);
 }
-
 /* ---------------------------------------------------------------------------------------------
    Services: off-white field with glossy black "cube face" tiles (Services.tsx)
    --------------------------------------------------------------------------------------------- */
@@ -600,33 +655,6 @@ body {
   }
   .nav-capsule--glass {
     box-shadow: 0 18px 40px -28px color-mix(in oklab, var(--color-primary) 70%, transparent);
-  }
-}
-/* At the top of the page (before any scroll) the desktop bar is clear: no fill, a faint navy
-   hairline, navy logo and links straight on the light studio hero. Scrolling fills it to the dark
-   navy glass bar (.nav-capsule--glass) with light text. */
-@media (min-width: 1024px) {
-  .nav-capsule:not(.nav-capsule--glass) {
-    background-color: transparent;
-    border-color: color-mix(in oklab, var(--color-navy) 9%, transparent);
-  }
-  .nav-logo > span {
-    transition: color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .nav-capsule:not(.nav-capsule--glass) .nav-logo > span,
-  .nav-capsule:not(.nav-capsule--glass) nav a[aria-current] {
-    color: var(--color-navy);
-  }
-  .nav-capsule:not(.nav-capsule--glass) nav a:not([aria-current]) {
-    color: color-mix(in oklab, var(--color-navy) 68%, transparent);
-  }
-  .nav-capsule:not(.nav-capsule--glass) nav a:not([aria-current]):hover {
-    color: var(--color-navy);
-  }
-  /* Over the light hero: a lighter indigo pill so the navy label keeps its contrast. */
-  .nav-capsule:not(.nav-capsule--glass) .nav-indicator {
-    background-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 38%, transparent);
   }
 }
 /* Gliding indicator: a filled indigo pill with a faint indigo border (the active menu item). */

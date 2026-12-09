@@ -16,6 +16,35 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-09 · Derrick · Hero rebuilt as the ElevateX globe
+- **Task:** Derrick supplied a template (screenshots and the hero text) and asked to change the hero's look to it and keep it smooth. This replaces Derrick's own "Obsidian Core" cube hero.
+- **Changed:**
+  - **Scene:** `src/components/sections/hero/globeScene.ts` and `globeWorker.ts` (new). The globe has land in white dots, a faint grid, routes from Nairobi with travelling light, and city markers. The "ElevateX Tech" ring has a cyan X, a cyan top edge and a violet bottom edge, and turns around the globe. Shaders are unlit; there is no environment lighting.
+  - **Baked data:** `globeData.ts`, written by the new `scripts/build-globe-data.mjs`. It holds the Natural Earth 1:50m land dots and the "ElevateX Tech" outlines in Unbounded.
+  - **Dev dependencies:** `world-atlas`, `topojson-client` and `d3-geo`, used by the bake script only and never shipped to the page. Reason: an accurate land map for the dots.
+  - **Hero:** `Hero.tsx` now has the light studio with grid and static circuit lines (SVG). The halo and floor glow are CSS. The headline puts "Elevate." on its own line, and the buttons sit side by side in the centre. The poster is `public/images/hero-globe-poster.png`, re-rendered from the scene.
+  - **HeroVisual:** loads the globe. It adds a Pause/Play button (WCAG 2.2.2), with its labels in `heroCopy` in `company.ts`. It also stops drawing while the page scrolls.
+  - **Header:** the desktop bar is dark navy from the top of the page, as in the template. It was clear at the top (option C, chosen 2026-12-04). The mobile menu backdrop uses the globe poster.
+  - **Styles:** the hero block in `globals.css` was rewritten. The "clear bar at the top" header rules were removed.
+  - **Docs:** DECISIONS #18 (new), steering `01-project-context.md` (signature visual) and HANDOFF (hero state and notes) were updated.
+- **Result:** the hero shows the globe and ring on every screen. Phones show the globe large at the top, with the ring cropped slightly at the edges.
+- **Checks:**
+  - **Screenshots:** 1440, 768 and 390 px, live and reduced motion (reduced motion keeps the poster). There is no horizontal overflow and there are no console errors.
+  - **Pause:** it stops the globe, and Play restarts it.
+  - **Build:** lint and build pass.
+- **Smoothness (same laptop, interleaved runs against the cube version, while the machine was busier than in the last session):**
+  - Desktop frames over 50 ms: 33–35 with the globe against 39 with the cube.
+  - Phone (4× slower CPU) frames over 50 ms: 70–86 with the globe against 132–136 with the cube. The worst frame was about 250 ms against about 500 ms.
+  - Lighthouse was unreliable on this machine today: the unchanged cube version also scored only 66–73, against 91–97 before. Check PageSpeed Insights on production.
+- **Decisions or assumptions:**
+  1. The template's "Ring: Tilted" demo switch was left out. The Pause button was kept.
+  2. The route cities are decorative.
+  3. The old cube files are kept, unused, until Derrick confirms they can be deleted.
+- **Left unfinished / next:**
+  - Check the hero on a real phone.
+  - Run PageSpeed Insights on production.
+  - Decide whether to delete the cube files.
+
 ### 2026-12-09 · Derrick · Clickable services, service pages, smoother scrolling
 - **Task:** Derrick asked for three things. First, make the five service tiles clickable, each opening a page with the team's projects for that service (overview, architecture, tech stack, design and structure). Second, replace the Web Development screenshots with one custom-designed website view. Third, remove the scroll-in entrances and make scrolling smooth from the hero to the footer. No review screenshots were needed (no colour or layout change).
 - **Changed:**

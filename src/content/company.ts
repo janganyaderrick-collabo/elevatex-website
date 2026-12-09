@@ -35,3 +35,10 @@ export const company = {
     secondaryHref: "/#case-studies",
   },
 } as const;
+
+/** Labels for the hero globe's motion control. */
+export const heroCopy = {
+  pause: "Pause",
+  play: "Play",
+  motionLabel: "the globe animation",
+} as const;

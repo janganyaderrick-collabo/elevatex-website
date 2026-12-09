@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { CubeSceneHandle } from "./cubeScene";
-import type { FromWorker, ToWorker } from "./cubeWorker";
+import { useEffect, useRef, useState } from "react";
+import { heroCopy } from "@/content/company";
+import type { GlobeSceneHandle } from "./globeScene";
+import type { FromWorker, ToWorker } from "./globeWorker";
 
 /**
  * How the hero visual is shown (also written to data-visual on the hero <section>):
- *   loading  nothing live yet; the poster image of the cube is on screen
- *   ready    the live WebGL cube is on screen
+ *   loading  nothing live yet; the poster image of the globe is on screen
+ *   ready    the live WebGL globe is on screen
  *   poster   the poster image only (reduced motion, no WebGL, or no hardware GPU)
  */
 type Status = "loading" | "ready" | "poster";
@@ -96,7 +97,7 @@ function whenIdle(cb: () => void): () => void {
   };
 }
 
-/** Phones and low-power devices get a lower pixel ratio and a smaller floor texture. */
+/** Phones and low-power devices get a lower pixel ratio. */
 function isLowPower() {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return window.innerWidth < 768 || (nav.hardwareConcurrency ?? 4) <= 4 || (nav.deviceMemory ?? 8) <= 4;
@@ -107,20 +108,30 @@ type Scene = { resize: (w: number, h: number) => void; setActive: (on: boolean) 
 
 /**
  * The hero's 3D layer: a transparent WebGL canvas filling the hero's stage, drawing the turning
- * cube, its 3D name and the brand floor (cubeScene.ts).
+ * globe, its routes and the "ElevateX Tech" ring (globeScene.ts), plus a Pause button.
  *   - Hardware GPU, and WebGL works in a Web Worker (current Chrome, Edge, Firefox, Safari 17+):
- *     the scene runs in a worker (cubeWorker.ts) and starts the moment the page appears, on every
+ *     the scene runs in a worker (globeWorker.ts) and starts the moment the page appears, on every
  *     device. Nothing it does slows the page down.
  *   - Hardware GPU, but no WebGL in workers: the scene runs on the page, once the page has loaded,
  *     built in short steps.
  *   - Reduced motion, no WebGL, or a software-only GPU: the poster image only.
- * The poster shows until the live cube's first frame, which matches it, so the swap can't be seen.
+ * The poster shows until the live globe's first frame, which matches it, so the swap can't be seen.
+ * The globe stops drawing while the page is being scrolled (it resumes a moment after), so the
+ * graphics chip is free for smooth scrolling, and visitors can pause it (WCAG 2.2.2).
  *
  * URL switches for testing: `?hero-poster` renders the poster source (scripts/render-hero-poster.mjs);
  * `?hero-3d=force` runs the live scene on a software GPU, for headless screenshots.
  */
 export function HeroVisual() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  const refreshRef = useRef<() => void>(() => {});
+  const togglePause = () => {
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+    refreshRef.current();
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -157,11 +168,26 @@ export function HeroVisual() {
       });
       ro.observe(canvas);
       let onScreen = true;
+      let scrolling = false;
+      let scrollTimer = 0;
       const update = () => {
-        const on = onScreen && document.visibilityState === "visible";
-        section.dataset.rendering = on ? "running" : "paused";
+        const on = onScreen && !scrolling && !pausedRef.current && document.visibilityState === "visible";
         scene.setActive(on);
       };
+      refreshRef.current = update;
+      // Hold the globe still while the page scrolls; carry on 150 ms after the last scroll event.
+      const onScroll = () => {
+        if (!scrolling) {
+          scrolling = true;
+          update();
+        }
+        clearTimeout(scrollTimer);
+        scrollTimer = window.setTimeout(() => {
+          scrolling = false;
+          update();
+        }, 150);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
       // Render while at least a third of the stage is on screen. Past that the visitor is heading
       // down the page: the canvas keeps its last frame and the GPU is free for smooth scrolling.
       const io = new IntersectionObserver(
@@ -177,6 +203,8 @@ export function HeroVisual() {
       cleanups.push(() => {
         ro.disconnect();
         io.disconnect();
+        clearTimeout(scrollTimer);
+        window.removeEventListener("scroll", onScroll);
         document.removeEventListener("visibilitychange", update);
       });
     };
@@ -188,7 +216,7 @@ export function HeroVisual() {
 
     /** The scene in a Web Worker: starts now, off the main thread. */
     const startInWorker = () => {
-      const worker = new Worker(new URL("./cubeWorker.ts", import.meta.url), { type: "module" });
+      const worker = new Worker(new URL("./globeWorker.ts", import.meta.url), { type: "module" });
       const send = (m: ToWorker, transfer: Transferable[] = []) => worker.postMessage(m, transfer);
       worker.onmessage = (e: MessageEvent<FromWorker>) => {
         if (e.data.type === "ready") onFirstFrame();
@@ -212,11 +240,9 @@ export function HeroVisual() {
       cleanups.push(
         whenIdle(() => {
           if (cancelled) return;
-          import("./cubeScene")
-            .then(({ createCubeScene }) =>
-              createCubeScene({ canvas, ...stage(), startFormed: true, posterMode, onReady: onFirstFrame }),
-            )
-            .then((handle: CubeSceneHandle) => {
+          import("./globeScene")
+            .then(({ createGlobeScene }) => createGlobeScene({ canvas, ...stage(), posterMode, onReady: onFirstFrame }))
+            .then((handle: GlobeSceneHandle) => {
               if (cancelled) handle.dispose();
               else connect(handle);
             })
@@ -248,10 +274,21 @@ export function HeroVisual() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    />
+    <>
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+      {/* Shown only while the live globe runs (CSS: [data-visual=ready]). */}
+      <button
+        type="button"
+        onClick={togglePause}
+        aria-pressed={paused}
+        className="hero-pause absolute z-10 hidden items-center gap-1.5 rounded-full border border-navy/10 bg-white/85 px-4 py-2 text-xs font-semibold text-navy shadow-[0_6px_18px_-10px_rgb(11_15_26/0.35)] transition-colors hover:border-primary hover:text-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-[visual=ready]/hero:inline-flex"
+      >
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}
+        </svg>
+        {paused ? heroCopy.play : heroCopy.pause}
+        <span className="sr-only"> {heroCopy.motionLabel}</span>
+      </button>
+    </>
   );
 }

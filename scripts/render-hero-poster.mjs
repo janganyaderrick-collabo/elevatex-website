@@ -1,6 +1,6 @@
-// Renders public/images/hero-cube-poster.png: one still frame of the hero scene (the cube at its
-// resting angle with the name standing, on the brand floor), on a transparent background.
-// Re-run after changing the cube, the name or the floor in src/components/sections/hero/cubeScene.ts.
+// Renders public/images/hero-globe-poster.png: one still frame of the hero scene (the globe at its
+// resting angle with Africa facing, its routes and the ring), on a transparent background.
+// Re-run after changing the globe, the routes or the ring in src/components/sections/hero/globeScene.ts.
 //
 // Needs a production server on http://localhost:3000 (npm run build && npm run start) and
 // playwright-core with a Chrome or Chromium build (not a project dependency):
@@ -23,6 +23,6 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, dev
 await page.goto("http://localhost:3000/?hero-poster", { waitUntil: "load" });
 const dataUrl = await page.waitForFunction(() => window.__heroPoster, null, { timeout: 60000 });
 const base64 = (await dataUrl.jsonValue()).split(",")[1];
-await writeFile(new URL("../public/images/hero-cube-poster.png", import.meta.url), Buffer.from(base64, "base64"));
-console.log("Wrote public/images/hero-cube-poster.png");
+await writeFile(new URL("../public/images/hero-globe-poster.png", import.meta.url), Buffer.from(base64, "base64"));
+console.log("Wrote public/images/hero-globe-poster.png");
 await browser.close();

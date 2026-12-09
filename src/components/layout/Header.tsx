@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { company } from "@/content/company";
 import { getInTouch, homeSections, menuItems, visibleSections } from "@/content/navigation";
-import poster from "../../../public/images/hero-cube-poster.png";
+import poster from "../../../public/images/hero-globe-poster.png";
 import { Wordmark } from "./Wordmark";
 
 const focusRing =
@@ -32,8 +32,8 @@ type Indicator = { x: number; width: number; visible: boolean; animate: boolean 
 
 /**
  * Site header (one-page site, DECISIONS #15). Sticky on every screen size: it always stays at the top.
- *  - Desktop and laptop (1024px and wider): a full-width bar. Clear over the top of the light hero,
- *    with dark text; once the page scrolls it fills to the dark navy glass bar.
+ *  - Desktop and laptop (1024px and wider): a full-width dark navy bar, from the top of the page
+ *    (the globe template, 2026-12-09); once the page scrolls it gains a soft glow.
  *  - Phones and tablets: a floating dark capsule that tightens and gains more glass on scroll.
  *  - A gradient pill glides between menu items to show the section on screen.
  *  - A thin brand-gradient line fills as the page is read.

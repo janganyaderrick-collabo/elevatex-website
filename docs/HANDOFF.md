@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-09, by Derrick (clickable services with service pages, smoother scrolling)
+**Last updated:** 2026-12-09, by Derrick (hero rebuilt as the ElevateX globe)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -10,14 +10,16 @@ Read this first when you start a session. Update it at the end of every session.
 
 The site is a **one-page website** plus one page per service, `/services/<id>` (DECISIONS #15, amended 2026-12-09).
 - **Header** (`src/components/layout/Header.tsx`): sticky on every screen size; it always stays at the top and never hides on scroll.
-  - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. At the top of the page the bar is clear with navy text on the light hero; once you scroll it fills to dark navy glass with light text. A faint brand-gradient line and the reading-progress line run along its bottom edge.
+  - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. Dark navy from the top of the page (the globe template, 2026-12-09; it used to be clear at the top); once you scroll it gains a soft glow. A faint brand-gradient line and the reading-progress line run along its bottom edge.
   - **Phones and tablets:** the floating dark capsule with the full-screen menu.
   - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, How we work, Case Studies, Tech Stack, About, then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border.
-- **Hero** (`src/components/sections/hero/`): finished, "Obsidian Core" on the Studio background. A centred, layered composition on every screen size:
-  - **Background:** a light off-white studio (`.hero-studio`). The 3D floor under the cube adds a faint blueprint grid, a brand-coloured glow and circuit traces with light pulses running outwards.
-  - **Cube:** a large black cube in the centre with engraved circuit traces and the X emblem on its front and back faces. It turns steadily on its vertical axis and never moves.
-  - **Name:** "ELEVATE" in solid 3D letters (Unbounded, glossy black tops, brand-gradient sides) stands on top of the cube above the X face, so together they read ElevateX. When an X face turns away its letters sink into the cube one by one, and they rise out above the other X face as it comes round. The cube hides the letters while they are inside, so the switch can't be seen.
-  - **Text and actions:** the headline (the only `h1`, in the Unbounded display font) and the supporting sentence are centred under the cube. "Start a Project" sits at the left edge of the screen and "Explore Our Work" at the right edge.
+- **Hero** (`src/components/sections/hero/`): rebuilt on 2026-12-09 from Derrick's globe template ("ElevateX globe", DECISIONS #18). Centred and layered on every screen size:
+  - **Background:** a light lavender-white studio with a faint grid and static indigo and cyan circuit lines running in from both edges (`.hero-studio`, `HeroCircuits` in `Hero.tsx`).
+  - **Globe:** a huge dark navy sphere with the land in white dots, a faint latitude and longitude grid, and light running along routes from Nairobi to Lagos, Accra, Cairo, Johannesburg, Dubai and London (decorative; they show reach, not offices or clients). It turns slowly west to east, starting with Africa facing you. A light-blue halo and a violet glow under it are CSS (`.hero-halo`, `.hero-floor-glow`).
+  - **Ring:** a tilted ribbon circling the globe, "ElevateX Tech" with the X in cyan, cyan top edge and violet bottom edge. It turns around the globe; its front passes in front of the globe and its back behind it. It replaces the "ELEVATE" letters on the cube.
+  - **Text and actions:** the headline "Innovate. Build." with "Elevate." on its own line in the brand gradient (the only `h1`), the supporting sentence, and "Start a Project" and "Explore Our Work" side by side in the centre. On 1440 × 900 the globe fills most of the first screen and the buttons sit just below it, as in the template.
+  - **Phones:** the globe stays large at the top with the ring cropped slightly at the screen edges; the headline and buttons follow directly.
+  - **Pause button:** bottom right of the globe (top right on phones), shown only while the live globe runs.
 - **Section rhythm** (DECISIONS #17): the hero is light. Follow the light/dark order listed there when building the other sections.
 - **Services** (`src/components/sections/services/`): finished, bento layout on the "Brand ink" field (indigo-to-violet gradient with a cyan glow and a fine grid). Five glossy black tiles (like the cube's faces), each with a moving visual built in code: a custom website design in a browser with its phone version floating in front (no client screenshots), an AI workflow, a search result climbing, the X being drawn with the brand palette, and a phone app. Visuals animate only while on screen (`InViewTile` sets `data-play`); with reduced motion they show their finished state. Tiles are visible from the start (no scroll entrance). **The whole tile is a link** to that service's page. Styles and animations: the "Services" block in `globals.css` (`svc-` classes).
 - **Service pages** (`src/app/services/[slug]/page.tsx`, `ServicePage.tsx`, `ProjectCaseStudy.tsx`): intro on Brand ink (name, sentence, intro, the tile's visual, "What this service covers" from `includes` in `services.ts`), then "Projects we've delivered" on navy: each project in `projects.ts` linked from the service's `projects` list, with screenshot, client, team, challenge / what we built / result, key features, architecture layers, tech stack and site structure. Services with no real project yet (AI, Branding, Mobile) show an honest "Case studies on the way" panel. To add a project to a service: add it to `projects.ts` (all fields) and its id to that service's `projects` in `services.ts`. Off the homepage the header is always the dark bar and menu links go back to the homepage sections.
@@ -33,15 +35,17 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
 
 **Hero notes for whoever touches it next:**
 - **How the 3D loads:**
-  - Every screen shows the poster `public/images/hero-cube-poster.png` at once. The live cube's first frame matches it, and the poster is hidden in the same moment the cube appears, so the swap can't be seen.
-  - **Web Worker (current Chrome, Edge, Firefox, Safari 17+):** the scene runs in `cubeWorker.ts` on an OffscreenCanvas. It starts the moment the page appears, on phones and desktops alike, and nothing it does slows the page (Lighthouse mobile 91–97, desktop 100).
-  - **Fallback (no WebGL in workers):** the scene runs on the page once it has loaded, built in short steps (`yieldToMain`).
-  - With reduced motion, or without a hardware GPU (checked in a Web Worker), visitors keep the poster.
-- **The scene never touches the page:** `cubeScene.ts` gets the stage size and an on/off signal from `HeroVisual.tsx` (`resize`, `setActive`), so the same code runs in the worker or on the page. Keep it that way: no `document` or `window` in `cubeScene.ts`.
-- **Lighting shaders:** `prepareEnvironment` compiles three's environment-lighting shaders in the background, alongside the cube's own. It uses PMREMGenerator internals of three 0.187: after upgrading three, check it still runs (if not, it is skipped and the lighting compiles the old, slower way).
-- **The 3D letters** come from `elevateGlyphs.ts`, the outlines of "ELEVATE" baked from `public/fonts/unbounded-800.woff` by `node scripts/build-hero-glyphs.mjs` (re-run it if the font or the word changes). The page no longer downloads the font file or a font parser for the cube.- **If you change the cube, the name or the floor** (`cubeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions are inside the script), then rebuild.
-- **Two places to keep in sync:** `heroLayout()` and the constants `FIT_H`, `FIT_W`, `RAISE` and `POSTER_SIDE` in `cubeScene.ts` are mirrored by `.hero-poster` in `globals.css`. They decide where the cube sits on screen. Change them together, or the poster and the live cube won't line up.
-- The `socialProof` prop of `<Hero />` can hold a row under the buttons, but the hero is approved as it is: design the social proof row as its own task and agree where it goes first.
+  - Every screen shows the poster `public/images/hero-globe-poster.png` at once. The live globe's first frame matches it, and the poster is hidden in the same moment the globe appears.
+  - **Web Worker (current Chrome, Edge, Firefox, Safari 17+):** the scene runs in `globeWorker.ts` on an OffscreenCanvas, off the page's main thread.
+  - **Fallback (no WebGL in workers):** the scene runs on the page once it has loaded, built in short steps.
+  - With reduced motion, or without a hardware GPU, visitors keep the poster (no Pause button then).
+- **Smoothness:** unlit shaders only (no environment lighting), about 8,000 dots in one draw call. The globe stops drawing while the page is being scrolled and carries on 150 ms after; it also stops when less than a third of it is on screen, when the tab is hidden, and when Pause is pressed.
+- **The scene never touches the page:** `globeScene.ts` gets the stage size and an on/off signal from `HeroVisual.tsx`. Keep it that way: no `document` or `window` in `globeScene.ts`.
+- **Baked data:** `globeData.ts` holds the land dots (Natural Earth 1:50m, public domain) and the outlines of "ElevateX Tech" in Unbounded. Re-run `node scripts/build-globe-data.mjs` after changing the dot spacing, the ring text or the font (it takes about a minute). `world-atlas`, `topojson-client` and `d3-geo` are dev dependencies for this script only; the page never loads them.
+- **If you change the globe, the routes or the ring** (`globeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions inside), then rebuild.
+- **Keep in sync:** `heroLayout()`, `FIT_H`, `FIT_W` and `POSTER_SIDE` in `globeScene.ts` are mirrored by `.hero-stage`, `.hero-poster`, `.hero-halo` and `.hero-floor-glow` in `globals.css`. Change them together, or the poster, the halo and the live globe won't line up.
+- **The old cube** (`cubeScene.ts`, `cubeWorker.ts`, `elevateGlyphs.ts`, `scripts/build-hero-glyphs.mjs`, `public/images/hero-cube-poster.png`) is no longer used but kept until Derrick confirms it can be deleted.
+- The `socialProof` prop of `<Hero />` can hold a row under the buttons; agree its design first.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
 **Working in GitHub Codespaces:** `.devcontainer/devcontainer.json` sets up Node.js 22 and runs `npm ci` when the codespace is created. Run `npm run dev` and open the forwarded port 3000 in your own browser (the codespace has no GPU; your browser draws the 3D). Check your first commit uses your `...@users.noreply.github.com` email. Stop the codespace when done to save free hours.
