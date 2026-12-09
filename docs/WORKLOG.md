@@ -16,6 +16,14 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-09 · Derrick · Old cube hero files deleted
+- **Task:** Derrick confirmed the unused cube hero files can go.
+- **Changed:** deleted `cubeScene.ts`, `cubeWorker.ts`, `elevateGlyphs.ts` (in `src/components/sections/hero/`), `scripts/build-hero-glyphs.mjs` and `public/images/hero-cube-poster.png`. Removed the "old cube" note from HANDOFF. `opentype.js` stays: `scripts/build-globe-data.mjs` uses it.
+- **Result:** no visible change; the globe hero is unchanged.
+- **Check on production:** the hero still loads the globe.
+- **Decisions or assumptions:** none. The cube is still in the git history if it is ever needed.
+- **Left unfinished / next:** check the hero on a real phone and run PageSpeed Insights on production.
+
 ### 2026-12-09 · Derrick · Hero rebuilt as the ElevateX globe
 - **Task:** Derrick supplied a template (screenshots and the hero text) and asked to change the hero's look to it and keep it smooth. This replaces Derrick's own "Obsidian Core" cube hero.
 - **Changed:**

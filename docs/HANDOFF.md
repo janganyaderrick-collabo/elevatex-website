@@ -44,7 +44,6 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
 - **Baked data:** `globeData.ts` holds the land dots (Natural Earth 1:50m, public domain) and the outlines of "ElevateX Tech" in Unbounded. Re-run `node scripts/build-globe-data.mjs` after changing the dot spacing, the ring text or the font (it takes about a minute). `world-atlas`, `topojson-client` and `d3-geo` are dev dependencies for this script only; the page never loads them.
 - **If you change the globe, the routes or the ring** (`globeScene.ts`): re-render the poster with `scripts/render-hero-poster.mjs` (instructions inside), then rebuild.
 - **Keep in sync:** `heroLayout()`, `FIT_H`, `FIT_W` and `POSTER_SIDE` in `globeScene.ts` are mirrored by `.hero-stage`, `.hero-poster`, `.hero-halo` and `.hero-floor-glow` in `globals.css`. Change them together, or the poster, the halo and the live globe won't line up.
-- **The old cube** (`cubeScene.ts`, `cubeWorker.ts`, `elevateGlyphs.ts`, `scripts/build-hero-glyphs.mjs`, `public/images/hero-cube-poster.png`) is no longer used but kept until Derrick confirms it can be deleted.
 - The `socialProof` prop of `<Hero />` can hold a row under the buttons; agree its design first.
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
