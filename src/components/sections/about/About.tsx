@@ -2,7 +2,6 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/icons";
-import { RevealOnView } from "@/components/ui/RevealOnView";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { about, type AboutAccent } from "@/content/about";
 import { team, type TeamAccent, type TeamMember } from "@/content/team";
@@ -12,8 +11,8 @@ import { team, type TeamAccent, type TeamMember } from "@/content/team";
 //   1. About paragraph and value proposition (left), mission and vision cards (right)
 //   2. Core values   3. Why choose ElevateX   4. The team (three profile cards)
 // All text: src/content/about.ts and src/content/team.ts. Styles: the "About" block in
-// globals.css (abt- classes). Each block rises in once as it scrolls into view (RevealOnView with
-// `each`); with reduced motion, or when it is already on screen, it is simply visible.
+// globals.css (abt- classes). Every block is visible from the
+// start (no scroll entrance), so scrolling never waits on it.
 
 const accentVar: Record<AboutAccent, string> = {
   indigo: "var(--color-primary)",
@@ -78,12 +77,11 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
   const headingId = `team-${member.id}`;
   return (
     <li
-      data-reveal-item
-      className={`abt-rise abt-member flex rounded-[18px] p-px ${
+      className={`hover-glow abt-member flex rounded-[18px] p-px ${
         // Tablet: the third card sits centred under the first two.
         index === 2 ? "md:col-span-2 md:mx-auto md:w-[calc(50%-0.75rem)] lg:col-span-1 lg:w-auto" : ""
       }`}
-      style={vars({ "--acc": c.acc, "--d": `${index * 120}ms` })}
+      style={vars({ "--acc": c.acc })}
     >
       <article aria-labelledby={headingId} className="abt-member__panel flex w-full flex-col rounded-[17px] px-6 pt-6 pb-5">
         <Avatar member={member} />
@@ -146,7 +144,6 @@ export function About() {
       data-watermark={about.watermark}
       className="abt-field relative isolate scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28"
     >
-      <RevealOnView each="[data-reveal-item]" threshold={0} />
       <Container className="relative">
         <SectionHeading
           id="about-heading"
@@ -163,7 +160,7 @@ export function About() {
 
         {/* Block 1: about text and value proposition, mission and vision. */}
         <div className="mt-14 grid gap-8 lg:mt-16 lg:grid-cols-2 lg:gap-10">
-          <div data-reveal-item className="abt-rise">
+          <div>
             <p className="relative pl-5 text-[14px] leading-[1.85] text-offwhite/85">
               <span aria-hidden="true" className="abt-bar absolute inset-y-0.5 left-0 w-[3px] rounded-full" />
               {about.paragraph}
@@ -188,10 +185,9 @@ export function About() {
             {about.statements.map((st, i) => (
               <article
                 key={st.label}
-                data-reveal-item
                 aria-labelledby={`about-${i}`}
-                className="abt-rise abt-card abt-statement relative overflow-hidden rounded-2xl px-6 pt-6 pb-7"
-                style={vars({ "--acc": accentVar[st.accent], "--d": `${120 + i * 120}ms` })}
+                className="hover-glow abt-card abt-statement relative overflow-hidden rounded-2xl px-6 pt-6 pb-7"
+                style={vars({ "--acc": accentVar[st.accent] })}
               >
                 <Icon name={st.icon} size={92} strokeWidth={1.1} className="abt-ghost pointer-events-none absolute -top-6 -right-6" />
                 <h3 id={`about-${i}`} className="abt-label relative text-xs font-semibold tracking-[0.22em] uppercase">
@@ -204,14 +200,14 @@ export function About() {
         </div>
 
         {/* Block 2: core values. */}
-        <div data-reveal-item className="abt-rise mt-20 text-center sm:mt-24">
+        <div className="mt-20 text-center sm:mt-24">
           <Eyebrow>{about.values.eyebrow}</Eyebrow>
           <h3 className="font-display mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{about.values.heading}</h3>
           <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
             {about.values.items.map((v, i) => (
               <li
                 key={v.title}
-                className="abt-card abt-value relative flex flex-col items-center rounded-2xl px-4 pt-11 pb-6"
+                className="hover-glow abt-card abt-value relative flex flex-col items-center rounded-2xl px-4 pt-11 pb-6"
                 style={vars({ "--acc": accentVar[v.accent] })}
               >
                 <span className="absolute top-3.5 left-4 text-xs font-semibold tracking-[0.15em] text-offwhite/60 tabular-nums">
@@ -227,7 +223,7 @@ export function About() {
         </div>
 
         {/* Block 3: why choose ElevateX. */}
-        <div data-reveal-item className="abt-rise abt-why mt-14 rounded-[20px] px-5 py-8 sm:px-10">
+        <div className="abt-why mt-14 rounded-[20px] px-5 py-8 sm:px-10">
           <h3 className="text-center text-xs font-semibold tracking-[0.25em] text-secondary uppercase">{about.whyChoose.heading}</h3>
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
             {about.whyChoose.items.map((item) => (
@@ -240,7 +236,7 @@ export function About() {
         </div>
 
         {/* Block 4: the team. */}
-        <div data-reveal-item className="abt-rise mt-20 text-center sm:mt-24">
+        <div className="mt-20 text-center sm:mt-24">
           <Eyebrow>{about.team.eyebrow}</Eyebrow>
           <h3 className="font-display mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
             <Highlighted lead={about.team.heading.lead} highlight={about.team.heading.highlight} />

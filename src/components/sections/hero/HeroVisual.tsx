@@ -162,11 +162,16 @@ export function HeroVisual() {
         section.dataset.rendering = on ? "running" : "paused";
         scene.setActive(on);
       };
-      const io = new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        update();
-      });
-      io.observe(section);
+      // Render while at least a third of the stage is on screen. Past that the visitor is heading
+      // down the page: the canvas keeps its last frame and the GPU is free for smooth scrolling.
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.33;
+          update();
+        },
+        { threshold: [0, 0.33] },
+      );
+      io.observe(canvas);
       document.addEventListener("visibilitychange", update);
       update();
       cleanups.push(() => {

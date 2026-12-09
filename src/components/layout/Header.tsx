@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { company } from "@/content/company";
 import { getInTouch, homeSections, menuItems, visibleSections } from "@/content/navigation";
@@ -38,8 +39,12 @@ type Indicator = { x: number; width: number; visible: boolean; animate: boolean 
  *  - A thin brand-gradient line fills as the page is read.
  *  - Phones and tablets: a full-screen menu with large links that appear one after another.
  * Menu links are plain /#id anchors, so smooth scrolling (CSS) and URL hash updates are native.
+ * On other pages (/services/<id>) the bar is always in its dark glass state, and the links lead
+ * back to the sections of the homepage.
  */
 export function Header() {
+  const onHome = usePathname() === "/";
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -113,7 +118,7 @@ export function Header() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scrollend", onScrollEnd);
     };
-  }, []);
+  }, [onHome]);
 
   // Gliding indicator: measure the active link and move one pill to it.
   const measure = useCallback(
@@ -211,7 +216,12 @@ export function Header() {
     requestAnimationFrame(() => {
       document.documentElement.style.overflow = "";
       const target = document.getElementById(id);
-      target?.scrollIntoView({
+      // Not on the homepage (a service page): go to the section there.
+      if (!target) {
+        router.push(`/#${id}`);
+        return;
+      }
+      target.scrollIntoView({
         behavior: prefersReducedMotion() ? "auto" : "smooth",
         block: "start",
       });
@@ -220,7 +230,7 @@ export function Header() {
     });
   };
 
-  const showGlass = scrolled || open;
+  const showGlass = scrolled || open || !onHome;
 
   return (
     // The header has no transform, so the fixed full-screen menu inside it stays positioned
@@ -343,7 +353,7 @@ export function Header() {
           >
             <span
               ref={progressRef}
-              className="block h-full w-full origin-left scale-x-0 bg-gradient-to-r from-primary via-secondary to-accent"
+              className="block h-full w-full origin-left scale-x-0 will-change-transform bg-gradient-to-r from-primary via-secondary to-accent"
             />
           </span>
         </div>

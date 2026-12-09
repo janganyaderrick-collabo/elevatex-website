@@ -118,17 +118,27 @@ body {
   -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
   mask-image: linear-gradient(180deg, #000, transparent 85%);
 }
+/* Hover cards (service tiles, How we work and About cards). Each sits on its own layer, the lift
+   is a transform and the hover glow (--glow) switches without a transition, so hovering never
+   repaints a large blurred shadow frame after frame. Measured: shadow transitions under the pointer
+   were the main cause of stutter while scrolling over these sections. */
+.hover-glow {
+  will-change: transform;
+}
+.hover-glow:hover,
+.hover-glow:focus-within {
+  box-shadow: var(--glow);
+}
 .svc-tile {
+  --glow:
+    0 40px 70px -34px color-mix(in oklab, var(--color-primary) 70%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-secondary) 35%, transparent);
   background:
     radial-gradient(120% 70% at 15% 0%, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 60%),
     linear-gradient(180deg, #0c0e19, #05060b);
   border: 1px solid rgb(255 255 255 / 0.07);
   box-shadow: 0 34px 70px -30px rgb(10 6 40 / 0.85);
-  transition:
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--svc-delay, 0s),
-    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--svc-delay, 0s);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* The fine engraved frame of the cube's faces. */
 .svc-tile::after {
@@ -141,39 +151,34 @@ body {
 }
 .svc-tile:hover {
   transform: translateY(-4px);
-  box-shadow:
-    0 40px 70px -34px color-mix(in oklab, var(--color-primary) 70%, transparent),
-    0 0 0 1px color-mix(in oklab, var(--color-secondary) 35%, transparent);
 }
-.svc-tile:nth-child(2) { --svc-delay: 0.08s; }
-.svc-tile:nth-child(3) { --svc-delay: 0.12s; }
-.svc-tile:nth-child(4) { --svc-delay: 0.2s; }
-.svc-tile:nth-child(5) { --svc-delay: 0.28s; }
-/* Entrance: tiles rise in the first time they scroll into view (only when scripts run, so the
-   content is never hidden without JavaScript). */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .svc-tile:not([data-seen]) {
-    opacity: 0;
-    translate: 0 28px;
-  }
+/* A tile on a service page is not a link: no hover lift. */
+.svc-tile--static:hover {
+  transform: none;
 }
-/* Visuals animate only while their tile is on screen. */
-.svc-tile:not([data-play]) * {
+.svc-tile--static:hover {
+  box-shadow: 0 34px 70px -30px rgb(10 6 40 / 0.85);
+}
+/* The whole tile is the link (the h3 link stretches over the tile); the focus ring goes round the tile. */
+.svc-tile-link:focus-visible {
+  outline: none;
+}
+.svc-tile:has(.svc-tile-link:focus-visible) {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+/* The moving picture in a tile is contained, so its animation repaints only the picture, not the
+   tile around it. (A separate will-change layer was measured as slower to draw the first time.) */
+.svc-art {
+  contain: layout paint;
+}
+/* Tiles are always visible (no scroll entrance). Their visuals animate only while on screen. */
+.svc-visual:not([data-play]) * {
   animation-play-state: paused !important;
 }
-
-/* Web Development: the two sites take turns in the browser. The second wipes in over the first
-   behind a thin line of light (screenshots); the address bar text swaps at the same moment. */
-span.svc-swap--a { animation: svc-swap-a 10s ease-in-out infinite; }
-span.svc-swap--b { opacity: 0; animation: svc-swap-b 10s ease-in-out infinite; }
-@keyframes svc-swap-a { 0%, 45.9% { opacity: 1; } 46%, 95.9% { opacity: 0; } 96%, 100% { opacity: 1; } }
-@keyframes svc-swap-b { 0%, 45.9% { opacity: 0; } 46%, 95.9% { opacity: 1; } 96%, 100% { opacity: 0; } }
-img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-@keyframes svc-wipe { 0%, 40% { clip-path: inset(0 100% 0 0); } 52%, 90% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
-.svc-wipe-line { opacity: 0; animation: svc-wipe-line 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-@keyframes svc-wipe-line { 0%, 40% { left: 0; opacity: 0; } 41% { opacity: 1; } 51% { opacity: 1; } 52% { left: 100%; opacity: 0; } 90% { left: 0; opacity: 0; } 91%, 99% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-.svc-shot { transition: scale 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-.svc-tile:hover .svc-shot { scale: 1.03; }
+/* Web Development: the phone version floats gently in front of the desktop page. */
+.svc-phone-float { animation: svc-float 6s ease-in-out infinite; }
+@keyframes svc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 
 /* AI Automation: a pulse travels the route; each step lights up as it arrives. */
 .svc-pulse {
@@ -210,7 +215,7 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
 
 /* Reduced motion: every visual rests in its finished state. */
 @media (prefers-reduced-motion: reduce) {
-  .svc-tile * {
+  .svc-visual * {
     animation: none !important;
   }
   .svc-pulse {
@@ -219,10 +224,72 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
 }
 
 /* ---------------------------------------------------------------------------------------------
+   Service pages (/services/<id>: sections/services/ServicePage.tsx and ProjectCaseStudy.tsx)
+   Intro on Brand ink (services-field), projects on navy, then a raised navy surface.
+   --------------------------------------------------------------------------------------------- */
+.svp-projects {
+  background:
+    radial-gradient(45% 30% at 0% 0%, color-mix(in oklab, var(--color-primary) 20%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 100% 55%, color-mix(in oklab, var(--color-accent) 12%, transparent), transparent 70%),
+    var(--color-navy);
+  color-scheme: dark;
+}
+/* Glass card on navy. */
+.svp-card {
+  background: linear-gradient(165deg, color-mix(in oklab, var(--color-offwhite) 6%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent) 70%);
+  border: 1px solid color-mix(in oklab, var(--color-offwhite) 9%, transparent);
+}
+/* Case studies after the first are divided by a fine brand-gradient line. */
+.svp-case + .svp-case::before {
+  content: "";
+  position: absolute;
+  top: -3.5rem;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-primary) 60%, transparent), color-mix(in oklab, var(--color-secondary) 60%, transparent), transparent);
+}
+/* Architecture: the layers are joined by a gradient connector (down on phones, across on desktop). */
+.svp-arch-step + .svp-arch-step::before {
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  top: -1rem;
+  width: 2px;
+  height: 1rem;
+  background: linear-gradient(180deg, var(--color-primary), var(--color-secondary));
+}
+@media (min-width: 1024px) {
+  .svp-arch-step + .svp-arch-step::before {
+    left: -1rem;
+    top: 50%;
+    width: 1rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+  }
+}
+/* Structure lists: small gradient bullets. */
+.svp-tree > li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+}
+/* Closing call to action: the brand gradient field with a fine light edge. */
+.svp-cta {
+  background:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in oklab, var(--color-secondary) 30%, transparent), transparent 60%),
+    linear-gradient(120deg, var(--color-primary-strong), var(--color-accent-strong));
+  border: 1px solid color-mix(in oklab, var(--color-offwhite) 14%, transparent);
+}
+/* ---------------------------------------------------------------------------------------------
    How we work (sections/how-we-work/HowWeWork.tsx)
    Navy field with a soft aurora. Each step sets --acc (its accent) and --i (its position).
-   The entrance (RevealOnView) moves only transform and opacity: no layout shift, and with
-   reduced motion or JavaScript off everything is simply visible.
+   Everything is visible from the start (no scroll entrance).
    --------------------------------------------------------------------------------------------- */
 .hww-field {
   background:
@@ -260,17 +327,17 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   border: 0.5px solid color-mix(in oklab, var(--acc) 35%, transparent);
   border-top: 2px solid var(--acc);
   box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--acc) 80%, transparent);
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
+  --glow: 0 22px 48px -22px color-mix(in oklab, var(--acc) 85%, transparent);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .hww-card:hover,
 .hww-card:focus-visible {
   transform: translateY(-4px);
   border-color: color-mix(in oklab, var(--acc) 60%, transparent);
   border-top-color: var(--acc);
-  box-shadow: 0 22px 48px -22px color-mix(in oklab, var(--acc) 85%, transparent);
+}
+.hww-card:focus-visible {
+  box-shadow: var(--glow);
 }
 .hww-card:focus-visible {
   outline: 2px solid var(--color-secondary);
@@ -308,40 +375,11 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--acc) 35%, transparent);
 }
 
-/* Entrance: the line draws, then each step fades and rises, about 130ms apart. Once only. */
-.hww-line {
-  transform-origin: left center;
-  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
-}
-.hww-seg {
-  transform-origin: top center;
-  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
-  transition-delay: calc(var(--i) * 130ms + 260ms);
-}
-.hww-step,
-.hww-rise {
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i) * 130ms + 120ms);
-}
-[data-reveal="armed"] .hww-line {
-  transform: scaleX(0);
-}
-[data-reveal="armed"] .hww-seg {
-  transform: scaleY(0);
-}
-[data-reveal="armed"] .hww-step,
-[data-reveal="armed"] .hww-rise {
-  opacity: 0;
-  transform: translateY(18px);
-}
 
 /* ---------------------------------------------------------------------------------------------
    About (sections/about/About.tsx)
    Navy field with a soft aurora and a faint "ABOUT" watermark. Cards set --acc (their accent).
-   Entrance: each [data-reveal-item] rises in once (RevealOnView `each`), transform and opacity
-   only, so there is no layout shift; reduced motion or no JavaScript shows everything at once.
+   Everything is visible from the start (no scroll entrance).
    --------------------------------------------------------------------------------------------- */
 .abt-field {
   background:
@@ -380,6 +418,7 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   border-radius: 999px;
   box-shadow: 0 0 14px 2px color-mix(in oklab, var(--color-secondary) 70%, transparent);
   opacity: 0.6;
+  will-change: opacity;
   animation: abt-pulse 6s ease-in-out infinite;
 }
 @keyframes abt-pulse {
@@ -413,10 +452,8 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   background: linear-gradient(165deg, color-mix(in oklab, var(--color-offwhite) 7%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent) 70%);
   border: 0.5px solid color-mix(in oklab, var(--acc) 32%, transparent);
   box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--acc) 80%, transparent);
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
+  --glow: 0 22px 50px -22px color-mix(in oklab, var(--acc) 90%, transparent);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .abt-statement {
   border-top: 2px solid var(--acc);
@@ -425,7 +462,6 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
 .abt-card:hover {
   transform: translateY(-4px);
   border-color: color-mix(in oklab, var(--acc) 60%, transparent);
-  box-shadow: 0 22px 50px -22px color-mix(in oklab, var(--acc) 90%, transparent);
 }
 .abt-statement:hover {
   border-top-color: var(--acc);
@@ -450,14 +486,12 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
 .abt-member {
   background: linear-gradient(180deg, var(--acc), color-mix(in oklab, var(--acc) 25%, transparent) 45%, color-mix(in oklab, var(--color-offwhite) 8%, transparent));
   box-shadow: 0 24px 50px -34px color-mix(in oklab, var(--acc) 90%, transparent);
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease;
+  --glow: 0 26px 56px -24px color-mix(in oklab, var(--acc) 95%, transparent);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .abt-member:hover,
 .abt-member:focus-within {
   transform: translateY(-4px);
-  box-shadow: 0 26px 56px -24px color-mix(in oklab, var(--acc) 95%, transparent);
 }
 .abt-member__panel {
   background: linear-gradient(180deg, color-mix(in oklab, var(--acc) 7%, #0e1322), #0d111d 60%);
@@ -497,22 +531,6 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
   border-color: var(--acc);
 }
 
-/* Entrance. --d delays items that share a row (mission after the paragraph, team cards). */
-.abt-rise {
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--d, 0ms);
-}
-.abt-rise[data-reveal="armed"] {
-  opacity: 0;
-  transform: translateY(22px);
-}
-/* Once shown, hover transitions should respond at once, not after the entrance delay. */
-.abt-rise[data-reveal="shown"]:hover,
-.abt-rise[data-reveal="shown"]:focus-within {
-  transition-delay: 0ms;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .abt-divider::after {
@@ -549,19 +567,19 @@ img.svc-swap--b { clip-path: inset(0 100% 0 0); animation: svc-wipe 10s cubic-be
       linear-gradient(100deg, color-mix(in oklab, var(--color-primary) 75%, transparent), color-mix(in oklab, var(--color-secondary) 60%, transparent), color-mix(in oklab, var(--color-accent) 75%, transparent)) border-box;
   }
 }
-/* After scrolling: more glass (frosted blur, denser fill), a brighter border and a soft glow. */
+/* After scrolling: a denser navy fill, a brighter border and a soft glow. No backdrop blur: on a
+   bar fixed over moving content it had to be recomputed every scrolled frame (measured as the
+   largest single GPU cost while scrolling on laptop graphics); at this density it looked the same. */
 .nav-capsule--glass {
-  background-color: color-mix(in oklab, var(--color-navy) 84%, transparent);
+  background-color: color-mix(in oklab, var(--color-navy) 94%, transparent);
   border-color: color-mix(in oklab, var(--color-offwhite) 14%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
   box-shadow: 0 14px 44px -20px color-mix(in oklab, var(--color-primary) 60%, transparent);
 }
 @media (max-width: 1023.98px) {
   .nav-capsule--glass {
     border-color: transparent;
     background:
-      linear-gradient(color-mix(in oklab, var(--color-navy) 86%, transparent), color-mix(in oklab, var(--color-navy) 86%, transparent)) padding-box,
+      linear-gradient(color-mix(in oklab, var(--color-navy) 95%, transparent), color-mix(in oklab, var(--color-navy) 95%, transparent)) padding-box,
       linear-gradient(100deg, var(--color-primary), color-mix(in oklab, var(--color-secondary) 80%, transparent), var(--color-accent)) border-box;
   }
 }

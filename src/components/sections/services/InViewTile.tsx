@@ -3,32 +3,39 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * A service tile that knows when it is on screen. It sets:
- *   data-seen  once, the first time it scrolls into view (plays the entrance)
- *   data-play  while it is on screen (its visual animates only then, so off-screen tiles cost nothing)
+ * A box holding a service visual. It is always visible (no entrance: content never waits for the
+ * scroll). It sets data-play while it is on screen or about to be, and the visual's CSS animations
+ * run only then, so off-screen visuals cost nothing while the page scrolls.
  */
-export function InViewTile({ className, labelledBy, children }: { className: string; labelledBy: string; children: ReactNode }) {
+export function InViewTile({
+  as: Tag = "article",
+  className,
+  labelledBy,
+  children,
+}: {
+  as?: "article" | "div";
+  className: string;
+  labelledBy?: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          el.dataset.seen = "";
-          el.dataset.play = "";
-        } else {
-          delete el.dataset.play;
-        }
+        if (entry.isIntersecting) el.dataset.play = "";
+        else delete el.dataset.play;
       },
-      { threshold: 0.2 },
+      // Start a little before the tile arrives, so it is already moving when it comes into view.
+      { rootMargin: "200px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
   return (
-    <article ref={ref} aria-labelledby={labelledBy} className={className}>
+    <Tag ref={ref as never} aria-labelledby={labelledBy} className={className}>
       {children}
-    </article>
+    </Tag>
   );
 }

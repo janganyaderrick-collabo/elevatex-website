@@ -1,55 +1,103 @@
-import Image from "next/image";
-import olan from "../../../../public/images/the-olanalumint.png";
-import yoniserd from "../../../../public/images/yoniserd.png";
+import type { ReactNode } from "react";
+
 
 // The moving visual on each service tile (requirements 5.3: "link each service with a visual
 // example"). Built in code, so they stay sharp and light. All motion is CSS (globals.css, "svc-")
-// and only runs while the tile is on screen ([data-play]). Every visual's resting state is its
+// and only runs while the visual is on screen (InViewTile sets [data-play]). Every visual's resting state is its
 // finished state, which is what visitors with reduced motion see.
 // Decorative only (aria-hidden): the tile's heading and sentence carry the meaning.
 
-/** Web Development: a browser showing the two real sites the team built, one after the other. */
+/**
+ * Web Development: one website view designed by the team (not a client's site), shown by itself:
+ * a polished desktop page in a browser, with the same page on a phone in front of it. Built in code,
+ * so it stays sharp at every size. The real projects are on the service page.
+ */
 export function WebVisual() {
-  const sites = [
-    { img: olan, url: "theolanalumint.co.ke", alt: "The Olan Alum-int Ltd website" },
-    { img: yoniserd, url: "yoniserd.co.ke", alt: "YoNISeRD website" },
-  ];
-  return (
-    <div aria-hidden="true" className="svc-browser absolute inset-x-5 top-5 bottom-0 overflow-hidden rounded-t-2xl border border-b-0 border-white/10 bg-[#0d1020] sm:inset-x-7 sm:top-7">
-      <div className="flex h-9 items-center gap-3 border-b border-white/10 px-4">
-        <span className="flex gap-1.5">
-          <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
-          <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
-          <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
-        </span>
-        <span className="relative flex h-5 min-w-0 flex-1 items-center rounded-full bg-white/[0.06] px-3 text-[0.65rem] text-offwhite/60">
-          <svg width="9" height="9" viewBox="0 0 16 16" fill="none" className="mr-1.5 shrink-0">
-            <rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor" />
-            <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
-          {sites.map((s, i) => (
-            <span key={s.url} className={`svc-swap absolute left-7 ${i === 1 ? "svc-swap--b" : "svc-swap--a"}`}>
-              {s.url}
+  const page = (compact: boolean) => (
+    <div className={`flex h-full flex-col ${compact ? "gap-2 p-2.5" : "gap-3.5 p-4 sm:p-5"}`}>
+      {/* Site header */}
+      <div className="flex items-center gap-2">
+        <i className="block h-3.5 w-3.5 rounded-[5px] bg-gradient-to-br from-primary via-secondary to-accent" />
+        <i className="block h-1.5 w-10 rounded-full bg-white/70" />
+        {compact ? (
+          <span className="ml-auto flex flex-col gap-[3px]"><i className="block h-[2px] w-3 rounded bg-white/60" /><i className="block h-[2px] w-3 rounded bg-white/60" /></span>
+        ) : (
+          <>
+            <span className="ml-auto hidden gap-3 sm:flex">
+              {[0, 1, 2, 3].map((k) => <i key={k} className="block h-1.5 w-7 rounded-full bg-white/25" />)}
             </span>
-          ))}
-        </span>
+            <i className="ml-3 block h-4 w-12 rounded-full bg-gradient-to-r from-primary-strong to-accent-strong" />
+          </>
+        )}
       </div>
-      <div className="relative h-[calc(100%-2.25rem)]">
-        {sites.map((s, i) => (
-          <Image
-            key={s.url}
-            src={s.img}
-            alt=""
-            sizes="(min-width: 1024px) 620px, (min-width: 768px) 90vw, 100vw"
-            className={`svc-shot absolute inset-0 h-full w-full object-cover object-left-top ${i === 1 ? "svc-swap--b" : ""}`}
-          />
+      {/* Hero: headline and actions, beside a product picture */}
+      <div className={`grid flex-1 items-center ${compact ? "grid-cols-1 gap-2" : "grid-cols-[1.1fr_1fr] gap-4"}`}>
+        <div className="flex flex-col gap-1.5">
+          <i className="block h-1.5 w-12 rounded-full bg-secondary/70" />
+          <span className={`font-display leading-[1.05] font-extrabold tracking-[-0.02em] text-offwhite ${compact ? "text-[0.62rem]" : "text-[0.95rem] sm:text-[1.15rem]"}`}>
+            Your business,
+            <br />
+            <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">beautifully online.</span>
+          </span>
+          <i className="mt-1 block h-1 w-11/12 rounded-full bg-white/15" />
+          <i className="block h-1 w-3/4 rounded-full bg-white/15" />
+          <span className="mt-1.5 flex gap-1.5">
+            <i className={`block rounded-full bg-gradient-to-r from-primary-strong to-accent-strong ${compact ? "h-2.5 w-9" : "h-4 w-16"}`} />
+            <i className={`block rounded-full border border-white/25 ${compact ? "h-2.5 w-8" : "h-4 w-14"}`} />
+          </span>
+        </div>
+        <div className={`relative overflow-hidden rounded-xl bg-[radial-gradient(120%_90%_at_20%_10%,var(--color-secondary),transparent_55%),radial-gradient(110%_90%_at_90%_90%,var(--color-accent),transparent_60%),linear-gradient(135deg,var(--color-primary),var(--color-primary-strong))] ${compact ? "h-12" : "h-full min-h-24"}`}>
+          {/* A floating product card on the picture */}
+          <span className={`absolute rounded-lg border border-white/25 bg-white/15 ${compact ? "right-2 bottom-2 h-5 w-10" : "right-3 bottom-3 flex h-9 w-24 items-center gap-1.5 px-2"}`}>
+            {compact ? null : (
+              <>
+                <i className="block h-4 w-4 rounded-full bg-white/80" />
+                <span className="flex flex-1 flex-col gap-1"><i className="block h-1 w-full rounded-full bg-white/70" /><i className="block h-1 w-2/3 rounded-full bg-white/40" /></span>
+              </>
+            )}
+          </span>
+          <span className={`absolute rounded-full border border-white/30 ${compact ? "-top-3 -left-3 h-10 w-10" : "-top-6 -left-6 h-24 w-24"}`} />
+        </div>
+      </div>
+      {/* Feature cards */}
+      <div className={`grid grid-cols-3 ${compact ? "gap-1.5" : "gap-2.5"}`}>
+        {["from-primary", "from-secondary", "from-accent"].map((c) => (
+          <div key={c} className={`rounded-lg border border-white/[0.07] bg-white/[0.04] ${compact ? "p-1.5" : "p-2.5"}`}>
+            <i className={`block rounded-md bg-gradient-to-br ${c} to-transparent ${compact ? "h-2.5 w-2.5" : "h-4 w-4"}`} />
+            <i className={`block rounded-full bg-white/35 ${compact ? "mt-1.5 h-1 w-3/4" : "mt-2 h-1.5 w-3/4"}`} />
+            {compact ? null : <i className="mt-1 block h-1 w-full rounded-full bg-white/12" />}
+          </div>
         ))}
-        <i className="svc-wipe-line absolute inset-y-0 left-0 block w-px bg-secondary shadow-[0_0_14px_2px_var(--color-secondary)]" />
+      </div>
+    </div>
+  );
+  return (
+    <div aria-hidden="true" className="absolute inset-0">
+      <div className="absolute inset-x-5 top-5 bottom-0 overflow-hidden rounded-t-2xl border border-b-0 border-white/10 bg-navy shadow-[0_0_60px_-20px_var(--color-primary)] sm:inset-x-7 sm:top-7 sm:right-24">
+        <div className="flex h-8 items-center gap-3 border-b border-white/10 px-4">
+          <span className="flex gap-1.5">
+            <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
+            <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
+            <i className="block h-2.5 w-2.5 rounded-full bg-white/15" />
+          </span>
+          <span className="flex h-5 min-w-0 flex-1 items-center rounded-full bg-white/[0.06] px-3 text-[0.65rem] text-offwhite/60">
+            <svg width="9" height="9" viewBox="0 0 16 16" fill="none" className="mr-1.5 shrink-0">
+              <rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.8" />
+            </svg>
+            yourbusiness.co.ke
+          </span>
+        </div>
+        <div className="h-[calc(100%-2rem)] bg-[radial-gradient(80%_60%_at_80%_0%,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_70%)]">{page(false)}</div>
+      </div>
+      {/* The same page on a phone, in front */}
+      <div className="svc-phone-float absolute right-5 bottom-[-1.25rem] hidden w-[7.5rem] rounded-[1.4rem] border border-white/15 bg-navy p-1.5 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.8),0_0_40px_-14px_var(--color-secondary)] sm:block">
+        <div className="absolute top-2.5 left-1/2 z-10 h-1 w-8 -translate-x-1/2 rounded-full bg-black" />
+        <div className="h-52 overflow-hidden rounded-[1.05rem] bg-[radial-gradient(90%_50%_at_80%_0%,color-mix(in_oklab,var(--color-primary)_25%,transparent),transparent_70%)] pt-3">{page(true)}</div>
       </div>
     </div>
   );
 }
-
 /** AI Automation: an enquiry flowing through an automated workflow, step by step. */
 const AI_STEPS = ["New enquiry", "AI reads & sorts", "Reply drafted", "Team notified"];
 
@@ -217,3 +265,12 @@ export function MobileVisual() {
     </div>
   );
 }
+
+/** The visual for each service id (used by the tiles and the service pages). */
+export const serviceVisuals: Record<string, () => ReactNode> = {
+  "web-development": WebVisual,
+  "ai-automation": AiVisual,
+  "digital-marketing-seo": SeoVisual,
+  "graphic-design-branding": BrandVisual,
+  "mobile-app-development": MobileVisual,
+};

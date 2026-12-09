@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Icon } from "@/components/ui/icons";
-import { RevealOnView } from "@/components/ui/RevealOnView";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { company } from "@/content/company";
 import { howWeWork } from "@/content/process";
@@ -13,7 +12,7 @@ import { howWeWork } from "@/content/process";
 //   Desktop (1024px+): four columns, the line runs through the four icon nodes.
 //   Tablet (768-1023px): two by two, no line (nodes above the cards).
 //   Phone: one column, the line runs down the left through the nodes, cards to the right.
-// Styles and the entrance: the "How we work" block in globals.css (hww- classes).
+// Styles: the "How we work" block in globals.css (hww- classes).
 
 /** Accent per position: indigo, blue, cyan, purple (the line runs through them in this order). */
 const accents = [
@@ -34,7 +33,6 @@ export function HowWeWork() {
       aria-labelledby="how-we-work-heading"
       className="hww-field relative isolate scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28"
     >
-      <RevealOnView />
       <Container className="relative">
         <SectionHeading
           id="how-we-work-heading"
@@ -47,7 +45,7 @@ export function HowWeWork() {
           subtitle={howWeWork.intro}
         />
 
-        <div data-reveal-trigger className="relative mt-14 lg:mt-16">
+        <div className="relative mt-14 lg:mt-16">
         {/* Desktop: one line through the centres of the four nodes (first to last column centre). */}
         <span aria-hidden="true" className="hww-line pointer-events-none absolute top-[25px] right-[calc((100%-4.5rem)/8)] left-[calc((100%-4.5rem)/8)] hidden h-0.5 rounded-full lg:block" />
         <ol className="relative grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -72,7 +70,7 @@ export function HowWeWork() {
                   role="group"
                   aria-labelledby={`hww-step-${i}`}
                   data-n={n}
-                  className="hww-card relative overflow-hidden px-5 pt-5 pb-6 md:mt-6 md:flex-1"
+                  className="hover-glow hww-card relative overflow-hidden px-5 pt-5 pb-6 md:mt-6 md:flex-1"
                 >
                   <p className="hww-label relative z-10 text-xs font-semibold tracking-[0.22em] uppercase">
                     {howWeWork.stepLabel} {n}

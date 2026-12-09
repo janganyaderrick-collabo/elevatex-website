@@ -16,6 +16,45 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-09 · Derrick · Clickable services, service pages, smoother scrolling
+- **Task:** Derrick asked for three things. First, make the five service tiles clickable, each opening a page with the team's projects for that service (overview, architecture, tech stack, design and structure). Second, replace the Web Development screenshots with one custom-designed website view. Third, remove the scroll-in entrances and make scrolling smooth from the hero to the footer. No review screenshots were needed (no colour or layout change).
+- **Changed:**
+  - **Routes:** `src/app/services/[slug]/page.tsx` (new). All five pages are built at build time, and unknown slugs return 404.
+  - **New components:** `ServicePage.tsx` and `ProjectCaseStudy.tsx` in `src/components/sections/services/`.
+  - **Content:**
+    - `services.ts` gained `intro`, `includes`, `projects` and `servicePageCopy`.
+    - `projects.ts` gained `screenshot`, `overview`, `team`, `features`, `architecture`, `stack` and `structure`. All facts come from requirements section 6 and the live sites.
+  - **Services tiles:**
+    - The whole tile is now a link, with a focus ring around the tile.
+    - The new `WebVisual` shows a custom "yourbusiness.co.ke" page with a phone version in front.
+    - `InViewTile` no longer runs an entrance.
+  - **Header:** off the homepage it always shows the dark bar. Mobile menu links go back to the homepage sections.
+  - **Scrolling (changes another session's work: How we work and About):**
+    - Removed the `RevealOnView` entrances and deleted `src/components/ui/RevealOnView.tsx`, at Derrick's request ("load prior and display before").
+    - Card hovers (`hover-glow`) now only lift with a transform and switch their glow without a transition.
+    - Removed the header's backdrop blur. The bar is now 94% navy, which looks the same.
+    - The cube stops drawing once less than a third of it is on screen.
+    - The tile visuals are now paint-contained.
+  - **Docs:**
+    - DECISIONS #15 amended to allow `/services/<id>` pages.
+    - Steering `01-project-context.md` site-structure section updated.
+    - HANDOFF updated.
+  - **Dependencies:** none.
+- **Result:** clicking a service tile opens its page. Web Development and Digital Marketing & SEO show the real projects in full. AI, Branding and Mobile show "Case studies on the way". Content no longer waits for the scroll.
+- **Measured on laptop graphics (Intel UHD 620, 1440 px window, wheel scrolling the whole homepage, 3 runs each, previous commit vs this one):**
+  - Desktop frames over 50 ms: 37–45 before, 16–20 now. Dropped frames: about 350 before, about 175 now.
+  - Phone (390 px, 4× slower CPU): frames over 50 ms fell from 122 to 40, and the 95th-percentile frame from 98 ms to 33 ms.
+- **Checks:**
+  - lint and build pass.
+  - All five service pages return 200 with one `h1` and no horizontal overflow at 390, 768 and 1440 px.
+  - A tile click (on its picture or its title), keyboard Enter on a tile, and the menu from a service page (desktop and phone) all work.
+  - No console errors.
+- **Decisions or assumptions:**
+  1. Services with no real project show an honest placeholder; no projects were invented.
+  2. YoNISeRD appears under SEO with the note "Built ready for search engines and social sharing."
+  3. Hover glows now switch instantly; they used to fade over 0.35 s.
+- **Left unfinished / next:** a few hitches remain when the service tiles are first drawn on integrated graphics (the browser drawing the five visuals for the first time). Next section: Case Studies (see the rhythm note in HANDOFF).
+
 ### 2026-12-07 · Derrick · About ElevateX section
 - **Task:** replace the About placeholder with the full section from Derrick's spec. Kiro made the calls listed below.
 - **Changed:**

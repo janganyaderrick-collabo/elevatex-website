@@ -1,23 +1,25 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { services, websiteCareNote } from "@/content/services";
+import { servicePageCopy, services, websiteCareNote } from "@/content/services";
 import { InViewTile } from "./InViewTile";
-import { AiVisual, BrandVisual, MobileVisual, SeoVisual, WebVisual } from "./ServiceVisuals";
+import { serviceVisuals } from "./ServiceVisuals";
 
 // Services (requirements 5.3, DECISION #3), the "bento" layout chosen by Derrick on 2026-12-05.
-// "Brand ink" section (indigo-to-violet, DECISIONS #17) with glossy black tiles like the hero cube's faces. Each tile
-// has the service's name, its sentence from src/content/services.ts and a moving visual of what
-// the service looks like.
+// "Brand ink" section (indigo-to-violet, DECISIONS #17) with glossy black tiles like the hero
+// cube's faces. Each tile has the service's name, its sentence from src/content/services.ts and a
+// visual of what the service looks like, and the whole tile opens that service's page
+// (/services/<id>), where the team's projects for it are shown in full.
 //   Desktop: Web Development and AI Automation on the first row (7 + 5 of 12 columns), the other
 //            three on the second row. Tablet: Web Development full width, then two by two.
 //   Phone:   one tile per row.
+// Tiles are visible as soon as the page loads (no scroll entrance), so scrolling never waits.
 
-const layout: Record<string, { span: string; visual: () => ReactNode; tall?: boolean }> = {
-  "web-development": { span: "md:col-span-2 lg:col-span-7", visual: WebVisual, tall: true },
-  "ai-automation": { span: "lg:col-span-5", visual: AiVisual, tall: true },
-  "digital-marketing-seo": { span: "lg:col-span-4", visual: SeoVisual },
-  "graphic-design-branding": { span: "lg:col-span-4", visual: BrandVisual },
-  "mobile-app-development": { span: "lg:col-span-4", visual: MobileVisual },
+const layout: Record<string, { span: string; tall?: boolean }> = {
+  "web-development": { span: "md:col-span-2 lg:col-span-7", tall: true },
+  "ai-automation": { span: "lg:col-span-5", tall: true },
+  "digital-marketing-seo": { span: "lg:col-span-4" },
+  "graphic-design-branding": { span: "lg:col-span-4" },
+  "mobile-app-development": { span: "lg:col-span-4" },
 };
 
 export function Services() {
@@ -35,20 +37,23 @@ export function Services() {
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-12">
           {services.map((s, i) => {
             const l = layout[s.id];
-            const Visual = l?.visual;
+            const Visual = serviceVisuals[s.id];
             return (
               <InViewTile
                 key={s.id}
                 labelledBy={`service-${s.id}`}
-                className={`svc-tile group relative flex flex-col overflow-hidden rounded-[1.75rem] ${l?.span ?? ""}`}
+                className={`svc-tile svc-visual hover-glow group relative flex flex-col overflow-hidden rounded-[1.75rem] ${l?.span ?? ""}`}
               >
-                <div className={`relative overflow-hidden ${l?.tall ? "h-60 sm:h-72" : "h-60"}`}>{Visual ? <Visual /> : null}</div>
-                <div className="relative z-10 flex flex-1 flex-col border-t border-white/[0.07] px-6 pt-5 pb-6 sm:px-7">
+                <div className={`svc-art relative overflow-hidden ${l?.tall ? "h-60 sm:h-72" : "h-60"}`}>{Visual ? <Visual /> : null}</div>
+                <div className="flex flex-1 flex-col border-t border-white/[0.07] px-6 pt-5 pb-6 sm:px-7">
                   <span className="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-xs font-bold tracking-[0.2em] text-transparent tabular-nums">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 id={`service-${s.id}`} className="font-display mt-2 text-lg font-extrabold tracking-[-0.02em] text-offwhite sm:text-xl">
-                    {s.name}
+                    {/* The link covers the whole tile (::after), so the tile is one large button. */}
+                    <Link href={`/services/${s.id}`} className="svc-tile-link rounded-sm after:absolute after:inset-0 after:z-10 after:rounded-[1.75rem] after:content-['']">
+                      {s.name}
+                    </Link>
                   </h3>
                   <p className="mt-2 text-[0.95rem] leading-relaxed text-offwhite/70">{s.summary}</p>
                   {s.id === "web-development" ? (
@@ -59,6 +64,12 @@ export function Services() {
                       </span>
                     </p>
                   ) : null}
+                  <span aria-hidden="true" className="mt-auto flex items-center gap-2 pt-5 text-sm font-semibold text-cyan-200">
+                    {servicePageCopy.tileAction}
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="transition-transform duration-300 group-hover:translate-x-1">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                 </div>
               </InViewTile>
             );

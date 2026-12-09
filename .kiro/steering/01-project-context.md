@@ -13,9 +13,9 @@ Full requirements: `docs/ElevateX Technologies Website Requirements (Consolidate
 - Primary action: Start a Project. Secondary action: Explore Our Work.
 - First impression to create: trust, innovation, leadership, sophistication.
 
-## Site structure (decided: one-page website, DECISIONS #15)
+## Site structure (decided: one-page website plus service pages, DECISIONS #15, amended 2026-12-09)
 
-The whole site is a single scrolling homepage. Every menu link scrolls to its section on that page (`/#services`, `/#about`, ...). Never create separate pages for About, Services, Case Studies, Contact or any other section, and never add routes for them. The only extra pages are Privacy (`/privacy`) and Terms (`/terms`), linked from the footer only. Case study detail goes in an in-page expansion or dialog, not a new route.
+The whole site is a single scrolling homepage. Every menu link scrolls to its section on that page (`/#services`, `/#about`, ...). Never create separate pages for About, Services, Case Studies, Contact or any other section, and never add routes for them. The only extra pages are Privacy (`/privacy`) and Terms (`/terms`), linked from the footer only, and one page per service (`/services/<id>`, built from `src/content/services.ts` and `projects.ts`), opened from the service tiles. Menu links still point at homepage sections. Case study detail goes in an in-page expansion or dialog, not a new route.
 
 ## Brand palette (final)
 
