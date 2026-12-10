@@ -275,7 +275,7 @@ function routeMesh(to: [number, number], index: number, time: { value: number })
         float head = fract(uTime * 0.22 + uOffset) * 1.5 - 0.15;
         float d = head - vT;
         float tail = d >= 0.0 && d < 0.3 ? 1.0 - d / 0.3 : 0.0;
-        vec3 col = mix(vec3(0.39, 0.4, 0.95), vec3(0.13, 0.83, 0.93), vT);
+        vec3 col = mix(vec3(0.42, 0.31, 0.97), vec3(0.0, 0.83, 1.0), vT);
         col = mix(col, vec3(1.0), tail * tail * 0.6);
         gl_FragColor = vec4(col, 0.3 + 0.7 * tail * tail);
       }`,
@@ -350,13 +350,13 @@ function ringTexture() {
   ctx.fillRect(0, 0, W, H);
   // Edges: a cyan line along the top with a soft glow under it, a violet line along the bottom.
   const top = ctx.createLinearGradient(0, 0, 0, 40);
-  top.addColorStop(0, "rgba(34, 211, 238, 0.55)");
-  top.addColorStop(1, "rgba(34, 211, 238, 0)");
+  top.addColorStop(0, "rgba(0, 212, 255, 0.55)");
+  top.addColorStop(1, "rgba(0, 212, 255, 0)");
   ctx.fillStyle = top;
   ctx.fillRect(0, 0, W, 40);
-  ctx.fillStyle = "#22d3ee";
+  ctx.fillStyle = "#00d4ff";
   ctx.fillRect(0, 0, W, 11);
-  ctx.fillStyle = "#a855f7";
+  ctx.fillStyle = "#b44fff";
   ctx.fillRect(0, H - 12, W, 12);
   // Lettering, vertically centred on the capitals.
   const s = 128 / 75;
@@ -366,13 +366,13 @@ function ringTexture() {
   ctx.translate(x0, H / 2 + (75 * s) / 2);
   ctx.scale(s, s);
   for (const g of RING_GLYPHS) {
-    ctx.fillStyle = g.accent ? "#22d3ee" : "#f8fafc";
+    ctx.fillStyle = g.accent ? "#00d4ff" : "#f0f4ff";
     ctx.fill(new Path2D(g.d));
   }
   ctx.restore();
   // Separator dot, halfway across the gap to the next repeat.
   const dotX = (x0 + textW + W + x0) / 2;
-  ctx.fillStyle = "#22d3ee";
+  ctx.fillStyle = "#00d4ff";
   ctx.beginPath();
   ctx.arc(dotX % W, H / 2 + 4, 13, 0, Math.PI * 2);
   ctx.fill();

@@ -282,7 +282,7 @@ export function Header() {
                   onClick={() => lockForScroll(item.id === "portfolio" ? "services" : item.id)}
                   onPointerMove={onMagnetMove}
                   onPointerLeave={onMagnetLeave}
-                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${focusRing} ${
+                  className={`relative rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors duration-300 ${focusRing} ${
                     activeId === item.id ? "text-offwhite" : "text-offwhite/75 hover:text-offwhite"
                   }`}
                 >
@@ -301,7 +301,7 @@ export function Header() {
               className={`cta-living group hidden rounded-full sm:inline-flex ${focusRing}`}
             >
               <span aria-hidden="true" className="cta-living__ring" />
-              <span className="cta-living__fill relative inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-offwhite">
+              <span className="cta-living__fill relative inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[0.9375rem] font-semibold text-offwhite">
                 {getInTouch.label}
                 <svg
                   width="14"
