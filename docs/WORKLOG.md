@@ -16,6 +16,20 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-11 · Anthony · Brand palette update, Wordmark SVG, nav font size, globe colours
+- **Task:** Update brand colour palette to match the logo; replace text Wordmark with SVG EX monogram; increase desktop nav link font size to 15 px; update hardcoded colours in globe scene.
+- **Changed:**
+  - `src/app/globals.css`: Updated five CSS tokens — `--color-primary: #6a4ff7`, `--color-secondary: #00d4ff`, `--color-accent: #b44fff`, `--color-navy: #080c1a`, `--color-offwhite: #f0f4ff`. Hero studio background linear-gradient updated from `#f7f7fd / #f1f1fb / #ecebf8` to `#f5f7ff / #eef0fc / #e8eaf8` (cooler, slightly bluer).
+  - `src/components/layout/Wordmark.tsx`: Replaced the text-only wordmark with an SVG EX monogram (cyan-to-purple-to-indigo gradient) + a vertical cyan divider + "ElevateX" / "TECHNOLOGIES" text stack.
+  - `src/components/layout/Header.tsx`: Desktop nav links changed from `text-sm` (14 px) to `text-[0.9375rem]` (15 px); desktop "Get in Touch" CTA button also updated to `text-[0.9375rem]`.
+  - `src/components/sections/hero/globeScene.ts`: Ring texture hardcoded colours updated — `#22d3ee` → `#00d4ff`, `#a855f7` → `#b44fff`, `#f8fafc` → `#f0f4ff`. Comet trail GLSL shader updated — start `vec3(0.42, 0.31, 0.97)`, end `vec3(0.0, 0.83, 1.0)`.
+- **Result:** All five brand tokens now match the logo palette. The header shows the EX monogram wordmark. Nav links are 15 px. Globe ring and comet colours match the new palette.
+- **Check on production:** Header wordmark should show the EX icon + divider + "ElevateX / TECHNOLOGIES". Globe ring top edge is electric cyan, bottom is vivid purple. Nav links are visibly larger.
+- **Decisions or assumptions:** Kept `shimmer` prop on Wordmark for API compatibility (it was used in Header.tsx with `shimmer`); the SVG doesn't use the shimmer overlay but the prop is accepted.
+- **Left unfinished / next:** Hero globe poster (`public/images/hero-globe-poster.png`) still uses the old palette — re-render it with `scripts/render-hero-poster.mjs` once the team is happy with the new colours. The wordmark glint animation (`.wordmark-glint`) in `globals.css` targets `.wordmark-glint` class which no longer exists in the new SVG wordmark; it can be removed or adapted if desired.
+
+---
+
 ### 2026-12-10 · Wycliff · Fix globe animation; update nav menu; remove Case Studies and Tech Stack
 - **Task:** Fix the globe not animating on page load; update the header menu to Home / Services / About / Portfolio / How We Work / Contact; remove Case Studies and Tech Stack sections from the page.
 - **Changed:**

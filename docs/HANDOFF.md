@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-10, by Wycliff (globe animation fix; nav updated; Case Studies and Tech Stack removed)
+**Last updated:** 2026-12-11, by Anthony (brand palette updated to match logo; Wordmark SVG EX monogram; nav font 15 px; globe colours synced)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -66,6 +66,7 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 ### Phase 1: Foundation
 - [ ] Settle open decisions in `docs/DECISIONS.md` (team meeting, James leads)
 - [ ] Add logo files to `public/brand/` (SVG, dark and white versions, icon mark), then swap the text `Wordmark` in `src/components/layout/Wordmark.tsx` for the logo
+  - **Note (2026-12-11):** Wordmark is now an SVG EX monogram (EX icon + divider + "ElevateX / TECHNOLOGIES"). Full logo files in `public/brand/` are still pending — add them when available and update the Wordmark component to use them.
 - [x] Choose and set the typeface: Plus Jakarta Sans for body text, Unbounded for display headings, both self-hosted (DECISIONS #13)
 - [x] Build `ui/` basics: Button, Container, Section, SectionHeading, Card (Derrick)
 - [x] Build Header with navigation and "Get in Touch" button (Derrick; redesigned 2026-12-04 as the floating glass capsule)
@@ -104,7 +105,9 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 
 ## Done
 
-- [x] Environment setup: Next.js scaffold, brand tokens, steering rules, team docs (Derrick)
+- [x] Brand colour palette updated to match logo: `#6a4ff7` indigo, `#00d4ff` cyan, `#b44fff` purple, `#080c1a` navy, `#f0f4ff` off-white (Anthony, 2026-12-11)
+- [x] Wordmark rebuilt as SVG EX monogram + divider + ElevateX/TECHNOLOGIES text (Anthony, 2026-12-11)
+- [x] Hero globe ring and comet colours updated to match new palette (Anthony, 2026-12-11)
 - [x] Production URL added to this file (Derrick)
 - [x] Phase 1 foundation: content files, UI blocks, header, footer, homepage shell, one-page rule (Derrick)
 - [x] Hero: Living Ribbon X with shader aurora, synced headline, poster fallback (Derrick, 2026-12-04), replaced the same day by:
