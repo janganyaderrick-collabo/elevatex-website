@@ -16,6 +16,18 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-10 · Wycliff · Fix globe animation; update nav menu; remove Case Studies and Tech Stack
+- **Task:** Fix the globe not animating on page load; update the header menu to Home / Services / About / Portfolio / How We Work / Contact; remove Case Studies and Tech Stack sections from the page.
+- **Changed:**
+  - `src/components/sections/hero/HeroVisual.tsx`: IntersectionObserver threshold lowered from 0.33 to 0.1 (and threshold array updated to `[0, 0.1, 0.33]`), so the globe activates as soon as 10% of the canvas is visible — fixing the race condition where the observer fired with ratio 0 before the scene was ready, leaving `active = false` permanently. GPU check timeout increased from 4000 ms to 8000 ms for slower devices.
+  - `src/content/navigation.ts`: menu updated to Home, Services, About, Portfolio, How We Work, Contact. Portfolio links to `/#services` (no dedicated section yet; `highlightAs: "services"`). Case Studies and Tech Stack marked `hidden: true` and removed from the menu. Contact promoted to `inMenu: true`. How We Work label capitalised.
+  - `src/app/page.tsx`: portfolio case renders null (no DOM section). Removed `case-studies` and `tech-stack` from the headings record.
+  - `src/components/layout/Header.tsx`: portfolio menu item href set to `/#services` on both desktop nav and mobile overlay; click target changed to `services` for smooth-scroll lock.
+- **Result:** globe animates on first load; menu shows the six agreed items; Case Studies and Tech Stack sections are gone from the page.
+- **Check on production:** hero globe should spin immediately on load; header shows Home / Services / About / Portfolio / How We Work / Contact; no Case Studies or Tech Stack section below the fold.
+- **Decisions or assumptions:** Portfolio is a placeholder menu item (links to Services) until a real Portfolio section is built. Case Studies and Tech Stack are hidden, not deleted, so they can be re-enabled later.
+- **Left unfinished / next:** Verify globe is animating on the live site; consider building a real Portfolio / Case Studies section with actual project content.
+
 ### 2026-12-09 · Derrick · Old cube hero files deleted
 - **Task:** Derrick confirmed the unused cube hero files can go.
 - **Changed:** deleted `cubeScene.ts`, `cubeWorker.ts`, `elevateGlyphs.ts` (in `src/components/sections/hero/`), `scripts/build-hero-glyphs.mjs` and `public/images/hero-cube-poster.png`. Removed the "old cube" note from HANDOFF. `opentype.js` stays: `scripts/build-globe-data.mjs` uses it.

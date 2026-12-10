@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-09, by Derrick (hero rebuilt as the ElevateX globe)
+**Last updated:** 2026-12-10, by Wycliff (globe animation fix; nav updated; Case Studies and Tech Stack removed)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -12,7 +12,7 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
 - **Header** (`src/components/layout/Header.tsx`): sticky on every screen size; it always stays at the top and never hides on scroll.
   - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. Dark navy from the top of the page (the globe template, 2026-12-09; it used to be clear at the top); once you scroll it gains a soft glow. A faint brand-gradient line and the reading-progress line run along its bottom edge.
   - **Phones and tablets:** the floating dark capsule with the full-screen menu.
-  - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, How we work, Case Studies, Tech Stack, About, then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border.
+  - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, About, Portfolio (links to Services), How We Work, Contact; then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border. Case Studies and Tech Stack are hidden from the menu.
 - **Hero** (`src/components/sections/hero/`): rebuilt on 2026-12-09 from Derrick's globe template ("ElevateX globe", DECISIONS #18). Centred and layered on every screen size:
   - **Background:** a light lavender-white studio with a faint grid and static indigo and cyan circuit lines running in from both edges (`.hero-studio`, `HeroCircuits` in `Hero.tsx`).
   - **Globe:** a huge dark navy sphere with the land in white dots, a faint latitude and longitude grid, and light running along routes from Nairobi to Lagos, Accra, Cairo, Johannesburg, Dubai and London (decorative; they show reach, not offices or clients). It turns slowly west to east, starting with Africa facing you. A light-blue halo and a violet glow under it are CSS (`.hero-halo`, `.hero-floor-glow`).
@@ -79,8 +79,8 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] **Social proof** (hidden for now; agree the design and placement with the team first) (5.2, DECISION #1): `SocialProof.tsx`, a row headed "Technologies and platforms we work with" with names from `src/content/techStack.ts`. Genuine technologies only; no client logos, no invented numbers. Render it inside the hero through `<Hero socialProof={<SocialProof />} />` (the space under the buttons is reserved for it). Then remove the separate `social-proof` placeholder section: delete its entry from `homeSections` in `src/content/navigation.ts` and its heading in `src/app/page.tsx`, and give the row `id="social-proof"` if an anchor is still wanted.
 - [x] **Services** (`id="services"`, 5.3, DECISION #3): bento layout with moving visuals (Derrick, 2026-12-05).
 - [x] **How we work** (was Process; `id="how-we-work"`, 5.4, DECISION #10): joined steps, What to expect strip, Start a Project (Derrick, 2026-12-07).
-- [ ] **Case studies** (consider off-white, see the rhythm note under Current state) (`id="case-studies"`, 5.5, section 6): `CaseStudies.tsx` with one `Card` per entry in `src/content/projects.ts` (name, client, problem, result, tools, live link opening in a new tab with `rel="noopener noreferrer"`). Full write-ups already exist on the service pages (`ProjectCaseStudy`), and the screenshots are in `public/images/`; the homepage section can link to `/services/web-development#projects` or reuse `ProjectCaseStudy`.
-- [ ] **Tech stack** (`id="tech-stack"`, 5.6): `TechStack.tsx` listing each group in `src/content/techStack.ts` as a `Card` with its items. Text only; no logos until usage rights are checked.
+- [ ] **Case studies** (hidden; consider off-white when built, see rhythm note) (`id="case-studies"`, 5.5, section 6): re-enable by setting `hidden: false` and `inMenu: true` in `navigation.ts`, then build `CaseStudies.tsx`.
+- [ ] **Tech stack** (hidden; re-enable when ready) (`id="tech-stack"`, 5.6): set `hidden: false` in `navigation.ts`, then build `TechStack.tsx`.
 - [ ] **Testimonials** (`id="testimonials"`, 5.7): leave hidden. When real, permitted quotes exist, add them to a new `src/content/testimonials.ts`, build `Testimonials.tsx`, and remove `hidden: true` from the testimonials entry in `src/content/navigation.ts` and from the filter in `page.tsx` if needed.
 - [x] **About** (`id="about"`, 5.9, section 7): mission and vision, core values, why choose us, team cards (Derrick, 2026-12-07).
 - [ ] **Final CTA** (`id="get-started"`, 5.8): `FinalCta.tsx` using `company.cta` (heading, banner, text) and a primary `Button` labelled `company.cta.button` linking to `/#contact`.
