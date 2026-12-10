@@ -65,7 +65,7 @@ function checkGpu(): Promise<{ fast: boolean; inWorker: boolean }> {
       // null: the worker could not answer (for example no WebGL in workers); check on the main thread.
       resolve(result ?? { fast: probeOnMainThread(), inWorker: false });
     };
-    const timer = setTimeout(() => finish({ fast: false, inWorker: false }), 4000);
+    const timer = setTimeout(() => finish({ fast: false, inWorker: false }), 8000);
     worker.onmessage = (e: MessageEvent<{ ok: boolean; name: string }>) => {
       clearTimeout(timer);
       finish(e.data.ok ? { fast: !SOFTWARE_GPU.test(e.data.name), inWorker: true } : null);
@@ -192,10 +192,10 @@ export function HeroVisual() {
       // down the page: the canvas keeps its last frame and the GPU is free for smooth scrolling.
       const io = new IntersectionObserver(
         ([entry]) => {
-          onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.33;
+          onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.1;
           update();
         },
-        { threshold: [0, 0.33] },
+        { threshold: [0, 0.1, 0.33] },
       );
       io.observe(canvas);
       document.addEventListener("visibilitychange", update);

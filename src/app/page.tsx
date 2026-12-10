@@ -10,14 +10,13 @@ import { homeSections } from "@/content/navigation";
 // Homepage shell (one-page site, DECISIONS #15). Sections follow requirements 4.4 via
 // src/content/navigation.ts. Each section below shows only its heading until its own task
 // replaces it with a component from src/components/sections/ (see docs/HANDOFF.md).
-// Hidden sections (Testimonials) are not rendered until real quotes exist.
+// Hidden sections (Testimonials, Case Studies, Tech Stack) are not rendered.
+// Portfolio is a menu-only entry that highlights the Services section; it renders nothing.
 
 // DECISION #1: default is "Technologies and platforms we work with".
 const headings: Record<string, string> = {
   "social-proof": "Technologies and platforms we work with",
   services: "Services",
-  "case-studies": "Case Studies",
-  "tech-stack": "Tech Stack",
   testimonials: "Testimonials",
   "get-started": company.cta.heading,
   contact: "Contact",
@@ -37,7 +36,7 @@ export default function Home() {
             <HowWeWork key={s.id} />
           ) : s.id === "about" ? (
             <About key={s.id} />
-          ) : (
+          ) : s.id === "portfolio" ? null : (
             <Section
               key={s.id}
               id={s.id}

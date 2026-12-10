@@ -23,14 +23,15 @@ export const homeSections: readonly HomeSection[] = [
   // Hidden until the row is designed (DECISION #1); its placeholder band broke the light flow from the hero into Services.
   { id: "social-proof", label: "Social Proof", inMenu: false, highlightAs: "home", hidden: true },
   { id: "services", label: "Services", inMenu: true },
-  { id: "how-we-work", label: "How we work", inMenu: true },
-  { id: "case-studies", label: "Case Studies", inMenu: true },
-  { id: "tech-stack", label: "Tech Stack", inMenu: true },
-  // Hidden until real testimonials exist (requirements 5.7, content integrity rules).
-  { id: "testimonials", label: "Testimonials", inMenu: true, hidden: true },
   { id: "about", label: "About", inMenu: true },
-  { id: "get-started", label: "Let’s Build Something Great", inMenu: false },
-  { id: "contact", label: "Contact", inMenu: false },
+  { id: "portfolio", label: "Portfolio", inMenu: true, highlightAs: "services" },
+  { id: "how-we-work", label: "How We Work", inMenu: true },
+  { id: "case-studies", label: "Case Studies", inMenu: false, hidden: true },
+  { id: "tech-stack", label: "Tech Stack", inMenu: false, hidden: true },
+  // Hidden until real testimonials exist (requirements 5.7, content integrity rules).
+  { id: "testimonials", label: "Testimonials", inMenu: false, hidden: true },
+  { id: "get-started", label: "Let's Build Something Great", inMenu: false },
+  { id: "contact", label: "Contact", inMenu: true },
 ];
 
 export const visibleSections = homeSections.filter((s) => !s.hidden);

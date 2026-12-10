@@ -277,9 +277,9 @@ export function Header() {
                     if (el) linkRefs.current.set(item.id, el);
                     else linkRefs.current.delete(item.id);
                   }}
-                  href={`/#${item.id}`}
+                  href={item.id === "portfolio" ? "/#services" : `/#${item.id}`}
                   aria-current={activeId === item.id ? "location" : undefined}
-                  onClick={() => lockForScroll(item.id)}
+                  onClick={() => lockForScroll(item.id === "portfolio" ? "services" : item.id)}
                   onPointerMove={onMagnetMove}
                   onPointerLeave={onMagnetLeave}
                   className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${focusRing} ${
@@ -392,9 +392,9 @@ export function Header() {
                 style={{ transitionDelay: open ? `${120 + i * 60}ms` : "0ms" }}
               >
                 <a
-                  href={`/#${item.id}`}
+                  href={item.id === "portfolio" ? "/#services" : `/#${item.id}`}
                   aria-current={activeId === item.id ? "location" : undefined}
-                  onClick={(e) => onOverlayLink(e, item.id)}
+                  onClick={(e) => onOverlayLink(e, item.id === "portfolio" ? "services" : item.id)}
                   className={`group flex items-baseline gap-4 rounded-xl py-2.5 text-[clamp(2rem,9vw,3.25rem)] leading-tight font-bold tracking-[-0.03em] transition-colors ${focusRing} ${
                     activeId === item.id ? "text-offwhite" : "text-offwhite/75 hover:text-offwhite"
                   }`}
