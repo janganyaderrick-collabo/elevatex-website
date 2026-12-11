@@ -16,6 +16,21 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-11 · Anthony · Menu hover, About refresh, ambient sound toggle
+- **Task:** Refine the menu so hover shows the logo's colours; refresh About with a modern look and larger professional type; add background music on open; enhance other parts.
+- **Changed:**
+  - **Part 1, menu hover:** `Header.tsx` and `globals.css`. `.nav-link` hover and focus-visible turn the text cyan and grow a cyan-to-purple underline. Mobile overlay links get the same cyan-to-purple on hover and focus.
+  - **Part 2, About refresh:** `About.tsx` and the "About" block of `globals.css`. Larger title and body text, glass cards with cyan and purple glows. No wording changed.
+  - **Part 3, sound:** new `src/components/layout/SoundToggle.tsx` (Web Audio ambient beat, no audio files or dependencies) and `src/content/sound.ts` (labels "Turn sound on" / "Turn sound off"). The AudioContext starts only after the first user gesture, because browsers block autoplay. Choice saved in `localStorage` (default on). Not auto-started with reduced motion. Suspends when the tab is hidden. Round button in the header after "Get in Touch".
+  - **Part 4, enhancements:** footer gets a `footer-accent` brand-gradient top line (`Footer.tsx`, `globals.css`); nav letter-spacing tuned.
+- **Result:** Pushed to `main` for Vercel.
+- **Check on production:** hover the menu links (cyan text and underline); open About; click anywhere on first visit to hear the ambient beat; use the round sound button to mute.
+- **Decisions or assumptions:** Music is generated in code to avoid licensing and file weight. Wording in existing content files is unchanged. Header and Footer were built by Derrick and edited here.
+- **Screenshots:** `C:\Dev\shot-desktop.png` (1440), `C:\Dev\shot-tablet.png` (768, globe not loaded in headless), `C:\Dev\shot-phone.png` (390, cropped), `C:\Dev\shot-about.png`, `C:\Dev\slice3.png`, `slice4.png`, `slice5.png`.
+- **Left unfinished / next:** Audio was not listened to by the verifier; please check by ear. Mobile overlay hover and the sound button focus ring were not checked in a browser.
+
+---
+
 ### 2026-12-11 · Anthony · Brand palette update, Wordmark SVG, nav font size, globe colours
 - **Task:** Update brand colour palette to match the logo; replace text Wordmark with SVG EX monogram; increase desktop nav link font size to 15 px; update hardcoded colours in globe scene.
 - **Changed:**
