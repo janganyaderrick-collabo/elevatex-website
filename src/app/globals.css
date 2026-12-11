@@ -2,11 +2,11 @@
 
 /* ElevateX brand tokens (requirements section 2.3). Use the Tailwind classes, e.g. bg-navy, text-primary. */
 @theme {
-  --color-primary: #6a4ff7;
-  --color-secondary: #00d4ff;
-  --color-accent: #b44fff;
-  --color-navy: #080c1a;
-  --color-offwhite: #f0f4ff;
+  --color-primary: #6366f1;
+  --color-secondary: #06b6d4;
+  --color-accent: #a855f7;
+  --color-navy: #0b0f1a;
+  --color-offwhite: #f8fafc;
 
   /* Darkened gradient stops so white button text meets WCAG AA (plain indigo/purple fall just short). */
   --color-primary-strong: color-mix(in oklab, var(--color-primary) 75%, var(--color-navy));
@@ -59,7 +59,7 @@ body {
     radial-gradient(70% 45% at 50% 0%, rgb(255 255 255 / 0.9), transparent 70%),
     linear-gradient(color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
     linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(180deg, #f5f7ff 0%, #eef0fc 55%, #e8eaf8 100%);
+    linear-gradient(180deg, #f7f7fd 0%, #f1f1fb 55%, #ecebf8 100%);
   color-scheme: light;
 }
 .hero-trace {
@@ -73,7 +73,7 @@ body {
   stroke: color-mix(in oklab, var(--color-secondary) 50%, transparent);
 }
 circle.hero-trace {
-  fill: #f5f7ff;
+  fill: #f7f7fd;
 }
 /* The stage is a size container, so the poster, the halo and the glow can be placed with the
    same geometry as the live scene (heroLayout in globeScene.ts):
