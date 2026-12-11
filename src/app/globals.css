@@ -7,6 +7,9 @@
   --color-accent: #a855f7;
   --color-navy: #0b0f1a;
   --color-offwhite: #f8fafc;
+  /* Background of the logo PNG (public/images/ElevateX logo horizontal brand.png), sampled from
+     its corners. The menu bar uses it, solid, so the logo sits on the bar without a visible box. */
+  --color-logo-ink: #00051c;
 
   /* Darkened gradient stops so white button text meets WCAG AA (plain indigo/purple fall just short). */
   --color-primary-strong: color-mix(in oklab, var(--color-primary) 75%, var(--color-navy));
@@ -609,7 +612,7 @@ circle.hero-trace {
    costly to paint on load, so the glow shadow only appears in the scrolled state. */
 /* A nearly solid dark capsule (phones and tablets), so it reads on the light hero as well as on dark sections. */
 .nav-capsule {
-  background-color: color-mix(in oklab, var(--color-navy) 90%, transparent);
+  background-color: var(--color-logo-ink);
   border: 1px solid color-mix(in oklab, var(--color-offwhite) 10%, transparent);
 }
 /* Phones and tablets: a fine indigo-cyan-purple border. A border-box gradient under the nearly
@@ -618,7 +621,7 @@ circle.hero-trace {
   .nav-capsule {
     border-color: transparent;
     background:
-      linear-gradient(color-mix(in oklab, var(--color-navy) 92%, transparent), color-mix(in oklab, var(--color-navy) 92%, transparent)) padding-box,
+      linear-gradient(var(--color-logo-ink), var(--color-logo-ink)) padding-box,
       linear-gradient(100deg, color-mix(in oklab, var(--color-primary) 75%, transparent), color-mix(in oklab, var(--color-secondary) 60%, transparent), color-mix(in oklab, var(--color-accent) 75%, transparent)) border-box;
   }
 }
@@ -626,7 +629,7 @@ circle.hero-trace {
    bar fixed over moving content it had to be recomputed every scrolled frame (measured as the
    largest single GPU cost while scrolling on laptop graphics); at this density it looked the same. */
 .nav-capsule--glass {
-  background-color: color-mix(in oklab, var(--color-navy) 94%, transparent);
+  background-color: var(--color-logo-ink);
   border-color: color-mix(in oklab, var(--color-offwhite) 14%, transparent);
   box-shadow: 0 14px 44px -20px color-mix(in oklab, var(--color-primary) 60%, transparent);
 }
@@ -634,7 +637,7 @@ circle.hero-trace {
   .nav-capsule--glass {
     border-color: transparent;
     background:
-      linear-gradient(color-mix(in oklab, var(--color-navy) 95%, transparent), color-mix(in oklab, var(--color-navy) 95%, transparent)) padding-box,
+      linear-gradient(var(--color-logo-ink), var(--color-logo-ink)) padding-box,
       linear-gradient(100deg, var(--color-primary), color-mix(in oklab, var(--color-secondary) 80%, transparent), var(--color-accent)) border-box;
   }
 }
