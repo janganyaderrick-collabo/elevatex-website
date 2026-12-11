@@ -34,7 +34,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 /** Small cyan letter-spaced label above a sub-heading. */
 function Eyebrow({ children }: { children: string }) {
-  return <p className="text-xs font-semibold tracking-[0.25em] text-secondary uppercase">{children}</p>;
+  return <p className="text-[0.8125rem] font-semibold tracking-[0.22em] text-secondary uppercase">{children}</p>;
 }
 
 /** Heading text with a trailing part in the brand gradient (for the final X of "ElevateX"). */
@@ -51,20 +51,20 @@ function Avatar({ member }: { member: TeamMember }) {
   const c = teamColours[member.accent];
   return (
     <span
-      className="abt-avatar relative flex h-[62px] w-[62px] shrink-0 items-center justify-center overflow-hidden rounded-full"
+      className="abt-avatar relative flex h-[72px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-full"
       style={vars({ "--from": c.from, "--to": c.to, "--acc": c.acc })}
     >
       {/* The initials always render, so they show whenever there is no photo. */}
-      <span aria-hidden={member.photo ? true : undefined} className="text-lg font-bold tracking-[0.04em] text-offwhite">
+      <span aria-hidden={member.photo ? true : undefined} className="text-xl font-bold tracking-[0.04em] text-offwhite">
         {member.initials}
       </span>
       {member.photo ? (
         <Image
           src={member.photo.src}
           alt={member.photo.alt}
-          width={124}
-          height={124}
-          sizes="62px"
+          width={144}
+          height={144}
+          sizes="72px"
           className="absolute inset-0 h-full w-full rounded-full object-cover"
         />
       ) : null}
@@ -77,31 +77,31 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
   const headingId = `team-${member.id}`;
   return (
     <li
-      className={`hover-glow abt-member flex rounded-[18px] p-px ${
+      className={`hover-glow abt-member flex rounded-[22px] p-px ${
         // Tablet: the third card sits centred under the first two.
         index === 2 ? "md:col-span-2 md:mx-auto md:w-[calc(50%-0.75rem)] lg:col-span-1 lg:w-auto" : ""
       }`}
       style={vars({ "--acc": c.acc })}
     >
-      <article aria-labelledby={headingId} className="abt-member__panel flex w-full flex-col rounded-[17px] px-6 pt-6 pb-5">
+      <article aria-labelledby={headingId} className="abt-member__panel flex w-full flex-col rounded-[21px] px-7 pt-8 pb-6">
         <Avatar member={member} />
-        <h4 id={headingId} className="mt-4 text-base font-medium text-offwhite">
+        <h4 id={headingId} className="mt-5 font-display text-xl leading-snug font-semibold tracking-[-0.01em] text-offwhite">
           {member.name}
         </h4>
-        <p className="abt-badge mt-2 self-start rounded-full px-3 py-1 text-xs font-semibold">{member.role}</p>
-        <p className="mt-4 text-[14px] leading-relaxed text-offwhite/80 italic">{member.bio}</p>
+        <p className="abt-badge mt-2 self-start rounded-full px-3.5 py-1 text-[0.8125rem] font-semibold">{member.role}</p>
+        <p className="mt-4 text-base leading-[1.7] text-offwhite/85 italic">{member.bio}</p>
 
         <dl className="mt-5 space-y-4">
           <div>
             <dt className="abt-meta">{about.team.labels.inChargeOf}</dt>
-            <dd className="mt-1.5 text-[14px] leading-relaxed text-offwhite/85">{member.inChargeOf}</dd>
+            <dd className="mt-1.5 text-base leading-[1.7] text-offwhite/90">{member.inChargeOf}</dd>
           </div>
           <div>
             <dt className="abt-meta">{about.team.labels.skills}</dt>
             <dd className="mt-2">
               <ul className="flex flex-wrap gap-1.5">
                 {member.skills.map((skill) => (
-                  <li key={skill} className="abt-chip rounded-full px-2.5 py-1 text-xs text-offwhite/85">
+                  <li key={skill} className="abt-chip rounded-full px-3 py-1 text-[0.8125rem] text-offwhite/90">
                     {skill}
                   </li>
                 ))}
@@ -120,7 +120,7 @@ function TeamCard({ member, index }: { member: TeamMember; index: number }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${member.name} on ${link.platform} (opens in a new tab)`}
-                  className={`abt-link inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-offwhite ${focusRing}`}
+                  className={`abt-link inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-medium text-offwhite ${focusRing}`}
                 >
                   <Icon name={link.platform === "GitHub" ? "github" : "linkedin"} size={18} />
                   {link.platform}
@@ -142,7 +142,7 @@ export function About() {
       id="about"
       aria-labelledby="about-heading"
       data-watermark={about.watermark}
-      className="abt-field relative isolate scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28"
+      className="abt-field relative isolate scroll-mt-[var(--header-height)] overflow-hidden py-24 text-offwhite sm:py-32"
     >
       <Container className="relative">
         <SectionHeading
@@ -153,96 +153,96 @@ export function About() {
           title={about.heading.lead}
           titleHighlight={about.heading.highlight}
           titleHighlightSpaced={false}
-          titleClassName="font-display tracking-[-0.03em]"
+          titleClassName="font-display text-[clamp(2.25rem,5vw,3.5rem)]! leading-[1.08] tracking-[-0.03em]"
           subtitle={about.subtitle}
         />
-        <span aria-hidden="true" className="abt-divider relative mx-auto mt-7 block h-0.5 w-[90px] rounded-full" />
+        <span aria-hidden="true" className="abt-divider relative mx-auto mt-8 block h-[3px] w-24 rounded-full" />
 
         {/* Block 1: about text and value proposition, mission and vision. */}
-        <div className="mt-14 grid gap-8 lg:mt-16 lg:grid-cols-2 lg:gap-10">
+        <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-2 lg:gap-14">
           <div>
-            <p className="relative pl-5 text-[14px] leading-[1.85] text-offwhite/85">
+            <p className="relative pl-6 text-base leading-[1.7] text-offwhite/90 sm:text-[1.0625rem]">
               <span aria-hidden="true" className="abt-bar absolute inset-y-0.5 left-0 w-[3px] rounded-full" />
               {about.paragraph}
             </p>
-            <ul className="mt-7 space-y-3">
+            <ul className="mt-8 space-y-3.5">
               {about.highlights.map((h) => (
                 <li
                   key={h.text}
-                  className="abt-row flex min-h-14 items-center gap-3.5 rounded-xl px-4 py-3"
+                  className="abt-row flex min-h-16 items-center gap-4 rounded-2xl px-5 py-3.5"
                   style={vars({ "--acc": accentVar[h.accent] })}
                 >
-                  <span aria-hidden="true" className="abt-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
+                  <span aria-hidden="true" className="abt-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                     <Icon name={h.icon} size={18} />
                   </span>
-                  <span className="text-[15px] font-medium text-offwhite">{h.text}</span>
+                  <span className="text-base font-medium text-offwhite sm:text-[1.0625rem]">{h.text}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-7">
             {about.statements.map((st, i) => (
               <article
                 key={st.label}
                 aria-labelledby={`about-${i}`}
-                className="hover-glow abt-card abt-statement relative overflow-hidden rounded-2xl px-6 pt-6 pb-7"
+                className="hover-glow abt-card abt-statement relative overflow-hidden rounded-3xl px-7 pt-7 pb-8"
                 style={vars({ "--acc": accentVar[st.accent] })}
               >
                 <Icon name={st.icon} size={92} strokeWidth={1.1} className="abt-ghost pointer-events-none absolute -top-6 -right-6" />
-                <h3 id={`about-${i}`} className="abt-label relative text-xs font-semibold tracking-[0.22em] uppercase">
+                <h3 id={`about-${i}`} className="abt-label relative text-[0.8125rem] font-semibold tracking-[0.2em] uppercase">
                   {st.label}
                 </h3>
-                <p className="relative mt-3 max-w-[30rem] pr-6 text-[15px] leading-relaxed text-offwhite/90 sm:text-base">{st.text}</p>
+                <p className="relative mt-4 max-w-[32rem] pr-6 text-base leading-[1.7] text-offwhite/90 sm:text-[1.0625rem]">{st.text}</p>
               </article>
             ))}
           </div>
         </div>
 
         {/* Block 2: core values. */}
-        <div className="mt-20 text-center sm:mt-24">
+        <div className="mt-24 text-center sm:mt-32">
           <Eyebrow>{about.values.eyebrow}</Eyebrow>
-          <h3 className="font-display mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">{about.values.heading}</h3>
-          <ul className="mt-10 grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
+          <h3 className="font-display mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)] leading-tight font-extrabold tracking-[-0.03em]">{about.values.heading}</h3>
+          <ul className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
             {about.values.items.map((v, i) => (
               <li
                 key={v.title}
-                className="hover-glow abt-card abt-value relative flex flex-col items-center rounded-2xl px-4 pt-11 pb-6"
+                className="hover-glow abt-card abt-value relative flex flex-col items-center rounded-3xl px-4 pt-12 pb-7"
                 style={vars({ "--acc": accentVar[v.accent] })}
               >
-                <span className="absolute top-3.5 left-4 text-xs font-semibold tracking-[0.15em] text-offwhite/60 tabular-nums">
+                <span className="absolute top-4 left-5 text-xs font-semibold tracking-[0.15em] text-offwhite/70 tabular-nums">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span aria-hidden="true" className="abt-tile abt-tile--glow flex h-11 w-11 items-center justify-center rounded-xl">
+                <span aria-hidden="true" className="abt-tile abt-tile--glow flex h-12 w-12 items-center justify-center rounded-2xl">
                   <Icon name={v.icon} size={20} />
                 </span>
-                <span className="mt-4 text-[15px] font-medium text-offwhite sm:text-base">{v.title}</span>
+                <span className="mt-4 text-base font-semibold text-offwhite sm:text-lg">{v.title}</span>
               </li>
             ))}
           </ul>
         </div>
 
         {/* Block 3: why choose ElevateX. */}
-        <div className="abt-why mt-14 rounded-[20px] px-5 py-8 sm:px-10">
-          <h3 className="text-center text-xs font-semibold tracking-[0.25em] text-secondary uppercase">{about.whyChoose.heading}</h3>
-          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
+        <div className="abt-why mt-16 rounded-[24px] px-6 py-10 sm:px-12">
+          <h3 className="text-center text-[0.8125rem] font-semibold tracking-[0.22em] text-secondary uppercase">{about.whyChoose.heading}</h3>
+          <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 md:grid-cols-4">
             {about.whyChoose.items.map((item) => (
               <li key={item} className="flex flex-col items-center gap-2.5 text-center sm:flex-row sm:justify-center sm:text-left">
                 <Icon name="circleCheck" size={22} className="shrink-0 text-secondary drop-shadow-[0_0_6px_var(--color-secondary)]" />
-                <span className="text-[15px] font-medium text-offwhite">{item}</span>
+                <span className="text-base font-medium text-offwhite sm:text-[1.0625rem]">{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
         {/* Block 4: the team. */}
-        <div className="mt-20 text-center sm:mt-24">
+        <div className="mt-24 text-center sm:mt-32">
           <Eyebrow>{about.team.eyebrow}</Eyebrow>
-          <h3 className="font-display mt-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
+          <h3 className="font-display mt-4 text-[clamp(1.75rem,3.6vw,2.5rem)] leading-tight font-extrabold tracking-[-0.03em]">
             <Highlighted lead={about.team.heading.lead} highlight={about.team.heading.highlight} />
           </h3>
         </div>
-        <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
           {team.map((member, i) => (
             <TeamCard key={member.id} member={member} index={i} />
           ))}

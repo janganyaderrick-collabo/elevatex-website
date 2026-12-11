@@ -441,8 +441,8 @@ circle.hero-trace {
    --------------------------------------------------------------------------------------------- */
 .abt-field {
   background:
-    radial-gradient(40% 30% at 4% 6%, color-mix(in oklab, var(--color-primary) 24%, transparent), transparent 70%),
-    radial-gradient(36% 34% at 100% 40%, color-mix(in oklab, var(--color-accent) 17%, transparent), transparent 70%),
+    radial-gradient(40% 30% at 4% 6%, color-mix(in oklab, var(--color-secondary) 16%, transparent), transparent 70%),
+    radial-gradient(36% 34% at 100% 40%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 70%),
     radial-gradient(55% 22% at 50% 100%, color-mix(in oklab, var(--color-secondary) 14%, transparent), transparent 72%),
     var(--color-navy);
   color-scheme: dark;
@@ -491,8 +491,12 @@ circle.hero-trace {
 
 /* Value proposition rows and icon tiles. */
 .abt-row {
-  background: color-mix(in oklab, var(--acc) 9%, transparent);
-  border: 0.5px solid color-mix(in oklab, var(--acc) 40%, transparent);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--acc) 12%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent));
+  border: 1px solid color-mix(in oklab, var(--acc) 32%, transparent);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abt-row:hover {
+  transform: translateX(4px);
 }
 .abt-tile {
   color: color-mix(in oklab, var(--acc) 65%, var(--color-offwhite));
@@ -507,9 +511,11 @@ circle.hero-trace {
 
 /* Glass cards (mission, vision, values). */
 .abt-card {
-  background: linear-gradient(165deg, color-mix(in oklab, var(--color-offwhite) 7%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent) 70%);
-  border: 0.5px solid color-mix(in oklab, var(--acc) 32%, transparent);
-  box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--acc) 80%, transparent);
+  background: linear-gradient(165deg, color-mix(in oklab, var(--color-offwhite) 8%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent) 70%);
+  border: 1px solid color-mix(in oklab, var(--acc) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-offwhite) 10%, transparent),
+    0 18px 40px -30px color-mix(in oklab, var(--acc) 80%, transparent);
   --glow: 0 22px 50px -22px color-mix(in oklab, var(--acc) 90%, transparent);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -567,7 +573,7 @@ circle.hero-trace {
   border: 0.5px solid color-mix(in oklab, var(--color-secondary) 55%, transparent);
 }
 .abt-meta {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -595,6 +601,7 @@ circle.hero-trace {
     animation: none;
   }
   .abt-card:hover,
+  .abt-row:hover,
   .abt-member:hover,
   .abt-member:focus-within {
     transform: none;
@@ -660,10 +667,75 @@ circle.hero-trace {
     box-shadow: 0 18px 40px -28px color-mix(in oklab, var(--color-primary) 70%, transparent);
   }
 }
-/* Gliding indicator: a filled indigo pill with a faint indigo border (the active menu item). */
+/* Gliding indicator: a cyan-to-purple tint (the logo colours) with a faint cyan border. */
 .nav-indicator {
-  background-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 50%, transparent);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--color-secondary) 20%, transparent), color-mix(in oklab, var(--color-accent) 24%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-secondary) 40%, transparent);
+}
+
+/* Menu links: on hover and keyboard focus the label turns the logo's cyan and a cyan-to-purple
+   underline grows in (transform and opacity only). Cyan on the #00051c bar is about 8:1. */
+.nav-link {
+  transition: color 0.25s ease;
+}
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-secondary);
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 1rem 0.3rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-secondary), var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease;
+  pointer-events: none;
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Sound button: logo cyan on the bar, with equaliser bars while the music plays. */
+.snd-btn {
+  color: var(--color-secondary);
+  background-color: color-mix(in oklab, var(--color-secondary) 7%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-secondary) 40%, transparent);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.snd-btn:hover {
+  color: var(--color-offwhite);
+  border-color: var(--color-secondary);
+  background-color: color-mix(in oklab, var(--color-accent) 18%, transparent);
+}
+.snd-bar {
+  background: linear-gradient(180deg, var(--color-secondary), var(--color-accent));
+  transform-origin: bottom center;
+  transform: scaleY(var(--h, 0.6));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .snd-bar--live {
+    animation: snd-eq 0.9s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+}
+@keyframes snd-eq {
+  from {
+    transform: scaleY(0.2);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 /* "Get in Touch": a living gradient border (a rotating conic ring behind the fill). */
@@ -685,6 +757,12 @@ circle.hero-trace {
   z-index: -1;
   background: conic-gradient(from 0deg, var(--color-primary), var(--color-secondary), var(--color-accent), var(--color-primary));
   animation: cta-spin 4s linear infinite;
+}
+.cta-living {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cta-living:hover {
+  transform: translateY(-1px);
 }
 .cta-living__fill {
   background: linear-gradient(100deg, var(--color-primary-strong), var(--color-accent-strong));
@@ -725,8 +803,28 @@ circle.hero-trace {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cta-living:hover {
+    transform: none;
+  }
   .cta-living__ring,
   .wordmark-glint {
     animation: none;
   }
+}
+
+/* Text selection in the logo colours, and a cyan-to-purple hairline along the footer's top edge. */
+::selection {
+  background: color-mix(in oklab, var(--color-secondary) 45%, var(--color-navy));
+  color: var(--color-offwhite);
+}
+.footer-accent {
+  position: relative;
+}
+.footer-accent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-secondary) 70%, transparent) 30%, color-mix(in oklab, var(--color-accent) 70%, transparent) 70%, transparent);
 }
