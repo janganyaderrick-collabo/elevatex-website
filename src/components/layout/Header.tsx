@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { company } from "@/content/company";
 import { getInTouch, homeSections, menuItems, visibleSections } from "@/content/navigation";
 import poster from "../../../public/images/hero-globe-poster.png";
+import { SoundToggle } from "./SoundToggle";
 import { Wordmark } from "./Wordmark";
 
 const focusRing =
@@ -282,8 +283,8 @@ export function Header() {
                   onClick={() => lockForScroll(item.id === "portfolio" ? "services" : item.id)}
                   onPointerMove={onMagnetMove}
                   onPointerLeave={onMagnetLeave}
-                  className={`relative rounded-full px-4 py-2 text-[0.9375rem] font-medium transition-colors duration-300 ${focusRing} ${
-                    activeId === item.id ? "text-offwhite" : "text-offwhite/75 hover:text-offwhite"
+                  className={`nav-link relative rounded-full px-4 py-2 text-[0.9375rem] font-medium tracking-[0.005em] ${focusRing} ${
+                    activeId === item.id ? "text-offwhite" : "text-offwhite/80"
                   }`}
                 >
                   <span className="inline-block transition-transform duration-200 ease-out">
@@ -321,6 +322,8 @@ export function Header() {
                 </svg>
               </span>
             </a>
+
+            <SoundToggle />
 
             <button
               ref={toggleRef}
@@ -396,18 +399,18 @@ export function Header() {
                   aria-current={activeId === item.id ? "location" : undefined}
                   onClick={(e) => onOverlayLink(e, item.id === "portfolio" ? "services" : item.id)}
                   className={`group flex items-baseline gap-4 rounded-xl py-2.5 text-[clamp(2rem,9vw,3.25rem)] leading-tight font-bold tracking-[-0.03em] transition-colors ${focusRing} ${
-                    activeId === item.id ? "text-offwhite" : "text-offwhite/75 hover:text-offwhite"
+                    activeId === item.id ? "text-offwhite" : "text-offwhite/75"
                   }`}
                 >
-                  <span className="w-7 text-xs font-semibold tracking-[0.2em] text-offwhite/75 tabular-nums">
+                  <span className="w-7 text-xs font-semibold tracking-[0.2em] text-offwhite/75 tabular-nums group-hover:text-secondary group-focus-visible:text-secondary">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
-                    className={
+                    className={`group-hover:bg-gradient-to-r group-hover:from-secondary group-hover:to-accent group-hover:bg-clip-text group-hover:text-transparent group-focus-visible:bg-gradient-to-r group-focus-visible:from-secondary group-focus-visible:to-accent group-focus-visible:bg-clip-text group-focus-visible:text-transparent ${
                       activeId === item.id
-                        ? "bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent"
+                        ? "bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent"
                         : ""
-                    }
+                    }`}
                   >
                     {item.label}
                   </span>
