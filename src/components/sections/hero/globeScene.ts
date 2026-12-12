@@ -1,47 +1,42 @@
-// The hero's 3D scene, "ElevateX globe" (chosen by Derrick on 2026-12-09, replacing the cube).
+// The hero's 3D scene, the "Elevate X" metallic globe (2026-12-11; restyled from Derrick's
+// "ElevateX globe" of 2026-12-09) on the dark studio floor.
 //
-//   - Globe: a dark navy sphere with a soft light-blue rim. The land is drawn in fine white dots
-//     (baked from Natural Earth in globeData.ts), over a faint latitude and longitude grid. It
-//     turns slowly from west to east and starts with Africa facing the visitor.
+//   - Globe: a sleek metallic sphere (gunmetal with a painted studio reflection, a specular
+//     highlight and a neon rim: purple upper left, cyan lower right). The land is drawn in fine
+//     glowing cyan-white dots (baked from Natural Earth in globeData.ts), over a faint latitude
+//     and longitude grid. It turns slowly from west to east and starts with Africa facing the visitor.
 //   - Routes: light travels along arcs from Nairobi to cities across Africa and beyond.
-//   - Ring: a tilted ribbon circling the globe, lettered "ElevateX Tech" with the X in cyan,
-//     between a cyan top edge and a violet bottom edge. It turns around the globe, so its front
-//     passes in front of the globe and its back behind it.
+//   - Axis and rings: a tilted neon axis runs through the globe and out of both poles, and three
+//     neon orbit rings circle it, each with a comet of light running around it and a gentle sway.
+//     The near half of every ring passes in front of the globe, the far half behind it.
 //
-// The halo around the globe, the glow under it, the grid and the circuit lines of the background
-// are plain CSS and SVG (Hero.tsx and globals.css), so they cost nothing per frame.
-// Performance: unlit shaders only (no environment lighting, no post-processing), about 8,000
-// dots in one draw call. Rendering pauses when the hero is off-screen, the tab is hidden, the
-// page is being scrolled or the visitor presses Pause. The pixel ratio drops if the first
-// frames are slow. HeroVisual decides whether the scene runs at all and where (Web Worker or page).
+// The halo around the globe, the glow and reflection on the floor, the horizon and the background
+// are plain CSS (Hero.tsx and globals.css), so they cost nothing per frame.
+// Performance: unlit shaders only (no lights, no textures, no post-processing), about 8,000 dots
+// in one draw call. Rendering pauses when the hero is off-screen, the tab is hidden, the page is
+// being scrolled or the visitor presses Pause. The pixel ratio drops if the first frames are slow.
+// HeroVisual decides whether the scene runs at all and where (Web Worker or page).
 
 import {
-  BackSide,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   CatmullRomCurve3,
   CylinderGeometry,
-  FrontSide,
   Group,
-  LinearFilter,
-  LinearMipmapLinearFilter,
   LinearSRGBColorSpace,
   LineSegments,
   Mesh,
-  NoColorSpace,
   PerspectiveCamera,
   Points,
-  RepeatWrapping,
   Scene,
   ShaderMaterial,
   SphereGeometry,
-  Texture,
+  TorusGeometry,
   TubeGeometry,
   Vector3,
   WebGLRenderer,
 } from "three";
-import { LAND, LAND_LAT_MAX, LAND_STEP, RING_GLYPHS, RING_TEXT_WIDTH } from "./globeData";
+import { LAND, LAND_LAT_MAX, LAND_STEP } from "./globeData";
 
 export type GlobeSceneOptions = {
   /** The page's canvas, or its OffscreenCanvas when the scene runs in a Web Worker (globeWorker.ts). */
@@ -74,13 +69,15 @@ export type GlobeSceneHandle = {
  * Where the globe goes on screen, shared with `.hero-globe-frame` in globals.css so the poster,
  * the CSS halo and glow, and the live scene line up on every screen. In CSS pixels of the stage:
  *   u = min(H / FIT_H, W / FIT_W)   the globe's radius; its centre is the centre of the stage.
- * FIT_W is a little narrower than the ring, so on phones the ring is cropped slightly at the
- * screen edges while the globe stays as large as possible.
+ * The widest orbit ring (radius 1.42, about 2.9u across in perspective) just fits inside FIT_W,
+ * so the rings stay whole while the globe stays as large as possible.
  * The poster is a square of side POSTER_SIDE * u centred on the globe.
  */
 export const FIT_H = 2.36;
 export const FIT_W = 3;
 export const POSTER_SIDE = 3.4;
+/** Scene time of the poster; the live scene starts at the same time, so the swap shows the same comets. */
+const POSTER_TIME = 1.2;
 /** Poster source size in CSS pixels (rendered at the device pixel ratio). */
 const POSTER_PX = 1000;
 
@@ -90,11 +87,8 @@ export function heroLayout(w: number, h: number) {
 
 /** The globe's resting angle: Africa facing the visitor. Also the poster pose. */
 const REST_SPIN = -0.42;
-/** Turn speeds in radians per second: the globe (one turn in about 70 s) and the ring (about 40 s). */
+/** Turn speed of the globe in radians per second (one turn in about 70 s). */
 const GLOBE_SPIN = 0.09;
-const RING_SPIN = -0.16;
-/** The ring: radius and height (globe radius 1), tilt towards the visitor, and roll (left end higher). */
-const RING = { radius: 1.5, height: 0.28, tilt: 0.5, roll: -0.3, repeats: 4 };
 
 const NAIROBI: [number, number] = [-1.29, 36.82];
 // Routes from Nairobi (latitude, longitude). Decorative: they show reach, not offices or clients.
@@ -122,14 +116,6 @@ function yieldToMain(): Promise<void> {
   const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
   if (typeof s?.yield === "function") return s.yield();
   return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function makeCanvas(w: number, h: number): HTMLCanvasElement | OffscreenCanvas {
-  if (typeof OffscreenCanvas !== "undefined") return new OffscreenCanvas(w, h);
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -175,6 +161,9 @@ function graticule() {
 }
 
 // All colours are written as display (sRGB) values: the renderer does no colour conversion.
+// Metal without lights: the sphere reflects a painted studio (a gradient with two soft boxes and
+// two neon strips, looked up with the reflection vector), plus a fixed specular highlight and a
+// fresnel rim: neon purple towards the upper left, neon cyan towards the lower right.
 const sphereMaterial = () =>
   new ShaderMaterial({
     vertexShader: /* glsl */ `
@@ -187,11 +176,22 @@ const sphereMaterial = () =>
       varying vec3 vN;
       void main() {
         vec3 n = normalize(vN);
-        // Deep navy, a little lighter towards the upper right, with a light-blue rim.
-        float light = clamp(dot(n, normalize(vec3(0.55, 0.5, 0.65))), 0.0, 1.0);
-        vec3 col = mix(vec3(0.035, 0.05, 0.14), vec3(0.07, 0.1, 0.27), light * light);
-        float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
-        col += rim * vec3(0.36, 0.42, 0.95) * 0.85;
+        vec3 r = 2.0 * n.z * n - vec3(0.0, 0.0, 1.0);
+        // The studio: gunmetal, lighter above.
+        vec3 col = mix(vec3(0.018, 0.026, 0.07), vec3(0.17, 0.2, 0.36), smoothstep(-0.7, 0.95, r.y));
+        // A broad soft box above and in front, and a thin cold strip.
+        col += vec3(0.62, 0.68, 0.95) * 0.5 * exp(-pow((r.y - 0.58) / 0.16, 2.0)) * smoothstep(-0.9, 0.3, r.x);
+        col += vec3(0.8, 0.85, 1.0) * 0.22 * exp(-pow((r.y + 0.1) / 0.05, 2.0)) * smoothstep(-0.2, 0.7, r.x);
+        // Neon strips: purple on the left, cyan low on the right.
+        col += vec3(0.71, 0.31, 1.0) * 0.85 * exp(-pow((r.x + 0.72) / 0.12, 2.0)) * smoothstep(-0.6, 0.5, r.y);
+        col += vec3(0.0, 0.83, 1.0) * 0.8 * exp(-pow((r.x - 0.66) / 0.1, 2.0)) * smoothstep(0.4, -0.5, r.y);
+        // Specular highlight.
+        vec3 h = normalize(normalize(vec3(-0.45, 0.65, 0.62)) + vec3(0.0, 0.0, 1.0));
+        col += vec3(1.0) * 0.85 * pow(max(dot(n, h), 0.0), 70.0);
+        // Neon fresnel rim.
+        float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.6);
+        vec3 rimCol = mix(vec3(0.0, 0.83, 1.0), vec3(0.71, 0.31, 1.0), smoothstep(-0.45, 0.45, (-n.x + n.y) * 0.75));
+        col += rim * rimCol * 1.05;
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -218,9 +218,11 @@ const dotsMaterial = (size: { value: number }) =>
       varying float vLight;
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        float a = smoothstep(0.5, 0.28, d) * smoothstep(0.0, 0.28, vFacing);
-        vec3 col = mix(vec3(0.55, 0.62, 1.0), vec3(1.0), smoothstep(-0.3, 0.7, vLight));
-        gl_FragColor = vec4(col, a * mix(0.55, 1.0, smoothstep(-0.3, 0.6, vLight)));
+        float core = smoothstep(0.34, 0.16, d);
+        float glow = smoothstep(0.5, 0.0, d) * 0.28;
+        float a = max(core, glow) * smoothstep(0.0, 0.28, vFacing);
+        vec3 col = mix(vec3(0.2, 0.78, 1.0), vec3(0.85, 0.97, 1.0), smoothstep(-0.3, 0.7, vLight));
+        gl_FragColor = vec4(col, a * mix(0.6, 1.0, smoothstep(-0.3, 0.6, vLight)));
       }`,
   });
 
@@ -238,7 +240,7 @@ const gridMaterial = () =>
     fragmentShader: /* glsl */ `
       varying float vFacing;
       void main() {
-        gl_FragColor = vec4(0.55, 0.6, 1.0, 0.2 * smoothstep(0.0, 0.35, vFacing));
+        gl_FragColor = vec4(0.45, 0.62, 1.0, 0.16 * smoothstep(0.0, 0.35, vFacing));
       }`,
   });
 
@@ -275,7 +277,7 @@ function routeMesh(to: [number, number], index: number, time: { value: number })
         float head = fract(uTime * 0.22 + uOffset) * 1.5 - 0.15;
         float d = head - vT;
         float tail = d >= 0.0 && d < 0.3 ? 1.0 - d / 0.3 : 0.0;
-        vec3 col = mix(vec3(0.39, 0.4, 0.95), vec3(0.13, 0.83, 0.93), vT);
+        vec3 col = mix(vec3(0.71, 0.31, 1.0), vec3(0.0, 0.83, 1.0), vT);
         col = mix(col, vec3(1.0), tail * tail * 0.6);
         gl_FragColor = vec4(col, 0.3 + 0.7 * tail * tail);
       }`,
@@ -330,88 +332,108 @@ function markers(time: { value: number }, size: { value: number }) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Ring
+// Axis and orbit rings
 
 /**
- * One repeat of the ring's lettering (2048 x 256): a dark band, navy at the top to violet at the
- * bottom, a cyan top edge and a violet bottom edge, "ElevateX Tech" in white with a cyan X, and a
- * small cyan dot before the next repeat.
+ * The tilted axis through the globe: a thin neon line (purple at the north pole, cyan at the south
+ * pole) plus a wider, fainter copy that fades towards its edges as a glow. The globe hides the part
+ * inside it (depth test), so the line shows only where it leaves the poles.
  */
-function ringTexture() {
-  const W = 2048;
-  const H = 256;
-  const c = makeCanvas(W, H);
-  const ctx = c.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#151a40");
-  bg.addColorStop(0.45, "#0d0f26");
-  bg.addColorStop(1, "#3b1c78");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-  // Edges: a cyan line along the top with a soft glow under it, a violet line along the bottom.
-  const top = ctx.createLinearGradient(0, 0, 0, 40);
-  top.addColorStop(0, "rgba(0, 212, 255, 0.55)");
-  top.addColorStop(1, "rgba(0, 212, 255, 0)");
-  ctx.fillStyle = top;
-  ctx.fillRect(0, 0, W, 40);
-  ctx.fillStyle = "#22d3ee";
-  ctx.fillRect(0, 0, W, 11);
-  ctx.fillStyle = "#a855f7";
-  ctx.fillRect(0, H - 12, W, 12);
-  // Lettering, vertically centred on the capitals.
-  const s = 128 / 75;
-  const textW = RING_TEXT_WIDTH * s;
-  const x0 = (W - textW) / 2 - 70;
-  ctx.save();
-  ctx.translate(x0, H / 2 + (75 * s) / 2);
-  ctx.scale(s, s);
-  for (const g of RING_GLYPHS) {
-    ctx.fillStyle = g.accent ? "#22d3ee" : "#f8fafc";
-    ctx.fill(new Path2D(g.d));
-  }
-  ctx.restore();
-  // Separator dot, halfway across the gap to the next repeat.
-  const dotX = (x0 + textW + W + x0) / 2;
-  ctx.fillStyle = "#22d3ee";
-  ctx.beginPath();
-  ctx.arc(dotX % W, H / 2 + 4, 13, 0, Math.PI * 2);
-  ctx.fill();
-  const tex = new CanvasTexture(c);
-  tex.colorSpace = NoColorSpace;
-  tex.wrapS = RepeatWrapping;
-  tex.minFilter = LinearMipmapLinearFilter;
-  tex.magFilter = LinearFilter;
-  tex.anisotropy = 8;
-  return tex;
-}
-
-/** The band's material. The inside face mirrors the texture so its lettering reads the right way. */
-function ringMaterial(map: Texture, inside: boolean) {
-  return new ShaderMaterial({
-    side: inside ? BackSide : FrontSide,
-    uniforms: { uMap: { value: map }, uRepeat: { value: inside ? -RING.repeats : RING.repeats }, uShade: { value: inside ? 0.62 : 1.0 } },
+function axisMesh(length: number, radius: number, glow: boolean) {
+  const mat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uGlow: { value: glow ? 1 : 0 } },
     vertexShader: /* glsl */ `
-      varying vec2 vUv;
+      varying float vT;
       varying float vFacing;
       void main() {
-        vUv = uv;
+        vT = uv.y;
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz)));
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uMap;
-      uniform float uRepeat;
-      uniform float uShade;
-      varying vec2 vUv;
+      uniform float uGlow;
+      varying float vT;
       varying float vFacing;
       void main() {
-        vec3 col = texture2D(uMap, vec2(vUv.x * uRepeat, vUv.y)).rgb;
-        // Darker where the band turns away from the visitor, so it reads as a curved ribbon.
-        col *= uShade * (0.55 + 0.45 * vFacing);
-        gl_FragColor = vec4(col, 1.0);
+        vec3 col = mix(vec3(0.0, 0.83, 1.0), vec3(0.71, 0.31, 1.0), vT);
+        float ends = smoothstep(0.0, 0.1, vT) * smoothstep(1.0, 0.9, vT);
+        float a = mix(0.95, 0.3 * vFacing * vFacing, uGlow) * ends;
+        gl_FragColor = vec4(mix(col, vec3(1.0), (1.0 - uGlow) * 0.35), a);
       }`,
   });
+  return new Mesh(new CylinderGeometry(radius, radius, length, 12, 1, true), mat);
+}
+
+/** A glowing dot at each pole of the axis. */
+function poleCaps(y: number, size: { value: number }) {
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array([0, y, 0, 0, -y, 0]), 3));
+  g.setAttribute("aEnd", new BufferAttribute(new Float32Array([1, 0]), 1));
+  const mat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uSize: size },
+    vertexShader: /* glsl */ `
+      attribute float aEnd;
+      uniform float uSize;
+      varying float vEnd;
+      void main() {
+        vEnd = aEnd;
+        gl_PointSize = uSize * 7.0;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying float vEnd;
+      void main() {
+        float d = length(gl_PointCoord - 0.5) * 2.0;
+        vec3 col = mix(vec3(0.0, 0.83, 1.0), vec3(0.71, 0.31, 1.0), vEnd);
+        float core = smoothstep(0.34, 0.2, d);
+        float halo = smoothstep(1.0, 0.0, d) * 0.4;
+        gl_FragColor = vec4(mix(col, vec3(1.0), core * 0.6), max(core, halo));
+      }`,
+  });
+  return new Points(g, mat);
+}
+
+/**
+ * One neon orbit ring in the XY plane (the caller tilts it): a thin tube with a comet of light
+ * running around it. glow = true gives a wider, faint copy that fades towards the tube's edges.
+ * Depth tested but not depth writing, so the globe hides the far half and the near half passes in front.
+ */
+function orbitRing(radius: number, color: [number, number, number], speed: number, time: { value: number }, glow: boolean) {
+  const mat = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: time, uColor: { value: color }, uSpeed: { value: speed }, uGlow: { value: glow ? 1 : 0 } },
+    vertexShader: /* glsl */ `
+      varying float vAng;
+      varying float vFacing;
+      void main() {
+        vAng = atan(position.y, position.x);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz)));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uColor;
+      uniform float uSpeed;
+      uniform float uGlow;
+      varying float vAng;
+      varying float vFacing;
+      void main() {
+        float t = fract(vAng / 6.2831853 + uTime * uSpeed);
+        float comet = pow(t, 6.0);
+        vec3 col = mix(uColor, vec3(1.0), comet * 0.75);
+        float core = 0.5 + 0.5 * comet;
+        float a = mix(core, 0.32 * vFacing * vFacing * (0.4 + comet), uGlow);
+        gl_FragColor = vec4(col, a);
+      }`,
+  });
+  return new Mesh(new TorusGeometry(radius, glow ? 0.045 : 0.0085, glow ? 8 : 6, 192), mat);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -448,7 +470,7 @@ export async function createGlobeScene(opts: GlobeSceneOptions): Promise<GlobeSc
   camera.position.set(0, 0.75, 9);
   camera.lookAt(0, 0, 0);
 
-  const time = { value: 0 };
+  const time = { value: POSTER_TIME };
   const dotSize = { value: 2 };
 
   // The globe: tilted on its axis, turning about it.
@@ -478,20 +500,26 @@ export async function createGlobeScene(opts: GlobeSceneOptions): Promise<GlobeSc
   earth.add(cityMarkers);
   await yieldToMain();
 
-  // The ring: rolled, tilted towards the visitor, and turning about its own axis.
-  const ringRoll = new Group();
-  ringRoll.rotation.z = RING.roll;
-  scene.add(ringRoll);
-  const ringTilt = new Group();
-  ringTilt.rotation.x = RING.tilt;
-  ringRoll.add(ringTilt);
-  const ringMap = ringTexture();
-  const ringGeo = new CylinderGeometry(RING.radius, RING.radius, RING.height, 256, 1, true);
-  const ringOut = new Mesh(ringGeo, ringMaterial(ringMap, false));
-  const ringIn = new Mesh(ringGeo, ringMaterial(ringMap, true));
-  const ring = new Group();
-  ring.add(ringOut, ringIn);
-  ringTilt.add(ring);
+  // The axis: through the globe along the tilt group's Y axis, a little longer than the globe.
+  const axisLength = 2.84;
+  tilt.add(axisMesh(axisLength, 0.011, false), axisMesh(axisLength, 0.05, true), poleCaps(axisLength / 2, dotSize));
+
+  // Three neon orbit rings around the globe, each tilted its own way and swaying gently.
+  const PURPLE: [number, number, number] = [0.71, 0.31, 1.0];
+  const CYAN: [number, number, number] = [0.0, 0.83, 1.0];
+  const ringDefs = [
+    { radius: 1.42, color: CYAN, speed: 0.07, tilt: [1.2, 0.0, -0.3], sway: 0.05 },
+    { radius: 1.3, color: PURPLE, speed: -0.09, tilt: [0.95, 0.0, 0.55], sway: 0.07 },
+    { radius: 1.18, color: CYAN, speed: 0.11, tilt: [0.4, 0.0, 1.15], sway: 0.06 },
+  ] as const;
+  const rings = ringDefs.map((d) => {
+    const g = new Group();
+    g.add(orbitRing(d.radius, d.color, d.speed, time, false), orbitRing(d.radius, d.color, d.speed, time, true));
+    g.children.forEach((c) => (c.renderOrder = 5));
+    g.rotation.set(d.tilt[0], d.tilt[1], d.tilt[2]);
+    scene.add(g);
+    return g;
+  });
   await yieldToMain();
 
   // Layout. The world never changes: the globe sits at the origin, the camera looks at it. Each
@@ -519,15 +547,21 @@ export async function createGlobeScene(opts: GlobeSceneOptions): Promise<GlobeSc
   };
   resize();
 
-  // Time only advances while drawing, so nothing jumps after a pause.
+  // Time only advances while drawing, so nothing jumps after a pause. The rings sway with 'sway',
+  // which starts at 0 in the poster and the live scene alike, so the swap never jumps.
+  let sway = 0;
   const update = (dt: number) => {
     if (posterMode) {
-      time.value = 1.2;
+      time.value = POSTER_TIME;
       return;
     }
     time.value += dt;
+    sway += dt;
     earth.rotation.y += dt * GLOBE_SPIN;
-    ring.rotation.y += dt * RING_SPIN;
+    ringDefs.forEach((d, i) => {
+      rings[i].rotation.x = d.tilt[0] + d.sway * Math.sin(sway * (0.4 + 0.07 * i));
+      rings[i].rotation.z = d.tilt[2] + d.sway * Math.sin(sway * (0.31 + 0.05 * i));
+    });
   };
   let disposed = false;
   const draw = () => renderer.render(scene, camera);
@@ -535,7 +569,6 @@ export async function createGlobeScene(opts: GlobeSceneOptions): Promise<GlobeSc
     if (!disposed) draw();
   };
 
-  renderer.initTexture(ringMap);
   await yieldToMain();
   await renderer.compileAsync(scene, camera).catch(() => {
     // Older browsers compile on first render instead.
@@ -609,7 +642,6 @@ export async function createGlobeScene(opts: GlobeSceneOptions): Promise<GlobeSc
           (o.material as ShaderMaterial).dispose();
         }
       });
-      ringMap.dispose();
       renderer.dispose();
     },
   };

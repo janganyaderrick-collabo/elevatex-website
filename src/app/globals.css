@@ -7,6 +7,11 @@
   --color-accent: #a855f7;
   --color-navy: #0b0f1a;
   --color-offwhite: #f8fafc;
+  /* Dark hero (2026-12-11): deep navy room, neon accents for the globe, headline X and horizon. */
+  --color-hero-navy: #080c1a;
+  --color-neon-indigo: #6a4ff7;
+  --color-neon-cyan: #00d4ff;
+  --color-neon-purple: #b44fff;
   /* The navy of the official logo artwork (public/brand/elevatex-logo-source.png), sampled from its
      corners. The menu bar uses it. The logo files themselves are now transparent. */
   --color-logo-ink: #00051c;
@@ -54,39 +59,91 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Hero: "ElevateX globe" on the light studio background (Hero.tsx, globeScene.ts)
+   Hero: dark studio with the "Elevate X" metallic globe (Hero.tsx, globeScene.ts)
    --------------------------------------------------------------------------------------------- */
-/* A clean lavender-white room with a soft light from above and a faint grid. */
+/* Deep navy room: a cool light from above, an indigo and purple glow behind the globe (right),
+   a faint cyan wash on the left, darkening towards the floor. Static, so it never repaints. */
 .hero-studio {
   background:
-    radial-gradient(70% 45% at 50% 0%, rgb(255 255 255 / 0.9), transparent 70%),
-    linear-gradient(color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 6%, transparent) 1px, transparent 1px) 0 0 / 64px 64px,
-    linear-gradient(180deg, #f7f7fd 0%, #f1f1fb 55%, #ecebf8 100%);
-  color-scheme: light;
+    radial-gradient(70% 45% at 50% -5%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(48% 55% at 76% 48%, color-mix(in oklab, var(--color-neon-indigo) 30%, transparent), transparent 72%),
+    radial-gradient(36% 40% at 82% 40%, color-mix(in oklab, var(--color-neon-purple) 14%, transparent), transparent 70%),
+    radial-gradient(40% 45% at 6% 30%, color-mix(in oklab, var(--color-neon-cyan) 8%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--color-hero-navy) 0%, #060815 62%, #03040a 100%);
+  color-scheme: dark;
 }
-.hero-trace {
-  stroke-width: 1.6;
-  vector-effect: non-scaling-stroke;
+/* A faint grid, fading out downwards. */
+.hero-studio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%);
+  mask-image: linear-gradient(180deg, #000, transparent 75%);
 }
-.hero-trace--indigo {
-  stroke: color-mix(in oklab, var(--color-primary) 45%, transparent);
+/* The headline's X and the sub-headline's "Elevate." */
+.hero-x {
+  display: inline-block;
+  padding-bottom: 0.08em;
+  background-image: linear-gradient(110deg, var(--color-neon-purple) 0%, var(--color-neon-indigo) 45%, var(--color-neon-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
-.hero-trace--cyan {
-  stroke: color-mix(in oklab, var(--color-secondary) 50%, transparent);
+.hero-accent {
+  background-image: linear-gradient(100deg, var(--color-neon-indigo), var(--color-neon-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
-circle.hero-trace {
-  fill: #f7f7fd;
+/* The horizon: a 1px neon line at the bottom of the room (the stage's bottom edge), a soft glow
+   above it, and the floor below it, which the trust strip stands on. Static gradients only. */
+.hero-horizon {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-neon-purple) 75%, transparent) 18%,
+    color-mix(in oklab, var(--color-neon-cyan) 90%, transparent) 50%,
+    color-mix(in oklab, var(--color-neon-purple) 75%, transparent) 82%,
+    transparent
+  );
+}
+.hero-horizon::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5.5rem;
+  background: radial-gradient(60% 100% at 50% 100%, color-mix(in oklab, var(--color-neon-indigo) 30%, transparent), transparent 75%);
+}
+.hero-horizon::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 16rem;
+  background:
+    radial-gradient(55% 60% at 50% 0%, color-mix(in oklab, var(--color-neon-purple) 20%, transparent), transparent 75%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-neon-indigo) 12%, transparent), transparent 85%);
 }
 /* The stage is a size container, so the poster, the halo and the glow can be placed with the
    same geometry as the live scene (heroLayout in globeScene.ts):
      u = min(H / 2.36, W / 3), the globe's radius; its centre is the centre of the stage.
-   Height: up to about three quarters of the screen, less on narrow screens so the globe still
-   fills the width there. */
+   Phones and tablets: the stage sits under the text, as wide as the screen. From 1024 px it is
+   the right-hand column. */
 .hero-stage {
   container-type: size;
-  height: clamp(19rem, min(74svh, 100vw * 2.36 / 3), 56rem);
+  height: clamp(19rem, min(74svh, 100vw * 2.36 / 3), 40rem);
   --u: min(100cqh / 2.36, 100cqw / 3);
+}
+@media (min-width: 1024px) {
+  .hero-stage {
+    height: clamp(26rem, 68svh, 40rem);
+  }
 }
 .hero-poster {
   width: calc(3.4 * var(--u));
@@ -94,7 +151,7 @@ circle.hero-trace {
   left: calc(50cqw - 1.7 * var(--u));
   top: calc(50cqh - 1.7 * var(--u));
 }
-/* A light periwinkle halo hugging the globe, fading outwards. */
+/* A neon halo hugging the globe (cyan at the edge, purple, then indigo), fading outwards. */
 .hero-halo {
   width: calc(2.5 * var(--u));
   height: calc(2.5 * var(--u));
@@ -104,13 +161,13 @@ circle.hero-trace {
   background: radial-gradient(
     closest-side,
     transparent 76%,
-    color-mix(in oklab, #a5b4fc 95%, transparent) 81%,
-    color-mix(in oklab, var(--color-primary) 32%, transparent) 86%,
-    color-mix(in oklab, var(--color-secondary) 10%, transparent) 93%,
+    color-mix(in oklab, var(--color-neon-cyan) 40%, transparent) 81%,
+    color-mix(in oklab, var(--color-neon-purple) 30%, transparent) 85%,
+    color-mix(in oklab, var(--color-neon-indigo) 12%, transparent) 92%,
     transparent 100%
   );
 }
-/* The violet glow on the "floor" under the globe. */
+/* The glow the globe throws on the floor, where it meets the horizon. */
 .hero-floor-glow {
   width: calc(4.2 * var(--u));
   height: calc(0.9 * var(--u));
@@ -119,15 +176,34 @@ circle.hero-trace {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklab, var(--color-accent) 34%, transparent),
-    color-mix(in oklab, var(--color-primary) 14%, transparent) 55%,
+    color-mix(in oklab, var(--color-neon-purple) 42%, transparent),
+    color-mix(in oklab, var(--color-neon-indigo) 18%, transparent) 55%,
     transparent
   );
 }
-/* Pause button: bottom right of the stage; top right on phones, clear of the headline. */
+/* Its reflection in the floor: a faded, flattened copy of the orbit ring and the glow, below the
+   horizon (the stage's bottom edge). Static. */
+.hero-reflection {
+  width: calc(3.2 * var(--u));
+  height: calc(0.9 * var(--u));
+  left: calc(50cqw - 1.6 * var(--u));
+  top: calc(50cqh + 1.18 * var(--u));
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, transparent 78%, color-mix(in oklab, var(--color-neon-cyan) 32%, transparent) 84%, transparent 92%),
+    radial-gradient(closest-side, color-mix(in oklab, var(--color-neon-purple) 30%, transparent), transparent 80%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+}
+/* Pause button: top right of the stage, clear of the globe and the floor reflection. */
 .hero-pause {
-  right: max(1.25rem, calc(50cqw - 36rem));
-  bottom: 0.5rem;
+  right: 1rem;
+  top: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .hero-pause {
+    right: 3rem;
+  }
 }
 @media (max-width: 639.98px) {
   .hero-pause {
@@ -136,19 +212,44 @@ circle.hero-trace {
     right: 0.75rem;
   }
 }
-/* "Start a Project": a soft indigo glow under the button. */
-.hero-primary {
-  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--color-primary) 80%, transparent);
+/* Buttons side by side, down to 390 px. */
+@media (max-width: 479.98px) {
+  .hero-cta {
+    padding: 0.75rem 0.95rem;
+    font-size: 0.8125rem;
+    gap: 0.35rem;
+  }
 }
-/* "Explore Our Work" on the light background: a white pill. */
+/* The join with the Services field below: a fine neon line, so the dark hero ends cleanly. */
+.hero-seam {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-neon-indigo) 70%, transparent) 25%,
+    color-mix(in oklab, var(--color-neon-cyan) 60%, transparent) 50%,
+    color-mix(in oklab, var(--color-neon-purple) 70%, transparent) 75%,
+    transparent
+  );
+}
+/* "Start a Project": purple-to-blue pill, a soft purple glow beneath. White text keeps AA contrast
+   (about 5:1 at both ends). */
+.hero-primary {
+  background-image: linear-gradient(100deg, var(--color-neon-indigo), #2b66e8);
+  box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--color-neon-purple) 85%, transparent);
+}
+.hero-primary:hover {
+  box-shadow: 0 14px 34px -10px color-mix(in oklab, var(--color-neon-purple) 95%, transparent);
+}
+/* "Explore Our Work": transparent, thin white border. */
 .hero-secondary {
-  border-color: color-mix(in oklab, var(--color-navy) 14%, transparent);
-  background-color: #fff;
-  color: var(--color-navy);
+  background-color: transparent;
+  border: 1px solid rgb(255 255 255 / 0.75);
+  color: #fff;
 }
 .hero-secondary:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary-strong);
+  border-color: var(--color-neon-cyan);
+  color: var(--color-neon-cyan);
 }
 /* ---------------------------------------------------------------------------------------------
    Services: off-white field with glossy black "cube face" tiles (Services.tsx)

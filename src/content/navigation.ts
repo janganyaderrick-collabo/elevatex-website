@@ -26,8 +26,6 @@ export const homeSections: readonly HomeSection[] = [
   { id: "about", label: "About", inMenu: true },
   { id: "portfolio", label: "Portfolio", inMenu: true, highlightAs: "services" },
   { id: "how-we-work", label: "How We Work", inMenu: true },
-  { id: "case-studies", label: "Case Studies", inMenu: false, hidden: true },
-  { id: "tech-stack", label: "Tech Stack", inMenu: false, hidden: true },
   // Hidden until real testimonials exist (requirements 5.7, content integrity rules).
   { id: "testimonials", label: "Testimonials", inMenu: false, hidden: true },
   { id: "get-started", label: "Let's Build Something Great", inMenu: false },

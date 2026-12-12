@@ -1,11 +1,13 @@
 // Renders public/images/hero-globe-poster.png: one still frame of the hero scene (the globe at its
-// resting angle with Africa facing, its routes and the ring), on a transparent background.
-// Re-run after changing the globe, the routes or the ring in src/components/sections/hero/globeScene.ts.
+// resting angle with Africa facing, its routes, the neon axis and orbit rings), on a transparent
+// background. Re-run after changing the globe, the routes, the axis or the rings in
+// src/components/sections/hero/globeScene.ts.
 //
 // Needs a production server on http://localhost:3000 (npm run build && npm run start) and
 // playwright-core with a Chrome or Chromium build (not a project dependency):
 //   npm install --no-save playwright-core
 //   CHROME_PATH=/path/to/chrome node scripts/render-hero-poster.mjs
+//   (PowerShell: $env:CHROME_PATH="C:\Program Files\Google\Chrome\Application\chrome.exe"; node scripts/render-hero-poster.mjs)
 // Use a machine with a GPU for the best result. Without one, set SOFTWARE_GL=1.
 import { writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";

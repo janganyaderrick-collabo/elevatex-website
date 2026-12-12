@@ -75,6 +75,26 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
   - Designer files: SVG lockup and mark, a transparent PNG export, and a dark-text version.
   - Site-wide main-thread time on mobile (hero globe and sound) to steady Lighthouse above 90.
 
+---
+
+### 2026-12-11 · Anthony · Dark hero, Elevate X globe, Trusted by strip
+- **Task:** Restyle the home hero only (navigation bar untouched): dark navy studio with a neon horizon floor, text left and a rotating metallic "Elevate X" globe right, "ElevateX" headline with a gradient X, "Innovate. Build. Elevate.", two pill buttons, and a "Trusted by Global Innovators" logo row.
+- **Changed:**
+  - `src/components/sections/hero/Hero.tsx`: two-column layout from 1024 px (stacked below), new h1, sub-headline and buttons, horizon, floor reflection, seam line; `HeroCircuits` removed.
+  - `src/components/sections/hero/globeScene.ts`: metallic sphere shader (painted reflection, specular, neon rim), cyan-white glowing dots, neon axis with pole caps, three neon orbit rings replace the lettered ribbon (no canvas texture any more). Constants `FIT_H`, `FIT_W`, `POSTER_SIDE` unchanged.
+  - `src/components/sections/hero/HeroVisual.tsx`: Pause button restyled for dark; comment. No logic change.
+  - New `src/components/sections/hero/TrustedBy.tsx` and `src/content/trustedBy.ts` (with a `hidden` flag).
+  - `src/content/company.ts`: `hero.headline`, `hero.subheadline`, `heroCopy.objectName`, `heroCopy.objectLabel`.
+  - `src/app/globals.css`: tokens `--color-hero-navy`, `--color-neon-indigo`, `--color-neon-cyan`, `--color-neon-purple`; the hero block rewritten (`.hero-studio`, `.hero-x`, `.hero-accent`, `.hero-horizon`, `.hero-reflection`, `.hero-seam`, `.hero-cta`, new button styles). Header and Services rules untouched.
+  - `public/images/hero-globe-poster.png` regenerated; `scripts/render-hero-poster.mjs` comments only.
+  - Docs: DECISIONS #17 and #18, HANDOFF hero section, `.kiro/steering/01-project-context.md` visual style and content integrity.
+- **Result:** pushed to `main` on top of Derrick's logo commit (3c1c979).
+- **Check on production (after deploy):** the first screen at 1440, 1024, 768 and 390; `?hero-3d=force` for the live globe on a machine without a GPU; reduced motion shows the poster.
+- **Decisions or assumptions:** the Trusted by strip was asked for by the user but implies client relationships ElevateX has not confirmed; it ships hidden (`hidden: true` in `src/content/trustedBy.ts`) until they are confirmed. The Pause button moved to the top right of the globe stage so it no longer overlaps the floor reflection. The marks are generic white wordmarks, not official artwork. The "ElevateX Tech" ribbon was replaced by neon rings (its baked glyphs stay unused in `globeData.ts`). Screenshots: `.agents/tasks/hero-dark/shots/`.
+- **Left unfinished / next:** confirm the six relationships (with permission and official logo files) or hide the strip; check the globe on a real GPU (verified only on SwiftShader); the desktop header wraps two links at exactly 1024 px (pre-existing, header not touched).
+
+---
+
 ### 2026-12-11 · Anthony · Menu hover, About refresh, ambient sound toggle
 - **Task:** Refine the menu so hover shows the logo's colours; refresh About with a modern look and larger professional type; add background music on open; enhance other parts.
 - **Changed:**
@@ -103,6 +123,9 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 - **Left unfinished / next:** Hero globe poster (`public/images/hero-globe-poster.png`) still uses the old palette — re-render it with `scripts/render-hero-poster.mjs` once the team is happy with the new colours. The wordmark glint animation (`.wordmark-glint`) in `globals.css` targets `.wordmark-glint` class which no longer exists in the new SVG wordmark; it can be removed or adapted if desired.
 
 ---
+
+### 2026-12-11 · Anthony · Delete Case Studies and Tech Stack sections
+- **Task:** Case Studies and Tech Stack were hidden on 2026-12-10; they are now deleted completely. Entries removed from `homeSections`, `src/content/techStack.ts` deleted, hero secondary button now links to `/#services`. The per-service project pages (`projects.ts`) are unchanged. Earlier entries below that mention these sections are history.
 
 ### 2026-12-10 · Wycliff · Fix globe animation; update nav menu; remove Case Studies and Tech Stack
 - **Task:** Fix the globe not animating on page load; update the header menu to Home / Services / About / Portfolio / How We Work / Contact; remove Case Studies and Tech Stack sections from the page.

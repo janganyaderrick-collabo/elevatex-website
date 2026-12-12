@@ -108,7 +108,7 @@ type Scene = { resize: (w: number, h: number) => void; setActive: (on: boolean) 
 
 /**
  * The hero's 3D layer: a transparent WebGL canvas filling the hero's stage, drawing the turning
- * globe, its routes and the "ElevateX Tech" ring (globeScene.ts), plus a Pause button.
+ * "Elevate X" metallic globe, its routes, axis and neon rings (globeScene.ts), plus a Pause button.
  *   - Hardware GPU, and WebGL works in a Web Worker (current Chrome, Edge, Firefox, Safari 17+):
  *     the scene runs in a worker (globeWorker.ts) and starts the moment the page appears, on every
  *     device. Nothing it does slows the page down.
@@ -281,7 +281,7 @@ export function HeroVisual() {
         type="button"
         onClick={togglePause}
         aria-pressed={paused}
-        className="hero-pause absolute z-10 hidden items-center gap-1.5 rounded-full border border-navy/10 bg-white/85 px-4 py-2 text-xs font-semibold text-navy shadow-[0_6px_18px_-10px_rgb(11_15_26/0.35)] transition-colors hover:border-primary hover:text-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary group-data-[visual=ready]/hero:inline-flex"
+        className="hero-pause absolute z-10 hidden items-center gap-1.5 rounded-full border border-white/20 bg-hero-navy/70 px-4 py-2 text-xs font-semibold text-offwhite transition-colors hover:border-neon-cyan hover:text-neon-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon-cyan group-data-[visual=ready]/hero:inline-flex"
       >
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
           {paused ? <path d="M2 1l7 4-7 4z" fill="currentColor" /> : <path d="M2 1h2v8H2zM6 1h2v8H6z" fill="currentColor" />}

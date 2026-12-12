@@ -1,5 +1,7 @@
 # ElevateX Technologies: Website Requirements (Consolidated)
 
+> **Update 2026-12-11:** the Case Studies and Tech Stack homepage sections (4.2, 4.4, 5.5, 5.6) were deleted at the team's request. The text below is kept as originally written.
+
 Prepared for the three co-founders: Derrick Omwanza Atandi, Wycliff Opella and James Arogo · Version 1.0 · 3 December 2026
 
 **How to use this document.** This is the single source of truth for building the ElevateX website. It merges everything from the team’s requirements document (hero, services, process, mission and vision, projects, team profiles, contact, future scalability), the palette and site-architecture board, and the logo and brand mockups. Markers used throughout: **\[PROPOSED\]** is a suggestion added to fill a gap, **\[DECISION\]** needs the team to settle it, **\[PENDING\]** is waiting on information from the team.

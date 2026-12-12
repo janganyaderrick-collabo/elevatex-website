@@ -32,12 +32,18 @@ export const company = {
   hero: {
     brandSuffix: "Technologies",
     primaryHref: "/#contact",
-    secondaryHref: "/#case-studies",
+    secondaryHref: "/#services",
+    // The h1 reads "ElevateX" (one word); the X carries the gradient.
+    headline: { plain: "Elevate", accent: "X" },
+    // Sub-headline under the h1 (same words as `tagline`); "Elevate." carries the gradient.
+    subheadline: { plain: "Innovate. Build.", accent: "Elevate." },
   },
 } as const;
 
-/** Labels for the hero globe's motion control. */
+/** Labels for the hero globe and its motion control. */
 export const heroCopy = {
+  objectName: "Elevate X",
+  objectLabel: "Elevate X, a rotating 3D globe with neon orbit rings",
   pause: "Pause",
   play: "Play",
   motionLabel: "the globe animation",

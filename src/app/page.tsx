@@ -10,7 +10,7 @@ import { homeSections } from "@/content/navigation";
 // Homepage shell (one-page site, DECISIONS #15). Sections follow requirements 4.4 via
 // src/content/navigation.ts. Each section below shows only its heading until its own task
 // replaces it with a component from src/components/sections/ (see docs/HANDOFF.md).
-// Hidden sections (Testimonials, Case Studies, Tech Stack) are not rendered.
+// Hidden sections (Testimonials) are not rendered.
 // Portfolio is a menu-only entry that highlights the Services section; it renders nothing.
 
 // DECISION #1: default is "Technologies and platforms we work with".
