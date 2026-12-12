@@ -7,8 +7,8 @@
   --color-accent: #a855f7;
   --color-navy: #0b0f1a;
   --color-offwhite: #f8fafc;
-  /* Background of the logo PNG (public/images/ElevateX logo horizontal brand.png), sampled from
-     its corners. The menu bar uses it, solid, so the logo sits on the bar without a visible box. */
+  /* The navy of the official logo artwork (public/brand/elevatex-logo-source.png), sampled from its
+     corners. The menu bar uses it. The logo files themselves are now transparent. */
   --color-logo-ink: #00051c;
 
   /* Darkened gradient stops so white button text meets WCAG AA (plain indigo/purple fall just short). */
@@ -261,9 +261,9 @@ circle.hero-trace {
 @keyframes svc-grow { 0%, 15% { scale: 1 0.15; } 50%, 92% { scale: 1 1; } 100% { scale: 1 0.15; } }
 
 /* Graphic Design & Branding: the X is drawn over its construction, then the palette appears. */
-.svc-draw { stroke-dasharray: 100; stroke-dashoffset: 0; animation: svc-draw 6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-.svc-draw--b { animation-delay: 0.45s; }
-@keyframes svc-draw { 0%, 8% { stroke-dashoffset: 100; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 100; } }
+/* Graphic Design & Branding: the official EX mark settles onto its construction guides (opacity and transform only). */
+.svc-mark { animation: svc-mark 6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes svc-mark { 0%, 8% { opacity: 0; scale: 0.92; } 30%, 88% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 0.96; } }
 .svc-swatch { animation: svc-swatch 6s ease-out infinite; }
 @keyframes svc-swatch { 0%, 12% { opacity: 0; translate: -6px 0; } 22%, 88% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: -6px 0; } }
 
@@ -778,22 +778,6 @@ circle.hero-trace {
   }
 }
 
-/* Wordmark glint on the X. */
-.wordmark-glint {
-  opacity: 0;
-  animation: wordmark-glint 7s ease-in-out 2.5s infinite;
-}
-@keyframes wordmark-glint {
-  0%,
-  82%,
-  100% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.85;
-  }
-}
-
 /* Full-screen mobile menu. */
 .nav-overlay {
   background:
@@ -806,8 +790,7 @@ circle.hero-trace {
   .cta-living:hover {
     transform: none;
   }
-  .cta-living__ring,
-  .wordmark-glint {
+  .cta-living__ring {
     animation: none;
   }
 }

@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-11, by Anthony (brand palette updated to match logo; Wordmark SVG EX monogram; nav font 15 px; globe colours synced)
+**Last updated:** 2026-12-12, by Derrick (official ElevateX logo everywhere: header, menu, footer, favicon, social image)
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -15,6 +15,11 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
   - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, About, Portfolio (links to Services), How We Work, Contact; then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border. Case Studies and Tech Stack are hidden from the menu.
   - **Menu hover (2026-12-11):** desktop links use `.nav-link`; hover and keyboard focus turn the text cyan with a cyan-to-purple underline. Mobile overlay links show the same colours on hover and focus.
   - **Sound (2026-12-11):** `SoundToggle.tsx` sits after "Get in Touch". It plays a generated ambient beat (Web Audio, no files) after the visitor's first click, tap or key press (browsers block sound before that). On/off is saved in `localStorage`; reduced motion stops auto-start; it pauses when the tab is hidden. Labels are in `src/content/sound.ts`. Please check the sound by ear.
+- **Logo** (2026-12-12): the official ElevateX Technologies logo is used everywhere through one component, `src/components/brand/Logo.tsx` (`variant="full"`, `"mark"` or `"auto"`). Never redraw or retype it.
+  - **Where it appears:** header bar (desktop 40 px high, phones and tablets 34 px; below 360 px wide it switches to the EX mark), the mobile menu (the same header bar stays on top of it), the footer (52 px), the Graphic Design & Branding tile in Services (the EX mark on its construction guides), the browser tab and home-screen icons, and the social sharing image. All of these are dark backgrounds; the logo's "Elevate" and TECHNOLOGIES are white, so do not place it on a light background (a dark-text version is needed from the designer for that).
+  - **Files:** `public/brand/elevatex-logo-source.png` is the supplied artwork, unchanged (moved here from `public/images/ElevateX logo horizontal brand.png`, same file). Everything else in `public/brand/` is made from it by `scripts/logo/build_logo_assets.py` (instructions inside): transparent masters, full lockup and mark in WebP and PNG at several widths, favicons, `icon-192/512.png`, `apple-touch-icon.png`, `og-image.jpg`. Re-run it if the source file changes.
+  - **SVG:** if the designer supplies `public/brand/elevatex-logo.svg` (and `elevatex-mark.svg` for the mark), the Logo component uses them automatically on the next build (`next.config.ts`). The traced file `elevatex-logo-rebuild.svg` is an experiment and is **not** used (see the Phase 1 note).
+  - **Not logos (left as they are):** the hero headline and the "ElevateX Tech" lettering on the hero's 3D ring are type, not the logo. `--color-logo-ink` (#00051c) still colours the menu bar, which was matched to the old boxed PNG; with the transparent logo it is no longer needed for that, but the bar was kept exactly as it was.
 - **Hero** (`src/components/sections/hero/`): rebuilt on 2026-12-09 from Derrick's globe template ("ElevateX globe", DECISIONS #18). Centred and layered on every screen size:
   - **Background:** a light lavender-white studio with a faint grid and static indigo and cyan circuit lines running in from both edges (`.hero-studio`, `HeroCircuits` in `Hero.tsx`).
   - **Globe:** a huge dark navy sphere with the land in white dots, a faint latitude and longitude grid, and light running along routes from Nairobi to Lagos, Accra, Cairo, Johannesburg, Dubai and London (decorative; they show reach, not offices or clients). It turns slowly west to east, starting with Africa facing you. A light-blue halo and a violet glow under it are CSS (`.hero-halo`, `.hero-floor-glow`).
@@ -67,14 +72,11 @@ Each line is one session-sized task. Take the top unclaimed one, write your name
 
 ### Phase 1: Foundation
 - [ ] Settle open decisions in `docs/DECISIONS.md` (team meeting, James leads)
-- [ ] Add logo files to `public/brand/` (SVG, dark and white versions, icon mark), then swap the text `Wordmark` in `src/components/layout/Wordmark.tsx` for the logo
-  - **Note (2026-12-11):** Wordmark is now an SVG EX monogram (EX icon + divider + "ElevateX / TECHNOLOGIES"). Full logo files in `public/brand/` are still pending — add them when available and update the Wordmark component to use them.
-- [x] Choose and set the typeface: Plus Jakarta Sans for body text, Unbounded for display headings, both self-hosted (DECISIONS #13)
-- [x] Build `ui/` basics: Button, Container, Section, SectionHeading, Card (Derrick)
-- [x] Build Header with navigation and "Get in Touch" button (Derrick; redesigned 2026-12-04 as the floating glass capsule)
-- [x] Build Footer (Derrick)
-- [x] Move all copy from the requirements into `src/content/` (Derrick)
-- [x] Homepage shell, Privacy and Terms placeholder pages (Derrick)
+- [x] Official logo on the site from the supplied artwork (Derrick, 2026-12-12). Still needed from the designer:
+  - **Vector files:** `elevatex-logo.svg` (full lockup) and `elevatex-mark.svg` (EX mark), with the wordmark as outlines. The raster cut-out is clean at every size the site uses, but a vector is sharper at large sizes and needs no background removal.
+  - **A transparent PNG export** of the logo (no background, no light streaks), in case the SVG takes time. The current transparent files were cut from an image on navy: the light bloom baked around three corners of the EX was removed and two bloom bumps were trimmed back to the shape edges by hand; a designer's export avoids that.
+  - **A dark-text version** (navy "Elevate" and TECHNOLOGIES) for any future light background. No light background uses the logo today.
+  - **Vector rebuild experiment** (`public/brand/elevatex-logo-rebuild.svg`, made by `scripts/logo/rebuild_svg_experiment.py`): traced outlines with fitted gradients, rendered at the artwork's size and compared pixel by pixel on navy. The shapes match closely (overlap 98.6 %), but the colours do not: average colour difference 54/255, 36 % of logo pixels off by more than 48/255. The glossy shading is flattened and the final X lost its own gradient. Not close enough, so it is **not used**; the raster files stay.
 
 ### Phase 2: Homepage sections
 Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/page.tsx` for the matching placeholder, keep the section `id` unchanged, read text only from `src/content/`. Check the requirements section named in brackets before starting. Add no routes. The component names below are a starting point: aim for a masterpiece, not the minimum (see `.kiro/steering/00-team-workflow.md` section 6). Propose a bold direction, build it fully with motion and effects, and verify it with screenshots at mobile, tablet and desktop before pushing.

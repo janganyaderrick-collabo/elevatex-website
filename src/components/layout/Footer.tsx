@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { company } from "@/content/company";
 import { contact, socialLinks, workingHours } from "@/content/contact";
 import { legalLinks, menuItems } from "@/content/navigation";
-import { Wordmark } from "./Wordmark";
+import { Logo } from "@/components/brand/Logo";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary";
@@ -27,8 +27,8 @@ export async function Footer() {
           <div>
             {/* Plain anchor on purpose: native smooth scroll to the top (DECISIONS #15). */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/#home" aria-label={`${company.name}, back to top`} className={`inline-block rounded-md ${focusRing}`}>
-              <Wordmark />
+            <a href="/#home" aria-label={`${company.name}, home`} className={`inline-flex items-center rounded-md ${focusRing}`}>
+              <Logo height={52} />
             </a>
             <p className="mt-3 text-sm font-semibold text-offwhite/90">{company.tagline}</p>
             <p className="mt-3 max-w-sm text-sm leading-6 text-offwhite/75">{company.positioning}</p>

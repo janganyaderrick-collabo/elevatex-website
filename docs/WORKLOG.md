@@ -16,6 +16,65 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-12 · Derrick · Official ElevateX logo everywhere
+- **Task:** replace every logo and wordmark with the agreed official logo (supplied artwork), with favicons, a social sharing image and one Logo component. Kiro worked alone (Derrick offline) and made the calls listed below.
+- **Where the old logo was (before changing anything):**
+  - `src/components/layout/Wordmark.tsx`: the boxed PNG `public/images/ElevateX logo horizontal brand.png` (logo on its navy background with the light streaks), through next/image. Used in the header bar (`Header.tsx`, which is also the bar over the mobile menu) and in the footer (`Footer.tsx`).
+  - Browser tab: `src/app/favicon.ico` was still the default Next.js icon.
+  - No social sharing image or web app manifest.
+  - The Graphic Design & Branding tile in Services drew its own X with SVG strokes.
+  - Not logos: the hero headline and the "ElevateX Tech" lettering on the hero's 3D ring (type), and `public/images/Wycliff Design.jpeg` (not used anywhere on the site).
+- **Changed:**
+  - **Source file:** the requested source path `public/brand/elevatex-logo-source.png` did not exist. The project already had the same official logo at higher resolution (3920 × 800) at `public/images/ElevateX logo horizontal brand.png`, added by Anthony. It matches the image Derrick attached. It was moved, unchanged and byte for byte, to `public/brand/elevatex-logo-source.png`.
+  - **Assets:** `scripts/logo/build_logo_assets.py` (new) makes everything in `public/brand/` from the source. See the script header for how the background is removed.
+    - Transparent masters for the full lockup and the EX mark.
+    - Full lockup in WebP and PNG at 288, 576, 864 and 1296 px wide.
+    - EX mark at 48, 96, 144, 288 and 432 px.
+    - `favicon.ico` (16, 32, 48), `favicon-16/32.png`, `icon-192/512.png`, and `apple-touch-icon.png` (180 px, navy, padded).
+    - `og-image.jpg` (1200 × 630, navy with the indigo, cyan and purple aurora).
+  - **Component:** `src/components/brand/Logo.tsx` (new) and the generated `logoAssets.ts`.
+    - Explicit width and height. The header logo loads first.
+    - A WebP and PNG `srcset`, so the browser picks the sharp file for each screen density.
+    - Alt text "ElevateX Technologies".
+    - Prefers `public/brand/elevatex-logo.svg` / `elevatex-mark.svg` automatically when they exist (flag set in `next.config.ts`).
+  - **Header:** `Header.tsx` uses `<Logo variant="auto">`, 34 px on phones and tablets and 40 px from 1024 px, with the mark below 360 px. The link is now named "ElevateX Technologies, home" (was "…, back to top") and centres the logo vertically. Layout, scroll behaviour, highlight, "Get in Touch", the sound button and the capsule styling are unchanged.
+  - **Footer:** `Footer.tsx` uses `<Logo height={52}>` with the same link name.
+  - **Services tile:** `ServiceVisuals.tsx` now shows the real EX mark on the construction guides instead of a drawn X. It fades in and out with the swatches (`.svc-mark` replaces `.svc-draw` in `globals.css`).
+  - **Metadata:** `layout.tsx` adds `metadataBase`, icons, Open Graph and Twitter card. `src/app/manifest.ts` is new.
+  - **Removed:** `Wordmark.tsx`, the unused wordmark glint CSS, and the old PNG location.
+  - **Experiment:** `public/brand/elevatex-logo-rebuild.svg` and `scripts/logo/rebuild_svg_experiment.py`. Not used; see HANDOFF.
+  - **Dependencies:** none added to the site. The Python scripts need Pillow, NumPy, SciPy and scikit-image, installed only to run them.
+- **Result:** the clean, transparent official logo shows in the header, mobile menu, footer and Services branding tile. The tab icon is the EX mark, and links shared on social media show the logo card.
+- **Check on production:**
+  1. Header at phone, tablet and desktop: no box or light streaks around the logo, and it is centred with the menu.
+  2. Footer logo.
+  3. Browser tab icon.
+  4. Share the URL in WhatsApp or LinkedIn to see the card. It may be cached by those apps for a while.
+- **Checks run in the sandbox:**
+  - **Cut-out:** previewed on #0B0F1A, a purple gradient and white, and zoomed into the edges. No dark fringe; streaks and bloom removed.
+  - **Screenshots:** before and after at 340, 390, 768 and 1440 px, motion on and reduced (`.kiro/artifacts/screenshots/cmp-*.png`, `logo-before-*`, `logo-after-*`).
+  - **Alignment:** logo centre matches the bar centre at every width (390: 40/40, 768: 44/44, 1440: 32/32, same as the menu links). The screen-density test picked the 2x files.
+  - **Accessibility:** link names and alt text checked, and the focus outline shows on the logo link.
+  - **Build:** lint, `tsc --noEmit` and build pass.
+  - **Lighthouse mobile** (the sandbox is noisy, so several runs):
+    - **After, 8 runs:** Performance 79, 91, 81, 95, 80, 92, 98, 95, median 91.5. Accessibility 100, Best Practices 100, SEO 100.
+    - **Before the change, 5 runs on the previous commit:** Performance 78, 75, 75, 75, 77.
+    - The low runs come from blocking time not related to the logo (unattributed main-thread work, probably the hero globe and the sound engine).
+- **Decisions or assumptions (please review):**
+  1. Used the existing official PNG in the repo as the source, because the requested file was not there. It is the same artwork at higher resolution.
+  2. The background had to be removed from a raster on navy. Light bloom is baked into the artwork around three corners of the EX. It was removed by keeping only the crisp shape edges, and two bloom bumps fused to straight edges were trimmed back to the measured edge lines (top-left corner of the E and the hypotenuse of the lower-right triangle). Nothing was redrawn. A designer's transparent export or SVG would still be better.
+  3. **Sizes:** header 40 px (desktop) and 34 px (phones and tablets), footer 52 px, Services tile mark 132 px.
+  4. **Tab icons** fill the full width with the mark, because the EX is wider than tall. Home-screen icons and the Apple touch icon put the mark on solid navy with padding.
+  5. **Manifest added:** the project had no web app manifest, so `manifest.ts` was added for the 192 and 512 icons (name, short name, navy colours).
+  6. **The social image** uses the production URL as its base until the domain is decided (DECISIONS #12).
+  7. **Branding tile:** the drawn X replaced with the official mark. The same palette swatches stay, and the stroke-drawing animation becomes a fade and scale.
+  8. **Logo link** still goes to `/#home` (top of the homepage), as every other home link on the site.
+  9. **Header bar colour:** kept #00051c (matched to the old boxed PNG), as instructed. The transparent logo no longer needs it.
+  10. **Steering note:** Derrick asked mid-task to make sure all logos are replaced. That is why the Services branding tile, which drew its own X, now shows the real mark too.
+- **Left unfinished / next:**
+  - Designer files: SVG lockup and mark, a transparent PNG export, and a dark-text version.
+  - Site-wide main-thread time on mobile (hero globe and sound) to steady Lighthouse above 90.
+
 ### 2026-12-11 · Anthony · Menu hover, About refresh, ambient sound toggle
 - **Task:** Refine the menu so hover shows the logo's colours; refresh About with a modern look and larger professional type; add background music on open; enhance other parts.
 - **Changed:**

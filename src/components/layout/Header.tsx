@@ -3,11 +3,11 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { company } from "@/content/company";
 import { getInTouch, homeSections, menuItems, visibleSections } from "@/content/navigation";
 import poster from "../../../public/images/hero-globe-poster.png";
 import { SoundToggle } from "./SoundToggle";
-import { Wordmark } from "./Wordmark";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary";
@@ -249,14 +249,14 @@ export function Header() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/#home"
-            aria-label={`${company.name}, back to top`}
-            className={`nav-logo relative z-10 rounded-md lg:justify-self-start ${focusRing}`}
+            aria-label={`${company.name}, home`}
+            className={`nav-logo relative z-10 flex items-center rounded-md lg:justify-self-start ${focusRing}`}
             onClick={() => {
               lockForScroll("home");
               setOpen(false);
             }}
           >
-            <Wordmark shimmer />
+            <Logo variant="auto" height={34} sizeClassName="h-[34px] lg:h-10" priority />
           </a>
 
           <nav aria-label="Main" className="hidden lg:block">

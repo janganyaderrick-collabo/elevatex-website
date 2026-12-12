@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Logo } from "@/components/brand/Logo";
 
 
 // The moving visual on each service tile (requirements 5.3: "link each service with a visual
@@ -198,30 +199,25 @@ export function SeoVisual() {
   );
 }
 
-/** Graphic Design & Branding: the ElevateX X drawn from its construction lines, with the palette. */
+/** Graphic Design & Branding: the official ElevateX mark on its construction guides, with the palette. */
 export function BrandVisual() {
   const swatches = ["#6366F1", "#06B6D4", "#A855F7", "#0B0F1A", "#F8FAFC"];
   return (
     <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center gap-6 px-6">
-      <svg viewBox="0 0 200 200" className="h-[85%] max-h-48">
-        <defs>
-          <linearGradient id="svc-x-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--color-primary)" />
-            <stop offset="0.5" stopColor="var(--color-secondary)" />
-            <stop offset="1" stopColor="var(--color-accent)" />
-          </linearGradient>
-        </defs>
-        {/* Construction: grid, circle and guides. */}
-        <g stroke="rgb(255 255 255 / 0.12)" fill="none" className="svc-guides">
-          <path d="M20 100 H180 M100 20 V180 M40 40 L160 160 M160 40 L40 160" strokeDasharray="3 5" />
-          <circle cx="100" cy="100" r="72" />
-          <rect x="28" y="28" width="144" height="144" rx="6" />
-        </g>
-        <g stroke="url(#svc-x-g)" strokeWidth="18" strokeLinecap="round" fill="none">
-          <path className="svc-draw" d="M55 55 L145 145" pathLength="100" />
-          <path className="svc-draw svc-draw--b" d="M145 55 L55 145" pathLength="100" strokeWidth="22" />
-        </g>
-      </svg>
+      <div className="relative aspect-square h-[85%] max-h-48">
+        <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
+          {/* Construction: grid, circle and guides. */}
+          <g stroke="rgb(255 255 255 / 0.12)" fill="none" className="svc-guides">
+            <path d="M20 100 H180 M100 20 V180 M40 40 L160 160 M160 40 L40 160" strokeDasharray="3 5" />
+            <circle cx="100" cy="100" r="72" />
+            <rect x="28" y="28" width="144" height="144" rx="6" />
+          </g>
+        </svg>
+        {/* The real EX monogram (src/components/brand/Logo.tsx), not a redrawn X. */}
+        <span className="svc-mark absolute inset-0 flex items-center justify-center">
+          <Logo variant="mark" height={132} />
+        </span>
+      </div>
       <ul className="flex flex-col gap-2">
         {swatches.map((c, i) => (
           <li key={c} className="svc-swatch flex items-center gap-2 text-[0.65rem] font-medium tracking-wide text-offwhite/60" style={{ animationDelay: `${1.2 + i * 0.12}s` }}>
