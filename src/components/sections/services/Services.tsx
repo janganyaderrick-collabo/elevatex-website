@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { servicePageCopy, services, websiteCareNote } from "@/content/services";
+import { servicePageCopy, services, servicesSectionCopy, websiteCareNote } from "@/content/services";
 import { InViewTile } from "./InViewTile";
 import { serviceVisuals } from "./ServiceVisuals";
+import { skylineBlur } from "./skylineBlur";
 
 // Services (requirements 5.3, DECISION #3), the "bento" layout chosen by Derrick on 2026-12-05.
 // "Brand ink" section (indigo-to-violet, DECISIONS #17) with glossy black tiles like the hero
@@ -24,14 +26,28 @@ const layout: Record<string, { span: string; tall?: boolean }> = {
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-heading" className="services-field relative scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28">
+    <section id="services" aria-labelledby="services-heading" className="services-field services-field--sky relative isolate scroll-mt-[var(--header-height)] overflow-hidden py-20 text-offwhite sm:py-28">
+      {/* Code-built skyline (scripts/build-services-bg.mjs): towers on the right, dark on the left for the text. */}
+      <div aria-hidden="true" className="services-sky absolute inset-0 -z-10">
+        <Image
+          src="/images/services/services-skyline.webp"
+          alt=""
+          fill
+          sizes="100vw"
+          loading="lazy"
+          placeholder="blur"
+          blurDataURL={skylineBlur}
+          className="object-cover object-[72%_center] lg:object-center"
+        />
+        <div className="services-skyline-fade absolute inset-0" />
+      </div>
       <Container className="relative">
         <header className="max-w-3xl">
-          <p className="text-sm font-semibold tracking-[0.25em] text-cyan-200 uppercase">What we do</p>
+          <p className="text-sm font-semibold tracking-[0.25em] text-cyan-200 uppercase">{servicesSectionCopy.eyebrow}</p>
           <h2 id="services-heading" className="font-display mt-3 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-            Services
+            {servicesSectionCopy.title}
           </h2>
-          <p className="mt-4 text-base leading-7 text-offwhite/75 sm:text-lg">Five ways we help businesses grow online.</p>
+          <p className="mt-4 text-base leading-7 text-offwhite/80 sm:text-lg">{servicesSectionCopy.lead}</p>
         </header>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 lg:mt-14 lg:grid-cols-12">
@@ -55,7 +71,13 @@ export function Services() {
                       {s.name}
                     </Link>
                   </h3>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-offwhite/70">{s.summary}</p>
+                  <p className="mt-1 text-xs font-semibold tracking-wide text-cyan-100/90">{s.kicker}</p>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-offwhite/75">{s.summary}</p>
+                  <ul aria-label="Capabilities" className="mt-3 flex flex-wrap gap-1.5">
+                    {s.techTags.map((tag) => (
+                      <li key={tag} className="svc-chip">{tag}</li>
+                    ))}
+                  </ul>
                   {s.id === "web-development" ? (
                     <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-sm text-offwhite/70">
                       <span aria-hidden="true" className="mt-1.5 block h-1.5 w-1.5 shrink-0 rounded-full bg-secondary shadow-[0_0_8px_var(--color-secondary)]" />

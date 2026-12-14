@@ -15,11 +15,17 @@ export type Service = {
   includes: readonly string[];
   /** Service page: the team's projects for this service (ids in projects.ts), with what applies. */
   projects: readonly { id: string; note?: string }[];
+  /** Services section tile: a short capability line (what we do, not a claim about results). */
+  kicker: string;
+  /** Services section tile: capability chips. */
+  techTags: readonly string[];
 };
 
 export const services: readonly Service[] = [
   {
     id: "web-development",
+    kicker: "Design, build and launch, end to end",
+    techTags: ["Next.js", "React", "APIs", "Cloud deploy"],
     name: "Web Development",
     summary:
       "We build custom, scalable web solutions and applications designed for high performance.",
@@ -37,6 +43,8 @@ export const services: readonly Service[] = [
   },
   {
     id: "ai-automation",
+    kicker: "Workflows and assistants that take on repetitive work",
+    techTags: ["Workflow automation", "AI assistants", "Integrations"],
     name: "AI Automation",
     summary:
       "We implement intelligent AI automation solutions to streamline operations and create lasting impact.",
@@ -53,6 +61,8 @@ export const services: readonly Service[] = [
   },
   {
     id: "digital-marketing-seo",
+    kicker: "Be found, then be easy to contact",
+    techTags: ["Technical SEO", "Analytics", "Search-ready"],
     name: "Digital Marketing & SEO",
     summary:
       "We help people find your business on Google and social media, and turn them into enquiries and sales.",
@@ -69,6 +79,8 @@ export const services: readonly Service[] = [
   },
   {
     id: "graphic-design-branding",
+    kicker: "One identity, carried everywhere",
+    techTags: ["Identity systems", "Design tokens", "Brand guidelines"],
     name: "Graphic Design & Branding",
     summary:
       "We craft modern, iconic visual identity systems and branding strategies that stand out in tech.",
@@ -85,6 +97,8 @@ export const services: readonly Service[] = [
   },
   {
     id: "mobile-app-development",
+    kicker: "Simple apps built around your customers",
+    techTags: ["iOS & Android", "Prototypes", "App launch"],
     name: "Mobile App Development",
     summary:
       "We design and develop high-converting, user-centric mobile applications for modern platforms.",
@@ -119,4 +133,10 @@ export const servicePageCopy = {
   ctaTitle: "Have a project like this in mind?",
   ctaText: "Tell us about it. We’ll reply with how we would approach it.",
   otherServicesTitle: "Explore our other services",
+} as const;
+/** Wording for the Services section on the homepage. */
+export const servicesSectionCopy = {
+  eyebrow: "What we do",
+  title: "Services",
+  lead: "Five ways we help businesses grow online, from the website to the app to the automation behind them.",
 } as const;

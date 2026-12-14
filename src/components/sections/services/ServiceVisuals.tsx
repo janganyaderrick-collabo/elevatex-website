@@ -91,6 +91,22 @@ export function WebVisual() {
         </div>
         <div className="h-[calc(100%-2rem)] bg-[radial-gradient(80%_60%_at_80%_0%,color-mix(in_oklab,var(--color-primary)_22%,transparent),transparent_70%)]">{page(false)}</div>
       </div>
+      {/* A terminal strip: sample code (not a client's) and a deploy status row */}
+      <div className="absolute bottom-3 left-3 hidden w-52 overflow-hidden rounded-xl border border-secondary/30 bg-[#05070f]/95 font-mono text-[0.6rem] leading-4 shadow-[0_0_30px_-12px_var(--color-secondary)] sm:block">
+        <div className="flex items-center gap-1.5 border-b border-white/10 px-2.5 py-1 text-offwhite/60">
+          <i className="block h-1.5 w-1.5 rounded-full bg-secondary" />
+          terminal
+        </div>
+        <div className="px-2.5 py-1.5 text-offwhite/80">
+          <p><span className="text-accent">const</span> <span className="text-secondary">site</span> = <span className="text-primary">build</span>()</p>
+          <p><span className="text-offwhite/50">$</span> npm run deploy</p>
+          <p className="flex items-center gap-1.5 text-emerald-300">
+            <i className="block h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            Live
+            <i className="svc-cursor ml-0.5 inline-block h-2.5 w-1 bg-offwhite/80" />
+          </p>
+        </div>
+      </div>
       {/* The same page on a phone, in front */}
       <div className="svc-phone-float absolute right-5 bottom-[-1.25rem] hidden w-[7.5rem] rounded-[1.4rem] border border-white/15 bg-navy p-1.5 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.8),0_0_40px_-14px_var(--color-secondary)] sm:block">
         <div className="absolute top-2.5 left-1/2 z-10 h-1 w-8 -translate-x-1/2 rounded-full bg-black" />
@@ -155,9 +171,28 @@ function AiFlow({ wide }: { wide: boolean }) {
   );
 }
 
+/** A faint layered neural network behind the workflow: nodes twinkle in turn (opacity only). */
+function NeuralBackdrop() {
+  const layers = [4, 5, 5, 3];
+  const pts = layers.map((count, l) => Array.from({ length: count }, (_, k) => ({ x: 30 + l * 113, y: 20 + ((k + 0.5) * 200) / count })));
+  return (
+    <svg aria-hidden="true" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full opacity-45">
+      {pts.slice(0, -1).map((layer, l) =>
+        layer.flatMap((a, i) => pts[l + 1].map((b, j) => <line key={`${l}-${i}-${j}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="rgb(120 140 255 / 0.22)" strokeWidth="0.8" />)),
+      )}
+      {pts.flatMap((layer, l) =>
+        layer.map((p, k) => (
+          <circle key={`n-${l}-${k}`} className="svc-node" style={{ animationDelay: `${((l + k) % 4) * 0.9}s` }} cx={p.x} cy={p.y} r="3.2" fill={l % 2 ? "var(--color-neon-cyan)" : "var(--color-neon-purple)"} />
+        )),
+      )}
+    </svg>
+  );
+}
+
 export function AiVisual() {
   return (
     <>
+      <NeuralBackdrop />
       <AiFlow wide />
       <AiFlow wide={false} />
     </>
@@ -186,7 +221,18 @@ export function SeoVisual() {
           <i className="mt-1 block h-1.5 w-3/5 rounded-full bg-white/25" />
         </div>
       </div>
-      <div className="mt-auto flex h-10 items-end gap-1.5">
+      <div className="relative mt-auto flex h-12 items-end gap-1.5 border-b border-l border-white/15 pl-1">
+        {/* Analytics line and area over the bars (relative shapes only, no figures). */}
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <defs>
+            <linearGradient id="svc-seo-area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="var(--color-neon-cyan)" stopOpacity="0.35" />
+              <stop offset="1" stopColor="var(--color-neon-cyan)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0 34 L16 30 L32 32 L48 22 L64 16 L80 9 L100 2 L100 40 L0 40 Z" fill="url(#svc-seo-area)" />
+          <path d="M0 34 L16 30 L32 32 L48 22 L64 16 L80 9 L100 2" fill="none" stroke="var(--color-neon-cyan)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+        </svg>
         {[28, 36, 34, 50, 62, 78, 100].map((h, i) => (
           <i
             key={i}
@@ -218,11 +264,19 @@ export function BrandVisual() {
           <Logo variant="mark" height={132} />
         </span>
       </div>
+      {/* Design-system panel: type scale and spacing grid */}
+      <div className="hidden w-20 flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 sm:flex">
+        <span className="font-display leading-none font-extrabold text-offwhite"><span className="text-2xl">A</span><span className="text-base text-offwhite/70">a</span><span className="text-xs text-offwhite/50">a</span></span>
+        <span className="flex items-end gap-1">
+          {[4, 8, 12, 16].map((s) => <i key={s} className="block w-2 rounded-sm bg-gradient-to-t from-primary to-secondary" style={{ height: s + 4 }} />)}
+        </span>
+        <i className="block h-px w-full bg-white/15" />
+        <span className="text-[0.55rem] tracking-wide text-offwhite/60">4 / 8 / 16</span>
+      </div>
       <ul className="flex flex-col gap-2">
         {swatches.map((c, i) => (
           <li key={c} className="svc-swatch flex items-center gap-2 text-[0.65rem] font-medium tracking-wide text-offwhite/60" style={{ animationDelay: `${1.2 + i * 0.12}s` }}>
             <i className="block h-4 w-4 rounded-full border border-white/15" style={{ background: c }} />
-            {c}
           </li>
         ))}
       </ul>
@@ -249,6 +303,19 @@ export function MobileVisual() {
   );
   return (
     <div aria-hidden="true" className="absolute inset-0 flex items-end justify-center">
+      {/* A second phone behind, angled, with a scroll cue */}
+      <div className="absolute bottom-0 left-1/2 hidden h-[78%] w-28 -translate-x-[8.5rem] translate-y-8 -rotate-6 rounded-[1.4rem] border border-white/10 bg-[#0d1020] p-1.5 opacity-80 shadow-[0_0_36px_-14px_var(--color-neon-purple)] sm:block">
+        <div className="h-full overflow-hidden rounded-[1.05rem] bg-[#11152a] p-2">
+          <div className="h-10 rounded-lg bg-gradient-to-br from-accent to-primary" />
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {[0, 1, 2, 3].map((i) => <i key={i} className="block h-8 rounded-md bg-white/[0.08]" />)}
+          </div>
+        </div>
+      </div>
+      <span className="absolute right-[calc(50%-8.5rem)] bottom-6 hidden flex-col items-center gap-1 text-offwhite/60 sm:flex">
+        <svg width="14" height="22" viewBox="0 0 14 22" fill="none"><rect x="1" y="1" width="12" height="20" rx="6" stroke="currentColor" strokeWidth="1.5" /><rect x="6" y="5" width="2" height="5" rx="1" fill="var(--color-neon-cyan)" /></svg>
+        <span className="text-[0.6rem] tracking-wide">Swipe</span>
+      </span>
       <div className="relative h-[92%] w-36 translate-y-6 rounded-[1.6rem] border border-white/15 bg-[#0d1020] p-1.5 shadow-[0_0_40px_-12px_var(--color-primary)]">
         <div className="absolute top-2.5 left-1/2 z-10 h-1.5 w-10 -translate-x-1/2 rounded-full bg-black" />
         <div className="h-full overflow-hidden rounded-[1.2rem] bg-[#11152a]">

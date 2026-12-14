@@ -16,6 +16,15 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-12 · Anthony, with Kiro · Services skyline background and tile upgrade
+- **Task:** give the Services section a background like the supplied reference image (blue-hour towers, violet sky, water, a curved white ribbon), without any of its text, and make the section look more high-tech.
+- **Changed:** `scripts/build-services-bg.mjs` (new), `public/images/services/services-skyline.webp` (new), `src/components/sections/services/skylineBlur.ts` (new), `Services.tsx`, `ServiceVisuals.tsx` (richer visuals: terminal strip, agent graph, chart, design-system panel, phones), `src/content/services.ts` (`kicker`, `techTags`, `servicesSectionCopy`), and the Services block of `src/app/globals.css` (`.services-field--sky`, `.services-skyline-fade`, glass tiles, neon edge, light sweep, `.svc-chip`).
+- **Result:** not committed or pushed yet.
+- **Check on production:** the homepage Services section at desktop and phone widths; hover a tile; `/services/web-development` should look as before.
+- **Decisions or assumptions:** no licensed photo matched the reference (see `.agents/tasks/services-skyline/image-research.md`), so the scene is drawn in code: the closest match, not an exact copy. No statistics, clients or logos added.
+- **Left unfinished / next:** if the founders prefer a real photo, swap the file as described in HANDOFF.md.
+
+---
 ### 2026-12-12 · Derrick · Official ElevateX logo everywhere
 - **Task:** replace every logo and wordmark with the agreed official logo (supplied artwork), with favicons, a social sharing image and one Logo component. Kiro worked alone (Derrick offline) and made the calls listed below.
 - **Where the old logo was (before changing anything):**
