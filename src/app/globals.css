@@ -540,7 +540,7 @@ body {
   color-scheme: dark;
 }
 
-/* 3D stage and rig (values from Derrick's reference, 2026-12-18). HowWeWorkMotion sets --rx/--ry.
+/* 3D stage and rig (values from Derrick's reference, 2026-12-17). HowWeWorkMotion sets --rx/--ry.
    Everything from the rig down to the cards keeps preserve-3d, so nothing in that chain may use
    overflow, opacity below 1, filters or isolation (they would flatten the 3D). */
 .hww-stage {

@@ -16,6 +16,36 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-17 · Derrick, with Kiro · How we work: CSS 3D motion from the reference
+- **Task:** make "How we work" (`#how-we-work`) match Derrick's CSS-3D reference in look and motion. Keep all wording, colours, the anchor and the layout. Use CSS 3D transforms and a small client script only, and animate only transform and opacity.
+- **Changed:**
+  - `src/components/sections/how-we-work/HowWeWork.tsx`: perspective stage; two rigs (the steps, and "What to expect"); node and tile stagger (`--d`); travelling-light tracks; card glare; text depth classes. The big step number is now `::after` from `data-n`.
+  - `src/components/sections/how-we-work/HowWeWorkMotion.tsx` (new client component): rig tilt and idle sway (rAF), card tilt and glare, IntersectionObserver and `visibilitychange` pausing, full cleanup on unmount.
+  - `src/app/globals.css`, "How we work" block: stage, rig, depths, node bob and ring, travelling light (`hww-travel-x`, `hww-travel-y`), card tilt, tile bob, the paused rule and the reduced-motion rules.
+- **Result:** pushed to `main` (`03acabc`, plus a date-fix in the comments with this docs commit).
+- **Checks run:**
+  - Lint, `tsc --noEmit` and build pass.
+  - Headless Chrome at 390, 768 and 1440 px, with motion on and reduced motion, pointer over and away. No horizontal overflow. The section pauses and freezes off-screen. Reduced motion shows no tilt, bob, ring or light.
+  - Nav: the #how-we-work anchor, active highlight, URL hash, deep link, mobile menu and keyboard tab order (four cards, then "Start a Project") all work.
+  - Lighthouse mobile, 4 runs each:
+    - With this change: Performance 83, 86, 85, 86; Accessibility 100 in all runs.
+    - `main` before it: Performance 89, 85, 84, 85.
+    - The site is already under 90 because of TBT (about 500 ms) from elsewhere on the page. This section doesn't change that measurably.
+- **Check on production:** How we work with a mouse (tilt, card glare), on a phone (light runs down the left line), and with reduced motion (flat).
+- **Decisions or assumptions:**
+  - Two rigs, not one, so tilted cards don't cut through the panel.
+  - The travelling light moves by transform with container query units, instead of animating `left`.
+  - Card fill and accents use the brand tokens via `color-mix`, not the reference's literal hexes (project rule).
+  - `overflow-hidden` and `hover-glow` were removed from the cards, because they flatten the 3D.
+  - The panel border needed a transparent outline to stop it breaking into dashes when tilted.
+  - The "existing scroll-in animation" didn't exist (removed 2026-12-09), so nothing was re-added.
+- **Left unfinished / next:**
+  - Find and cut the ~500 ms TBT on mobile to bring Performance back above 90. Likely suspects are the hero globe and the newer sections; this needs a profile.
+  - `SoundToggle.tsx` throws "AudioParam … non-finite" page errors during scripted navigation. These are not from this change and need a look.
+  - The 1024 px header wrap is still open.
+
+---
+
 ### 2026-12-17 · OpenCode session · Final CTA and Contact (Bucket A: conversion path)
 - **Task:** build the closing Final CTA (`#get-started`) and the Contact section (`#contact`) with its form UI, keeping all unknown company details as visibly marked placeholders, and make the footer consistent with the new contact model. No push until the founder reviews the local result.
 - **Changed:**

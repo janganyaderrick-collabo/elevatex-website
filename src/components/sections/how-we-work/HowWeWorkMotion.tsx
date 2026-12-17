@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * 3D motion for "How we work", ported from Derrick's reference (2026-12-18).
+ * 3D motion for "How we work", ported from Derrick's reference (2026-12-17).
  * Renders nothing visible; it drives the section it sits in:
  *   - The rigs ([data-hww-rig], steps and What to expect) tilts toward the pointer (ry = x offset x 14deg, rx = -y offset x 9deg),
  *     easing 8% per frame. With the pointer away it sways: ry = sin(t/2600) x 5deg, rx = cos(t/3300) x 3deg.

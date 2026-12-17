@@ -14,7 +14,7 @@ import { howWeWork } from "@/content/process";
 //   Tablet (768-1023px): two by two, no line (nodes above the cards).
 //   Phone: one column, the line runs down the left through the nodes, cards to the right.
 // Styles: the "How we work" block in globals.css (hww- classes).
-// 3D motion (2026-12-18, Derrick's reference): the steps and "What to expect" sit on a rig inside
+// 3D motion (2026-12-17, Derrick's reference): the steps and "What to expect" sit on a rig inside
 // a perspective stage. HowWeWorkMotion tilts the rig toward the pointer (or sways it gently when
 // idle) and tilts each card under the pointer; CSS floats the nodes and tiles, pulses their rings
 // and runs a light along the line. CSS 3D transforms only, no 3D library. Reduced motion: flat.
