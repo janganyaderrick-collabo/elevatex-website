@@ -16,6 +16,44 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-17 · OpenCode session · Final CTA and Contact (Bucket A: conversion path)
+- **Task:** build the closing Final CTA (`#get-started`) and the Contact section (`#contact`) with its form UI, keeping all unknown company details as visibly marked placeholders, and make the footer consistent with the new contact model. No push until the founder reviews the local result.
+- **Changed:**
+  - `src/content/contact.ts`: added optional `href` and required `icon` to `ContactDetail`; typed the contact record; replaced the unused field-name tuple with typed `contactFormFields` descriptors (name, email, optional phone/WhatsApp, service select, message); added `contactSectionCopy` and `contactFormCopy` (titles, notice, status, validation errors). Placeholder values, EAT working hours and empty `socialLinks` kept unchanged.
+  - `src/content/company.ts`: added `href: "/#contact"` to `company.cta`.
+  - `src/content/navigation.ts`: `get-started` now has `highlightAs: "contact"` so the header highlights Contact while the CTA is on screen.
+  - `src/components/ui/icons.tsx`: added hand-drawn 24px `mail`, `phone`, `globe`, `clock` and `chevronDown` icons.
+  - `src/components/ui/SectionHeading.tsx`: added optional `titleHighlightClassName` so the gradient phrase "in mind." stays on one line.
+  - `src/components/sections/final-cta/FinalCta.tsx` (new): brand-gradient field with faint grid, cyan glow and two slow CSS orbit rings (echoing the hero globe), banner, display heading, supporting line, "Partner with ElevateX" button from `company.cta`, and a reply-promise line from `workingHours`.
+  - `src/components/sections/contact/Contact.tsx` (new) + `ContactForm.tsx` (new client island): navy aurora field; direct-channel glass rows (email, phone, WhatsApp, location) each with an accent colour, icon and "Provisional" chip for placeholders; working-hours panel; social pills rendered only when `socialLinks` has entries; glass form card with fields from `contactFormFields`, service options from `services.ts`, inline errors linked with `aria-describedby`, focus moved to the first invalid field, values kept, and a polite live region. Delivery is not connected: notice and valid-submit status say clearly that nothing was sent.
+  - `src/components/layout/Footer.tsx`: real contact details with `href` now render as links; placeholders stay bracketed and italic.
+  - `src/app/page.tsx`: renders `<FinalCta />` and `<Contact />`; removed their stale placeholder-heading entries.
+  - `src/app/globals.css`: added the "Final CTA" (`fcta-`) and "Contact" (`ctc-`) blocks with reduced-motion handling. Input boundaries use 36% off-white so the field edge stays at or above 3:1 against the card and fill; placeholder contrast raised to 60% with `opacity: 1`.
+  - `docs/HANDOFF.md`: current-state notes for Final CTA, Contact, Footer and the real-detail publishing steps; Phase 2 checkboxes updated.
+- **Result:** committed and pushed to `main` on 2026-12-17 after the founder asked for it and granted `DerrickOmwanza` write access as a collaborator on `janganyaderrick-collabo/elevatex-website`. On the homepage the CTA button scrolls natively to Contact without reloading, the header highlights Contact at both, and the form validates and reports honestly that messages are not yet delivered. Lint and production build pass.
+- **Checks run:**
+  - `npm run lint` and `npm run build` pass (13 static pages, 5 service pages).
+  - Headless Chrome at 320, 390, 768, 1024, 1280, 1440 and 1920 px: no horizontal overflow, no runtime or console errors; CTA and Contact screenshots reviewed.
+  - CTA button click and header "Get in Touch": native smooth scroll lands Contact 24 px below the desktop header with `#contact` in the URL and `aria-current="location"` on Contact; no page reload.
+  - Form: empty submit shows required errors and focuses Name; bad email shows the email error; valid submit shows the honest "Nothing was sent" notice with values kept; optional phone accepts common formats.
+  - Keyboard: inputs, select, textarea, submit and links show visible focus; reduced motion turns the CTA orbit animations off and keeps all content visible.
+  - axe-core on `#get-started`, `#contact` and footer (initial and error states): 0 violations. Gradient-surface text contrast checked manually (AA).
+- **Check on production (deployed Vercel URL):** homepage Final CTA and Contact at phone, tablet and desktop; verify the provisional chips, missing-delivery notice and form validation; confirm the CTA button jumps to Contact.
+- **Decisions or assumptions:**
+  - Form remains UI-only with no network call, as agreed, because no organization email exists yet; the notice/status wording is centralized in `contactFormCopy` for removal when the delivery endpoint is connected.
+  - Contact section sits on a navy aurora field between the brand-gradient CTA and the navy footer, as approved.
+  - New headings and form wording ("Tell us what you have in mind.", "Start a conversation", field hints/errors) are proposed copy kept in `src/content/contact.ts`.
+  - Social lists stay hidden until real accounts exist; placeholders in the footer remain italic and bracketed while Contact rows carry an explicit "Provisional" chip and note.
+  - To publish a real detail later: set `value`, `isPlaceholder: false`, and `href` in `src/content/contact.ts`; it becomes a link automatically in Contact and the footer.
+  - The known 1024 px desktop header wrap ("How We Work", "Get in Touch") is pre-existing and was left for the Phase 3 accessibility/polish pass.
+  - No new dependencies, routes, images or client bundles beyond `ContactForm.tsx`.
+- **Left unfinished / next:**
+  - Founder review on the deployed Vercel URL (this push triggers the deployment).
+  - Pending team inputs: organization email, phone, WhatsApp number, social accounts.
+  - Separate task once the organization email exists: contact form delivery endpoint (server-side validation, spam protection, sending) and removing the placeholder notice/status; add social icons if desired when accounts exist.
+
+---
+
 ### 2026-12-12 · Anthony, with Kiro · Services skyline background and tile upgrade
 - **Task:** give the Services section a background like the supplied reference image (blue-hour towers, violet sky, water, a curved white ribbon), without any of its text, and make the section look more high-tech.
 - **Changed:** `scripts/build-services-bg.mjs` (new), `public/images/services/services-skyline.webp` (new), `src/components/sections/services/skylineBlur.ts` (new), `Services.tsx`, `ServiceVisuals.tsx` (richer visuals: terminal strip, agent graph, chart, design-system panel, phones), `src/content/services.ts` (`kicker`, `techTags`, `servicesSectionCopy`), and the Services block of `src/app/globals.css` (`.services-field--sky`, `.services-skyline-fade`, glass tiles, neon edge, light sweep, `.svc-chip`).

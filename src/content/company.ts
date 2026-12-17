@@ -24,6 +24,7 @@ export const company = {
     banner: "Building a Smarter, More Innovative Tomorrow.",
     text: "Together, we turn bold ideas into real-world solutions.",
     button: "Partner with ElevateX",
+    href: "/#contact",
   },
   primaryAction: "Start a Project",
   secondaryAction: "Explore Our Work",

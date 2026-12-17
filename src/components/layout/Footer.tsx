@@ -53,7 +53,18 @@ export async function Footer() {
               {details.map((d) => (
                 <li key={d.label} className="text-offwhite/75">
                   <span className="text-offwhite">{d.label}: </span>
-                  <span className={d.isPlaceholder ? "italic" : ""}>{d.value}</span>
+                  {d.isPlaceholder ? (
+                    <span className="italic">{d.value}</span>
+                  ) : d.href ? (
+                    <a
+                      href={d.href}
+                      className={`rounded-sm text-offwhite/90 underline decoration-secondary/50 underline-offset-4 transition-colors hover:text-secondary ${focusRing}`}
+                    >
+                      {d.value}
+                    </a>
+                  ) : (
+                    d.value
+                  )}
                 </li>
               ))}
               <li className="text-offwhite/75">

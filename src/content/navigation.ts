@@ -28,7 +28,8 @@ export const homeSections: readonly HomeSection[] = [
   { id: "how-we-work", label: "How We Work", inMenu: true },
   // Hidden until real testimonials exist (requirements 5.7, content integrity rules).
   { id: "testimonials", label: "Testimonials", inMenu: false, hidden: true },
-  { id: "get-started", label: "Let's Build Something Great", inMenu: false },
+  // The closing CTA belongs to the Contact step of the page, so the menu keeps Contact lit.
+  { id: "get-started", label: "Let's Build Something Great", inMenu: false, highlightAs: "contact" },
   { id: "contact", label: "Contact", inMenu: true },
 ];
 

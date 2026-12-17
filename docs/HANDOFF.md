@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-12, by Derrick (official ElevateX logo everywhere: header, menu, footer, favicon, social image); hero redesign by Anthony (dark hero with the "Elevate X" metallic globe; Trusted by strip hidden; Case Studies and Tech Stack deleted) rebased on top
+**Last updated:** 2026-12-17 (Final CTA and Contact built, verified and pushed to `main`); previous update 2026-12-12 by Derrick (official ElevateX logo everywhere: header, menu, footer, favicon, social image) and Anthony (dark hero with the "Elevate X" metallic globe; Trusted by strip hidden; Case Studies and Tech Stack deleted).
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -38,7 +38,11 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
   - **Adding a link:** add `{ platform: "GitHub", url: "..." }` to that person's `links` in `team.ts` (GitHub and LinkedIn icons exist).
   - **"Global Support" left out on purpose:** the company profile mockup lists it under "Why choose ElevateX", but it conflicts with the current "online presence for now" status. Add it back only if the team can offer it.
 - **Social proof row** (DECISION #1): hidden for now (`hidden: true` in `src/content/navigation.ts`). Its dark placeholder band broke the light flow from the hero into Services.
-- **Other sections**: still show only their heading. All copy lives in `src/content/`, and the UI blocks are in `src/components/ui/`. Privacy and Terms are placeholder pages. Testimonials is hidden.
+- **Final CTA** (`src/components/sections/final-cta/FinalCta.tsx`, `id="get-started"`, after How we work): built, verified and pushed 2026-12-17. Brand-gradient field (indigo to violet, cyan glow, faint grid) with two slow CSS orbit rings that echo the hero globe (stopped with reduced motion). Banner, heading, supporting line and "Partner with ElevateX" come from `company.cta`; `company.cta.href` is `/#contact`, so the button scrolls natively to Contact without a reload. "We reply during working hours." comes from `workingHours`. `#get-started` uses `highlightAs: "contact"` in `navigation.ts`, so the header keeps Contact lit here. Styles: "Final CTA" block in `globals.css` (`fcta-` classes).
+- **Contact** (`src/components/sections/contact/Contact.tsx` + `ContactForm.tsx`, `id="contact"`, after Final CTA): built, verified and pushed 2026-12-17. Navy field with aurora and faint grid; left: direct channels (email, phone, WhatsApp, location) as accent-tinted glass rows, each placeholder marked with a "Provisional" chip plus a note, then working hours + reply promise and (only when `socialLinks` has entries) social pills; right: glass form card. Fields come from `contactFormFields` in `src/content/contact.ts` (name, email, phone/WhatsApp optional, service of interest fed from `services.ts`, message). The client island validates on blur once typed and on submit, moves focus to the first invalid field, shows inline errors tied with `aria-describedby`, keeps entered values and reports through a `role="status"` live region. **Delivery is intentionally not connected** (DECISION #7): the notice and post-submit status say honestly that nothing is sent. When the organization email exists, connect `handleSubmit` to the delivery endpoint and replace `contactFormCopy.notice` / `.unavailableStatus`. Styles: "Contact" block in `globals.css` (`ctc-` classes).
+  - **Publishing real contact details:** in `src/content/contact.ts`, set `value`, `isPlaceholder: false`, and `href` (`mailto:`, `tel:` or a WhatsApp `https://wa.me/...` link); the Contact section and Footer then render that detail as a link automatically. Placeholders stay unlinked and marked provisional. Add social accounts to `socialLinks` to reveal both social lists.
+- **Footer** (`src/components/layout/Footer.tsx`): logo, tagline, positioning, Explore links, contact details from `contact.ts` (placeholders stay bracketed and italic; real ones with `href` become links), hours, social list only when `socialLinks` is populated, Privacy/Terms and copyright. Updated 2026-12-17 for real-detail links; accent top line unchanged.
+- **Other sections**: Social Proof and Testimonials stay hidden (no confirmed client logos or real quotes yet), so no placeholder headings remain on the homepage; every visible homepage section now has its component. Privacy and Terms are still placeholder pages. Service pages with no real project yet show the honest "Case studies on the way" panel.
 
 **Hero notes for whoever touches it next:**
 - **How the 3D loads:**
@@ -91,8 +95,8 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [x] **How we work** (was Process; `id="how-we-work"`, 5.4, DECISION #10): joined steps, What to expect strip, Start a Project (Derrick, 2026-12-07).
 - [ ] **Testimonials** (`id="testimonials"`, 5.7): leave hidden. When real, permitted quotes exist, add them to a new `src/content/testimonials.ts`, build `Testimonials.tsx`, and remove `hidden: true` from the testimonials entry in `src/content/navigation.ts` and from the filter in `page.tsx` if needed.
 - [x] **About** (`id="about"`, 5.9, section 7): mission and vision, core values, why choose us, team cards (Derrick, 2026-12-07).
-- [ ] **Final CTA** (`id="get-started"`, 5.8): `FinalCta.tsx` using `company.cta` (heading, banner, text) and a primary `Button` labelled `company.cta.button` linking to `/#contact`.
-- [ ] **Contact** (`id="contact"`, 5.10 and 8): `Contact.tsx` with the fields in `contactFormFields` from `src/content/contact.ts`, the details from `contact`, and `workingHours`. Placeholders stay visibly marked. Form sending (server-side validation, spam protection) is a separate task once the organization email exists; build the layout and form UI first.
+- [x] **Final CTA** (`id="get-started"`, 5.8): `FinalCta.tsx` using `company.cta` and the brand-gradient orbit field; pushed 2026-12-17.
+- [x] **Contact** (`id="contact"`, 5.10 and 8): `Contact.tsx` + `ContactForm.tsx` with the typed fields in `contactFormFields`, placeholder-marked details from `contact`, `workingHours` and honest no-delivery form status; pushed 2026-12-17. **Still open (separate task):** form delivery once the organization email exists - server-side validation, spam protection and sending; then remove the placeholder notice/status. Publish real channels and social handles in `src/content/contact.ts` as they arrive.
 
 ### Phase 3: Polish
 - [ ] Site-wide motion system and transitions between sections (ambitious, reduced-motion safe)
@@ -111,6 +115,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] Final review by all three founders
 
 ## Done
+- [x] Final CTA and Contact sections, including the form UI with placeholder-marked contact channels and honest no-delivery status (OpenCode session, 2026-12-17)
 - [x] Hero: dark studio, Elevate X metallic globe, Trusted-by strip (Anthony, 2026-12-11)
 - [x] Case Studies and Tech Stack homepage sections deleted completely (navigation entries, `techStack.ts`, hero "Explore Our Work" button now links to `/#services`). Per-service "Projects we've delivered" pages are unchanged (Anthony, 2026-12-11)
 
