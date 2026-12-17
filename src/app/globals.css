@@ -540,70 +540,176 @@ body {
   color-scheme: dark;
 }
 
-/* The joining line: indigo, blue, cyan, purple with a soft cyan glow. */
+/* 3D stage and rig (values from Derrick's reference, 2026-12-18). HowWeWorkMotion sets --rx/--ry.
+   Everything from the rig down to the cards keeps preserve-3d, so nothing in that chain may use
+   overflow, opacity below 1, filters or isolation (they would flatten the 3D). */
+.hww-stage {
+  perspective: 1000px;
+  perspective-origin: 50% 30%;
+}
+.hww-rig {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  will-change: transform;
+}
+.hww-3d {
+  transform-style: preserve-3d;
+}
+
+/* The joining line: indigo, blue, cyan, purple with a soft cyan glow, lifted 14px. */
 .hww-line,
 .hww-seg {
   background: linear-gradient(90deg, var(--color-primary), var(--color-brand-blue), var(--color-secondary), var(--color-accent));
-  box-shadow: 0 0 12px color-mix(in oklab, var(--color-secondary) 55%, transparent);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--color-secondary) 60%, transparent);
+  transform: translateZ(14px);
 }
 .hww-seg {
   background: linear-gradient(180deg, var(--acc), color-mix(in oklab, var(--acc) 40%, var(--color-secondary)));
 }
 
-/* Icon node: navy disc, 2px accent ring, faint outer ring and a glow. */
+/* Travelling light: a white 11px dot with a cyan glow. The line is a size container, so the dot
+   can move from the first node to the last with a transform alone (no left/top animation). */
+.hww-line {
+  container-type: inline-size;
+}
+.hww-seg {
+  container-type: size;
+}
+.hww-pulse-track {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  animation: hww-travel-x 3.6s linear infinite;
+}
+.hww-pulse-track--y {
+  top: 0;
+  left: -4px;
+  opacity: 0;
+  animation: hww-travel-y 3.6s linear infinite;
+  animation-delay: var(--seg, 0s);
+}
+.hww-pulse {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--color-secondary) 70%, #fff);
+}
+@keyframes hww-travel-x {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateX(calc(100cqw - 11px)); opacity: 0; }
+}
+/* Phones: three segments share one 3.6s run, each lit for a third of it (delays 0, 1.2s, 2.4s). */
+@keyframes hww-travel-y {
+  0% { transform: translateY(0); opacity: 0; }
+  2.7% { opacity: 1; }
+  30.6% { opacity: 1; }
+  33.3% { transform: translateY(calc(100cqh - 11px)); opacity: 0; }
+  100% { transform: translateY(calc(100cqh - 11px)); opacity: 0; }
+}
+
+/* Icon node: navy disc, 2px accent ring, faint outer ring and a glow; it floats and its ring pulses out. */
 .hww-node {
   background: var(--color-navy);
   color: color-mix(in oklab, var(--acc) 70%, var(--color-offwhite));
+  border: 2px solid var(--acc);
   box-shadow:
-    inset 0 0 0 2px var(--acc),
-    0 0 0 6px color-mix(in oklab, var(--acc) 12%, transparent),
-    0 0 26px -4px color-mix(in oklab, var(--acc) 65%, transparent);
+    0 0 0 5px color-mix(in srgb, var(--acc) 18%, transparent),
+    0 0 22px var(--acc);
+  transform: translateZ(46px);
+  animation: hww-bob 4s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.hww-node::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--acc);
+  pointer-events: none;
+  animation: hww-ring 2.8s ease-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes hww-bob {
+  0%, 100% { transform: translateZ(46px) translateY(0); }
+  50% { transform: translateZ(58px) translateY(-5px); }
+}
+@keyframes hww-ring {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
 }
 
-/* Glass card: dark gradient fill, hairline accent border, 2px accent top edge. */
+/* Glass card: dark gradient fill, hairline accent border, 2px accent top edge. It sits 8px up and
+   tilts under the pointer (--cx/--cy); its text layers float at different depths. --acc-card is
+   the lighter card accent from the reference (indigo 400, cyan 400, ...). */
 .hww-card {
+  --acc-card: color-mix(in srgb, var(--acc) 80%, #fff);
+  transform-style: preserve-3d;
+  transform: translateZ(8px) rotateX(var(--cx, 0deg)) rotateY(var(--cy, 0deg));
+  transition: transform 0.18s ease-out;
   border-radius: 14px;
   background: linear-gradient(165deg, color-mix(in oklab, var(--color-offwhite) 7%, transparent), color-mix(in oklab, var(--color-offwhite) 2%, transparent) 70%);
-  border: 0.5px solid color-mix(in oklab, var(--acc) 35%, transparent);
-  border-top: 2px solid var(--acc);
-  box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--acc) 80%, transparent);
-  --glow: 0 22px 48px -22px color-mix(in oklab, var(--acc) 85%, transparent);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 0.5px solid color-mix(in srgb, var(--acc-card) 55%, transparent);
+  border-top: 2px solid var(--acc-card);
+  box-shadow:
+    0 18px 30px rgba(0, 0, 0, 0.45),
+    0 0 26px color-mix(in srgb, var(--acc-card) 24%, transparent);
 }
+/* Stronger glow on hover and keyboard focus (switched, not animated: shadows are costly to animate). */
 .hww-card:hover,
 .hww-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: color-mix(in oklab, var(--acc) 60%, transparent);
-  border-top-color: var(--acc);
-}
-.hww-card:focus-visible {
-  box-shadow: var(--glow);
+  box-shadow:
+    0 26px 40px rgba(0, 0, 0, 0.55),
+    0 0 38px color-mix(in srgb, var(--acc-card) 45%, transparent);
 }
 .hww-card:focus-visible {
   outline: 2px solid var(--color-secondary);
   outline-offset: 3px;
 }
+.hww-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(180px 140px at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.16), transparent 70%);
+  opacity: var(--go, 0);
+  transition: opacity 0.2s;
+}
 /* The large faint number, drawn as generated content so it is decorative (not read out). */
 .hww-card::after {
   content: attr(data-n);
   position: absolute;
-  top: -0.18em;
-  right: 0.12em;
-  font-family: var(--font-display);
-  font-size: 5.5rem;
-  font-weight: 800;
+  top: -2px;
+  right: 8px;
+  font-size: 60px;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.04em;
-  color: color-mix(in oklab, var(--color-offwhite) 4%, transparent);
+  color: color-mix(in srgb, var(--acc-card) 16%, transparent);
+  transform: translateZ(6px);
   pointer-events: none;
+}
+.hww-z-label {
+  transform: translateZ(24px);
+}
+.hww-z-title {
+  transform: translateZ(36px);
+}
+.hww-z-desc {
+  transform: translateZ(18px);
 }
 /* "STEP 01": the accent lightened towards off-white so it passes AA on the card. */
 .hww-label {
   color: color-mix(in oklab, var(--acc) 62%, var(--color-offwhite));
 }
 
-/* What to expect: a glass panel with a fine indigo-cyan-purple border. */
+/* What to expect: a glass panel with a fine indigo-cyan-purple border. The transparent outline
+   stops the tilted gradient border from breaking into dashes (Chrome edge anti-aliasing). */
 .hww-expect {
+  outline: 1px solid transparent;
   border: 1px solid transparent;
   background:
     linear-gradient(color-mix(in oklab, var(--color-offwhite) 4%, var(--color-navy)), color-mix(in oklab, var(--color-offwhite) 3%, var(--color-navy))) padding-box,
@@ -613,6 +719,47 @@ body {
   color: color-mix(in oklab, var(--acc) 65%, var(--color-offwhite));
   background: color-mix(in oklab, var(--acc) 16%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--acc) 35%, transparent);
+}
+/* "What to expect" tiles float gently (screens 768px and wider). */
+@media (min-width: 768px) {
+  .hww-tile {
+    transform: translateZ(24px);
+    animation: hww-bob2 4.6s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+}
+@keyframes hww-bob2 {
+  0%, 100% { transform: translateZ(24px) translateY(0); }
+  50% { transform: translateZ(34px) translateY(-3px); }
+}
+/* Off-screen or hidden tab (set by HowWeWorkMotion): everything stops. */
+.hww-field[data-hww-paused] .hww-node,
+.hww-field[data-hww-paused] .hww-node::after,
+.hww-field[data-hww-paused] .hww-pulse-track,
+.hww-field[data-hww-paused] .hww-tile {
+  animation-play-state: paused;
+}
+/* Reduced motion: flat and still, like the static version. */
+@media (prefers-reduced-motion: reduce) {
+  .hww-rig,
+  .hww-card,
+  .hww-node,
+  .hww-tile,
+  .hww-line,
+  .hww-seg,
+  .hww-card::after,
+  .hww-z-label,
+  .hww-z-title,
+  .hww-z-desc {
+    animation: none;
+    transform: none;
+    transition: none;
+  }
+  .hww-node::after,
+  .hww-pulse-track,
+  .hww-glare {
+    display: none;
+  }
 }
 
 
