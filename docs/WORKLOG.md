@@ -16,6 +16,41 @@ One entry per session. Newest entry at the TOP. Never edit or delete old entries
 
 ---
 
+### 2026-12-18 · OpenCode session · Phase 3 polish pass (header fit, accessibility audit, SEO, performance)
+- **Task:** finish the approved Phase 3 polish pass: fix the 1024 px desktop header wrap, run a full accessibility and responsive audit across every route, add SEO routes/metadata/structured data, and complete a performance check. No new public routes beyond Privacy and Terms (plus an on-brand 404 page).
+- **Changed:**
+  - `src/components/layout/Header.tsx`: desktop bar side padding tightened at 1024 px (`lg:pr-8 lg:pl-8`, `xl:pr-12 xl:pl-12`); nav links `px-3 xl:px-4 whitespace-nowrap`; CTA `px-4 xl:px-5 whitespace-nowrap`.
+  - `src/lib/seo.ts` (new): `siteUrl` (from `VERCEL_PROJECT_PRODUCTION_URL` on Vercel, falling back to `https://elevatex-website-opal.vercel.app` until the final domain), `absoluteUrl`, `pageMetadata` (title, description, canonical, full Open Graph/Twitter), `organizationJsonLd` and `serviceJsonLd`.
+  - `src/components/seo/JsonLd.tsx` (new): JSON-LD script renderer that escapes `<` as `\u003c`. The root layout adds Organization JSON-LD to every page; `/services/[slug]` adds Service JSON-LD.
+  - `src/app/layout.tsx`: homepage metadata through `pageMetadata`; Organization JSON-LD added; `<body>` uses `font-sans`; fonts switched to `next/font/local`.
+  - `src/app/services/[slug]/page.tsx`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`: metadata through `pageMetadata` (canonical/OG/Twitter); Privacy and Terms keep their placeholder legal copy.
+  - `src/app/sitemap.ts`, `src/app/robots.ts` (new): static `/sitemap.xml` (homepage, five service pages, Privacy, Terms) and `/robots.txt` (allow all, sitemap link); no `lastModified` so both stay static under Cache Components.
+  - `src/app/not-found.tsx` + `src/content/notFound.ts` (new): on-brand 404 ("Page not found.") with "Back to home" and "Explore our services"; clears canonical/OG/Twitter metadata (`alternates`, `openGraph`, `twitter` set to `null`) while Next.js sends `robots: noindex`.
+  - `src/app/page.tsx`, `src/components/sections/services/ServicePage.tsx`, `src/app/privacy/page.tsx`, `src/app/terms/page.tsx`, `src/app/not-found.tsx`: `tabIndex={-1}` on every `<main id="main-content">`, so activating "Skip to content" moves keyboard focus to the main landmark.
+  - Fonts: copied the Latin Plus Jakarta Sans variable woff2 and Unbounded 800 woff2 (with their OFL license files) from the installed `@fontsource*` packages into `src/fonts/`; `layout.tsx` loads them with `next/font/local` (`--font-jakarta`, `--font-unbounded`, `display: "swap"`, metric-matched fallbacks) and `globals.css` maps `--font-sans` / `--font-display` to those variables. Next.js preloads both woff2 files through the response `Link` header. The `@fontsource*` packages are no longer imported (still listed in `package.json`); `public/fonts/unbounded-800.woff` stays for `scripts/build-globe-data.mjs`.
+  - `docs/HANDOFF.md`: current-state notes for the 1024 px header, 404, SEO/structured data, fonts, skip link and audit; Phase 3 checklist updated.
+- **Result:** committed and pushed to `main` on 2026-12-18 (Vercel deploy triggered). Production: the header fits on one line at 1024 px; every route has canonical/OG/Twitter metadata, Organization JSON-LD (plus Service JSON-LD on service pages), `/sitemap.xml`, `/robots.txt` and an on-brand 404; the skip link focuses the main landmark; fonts are self-hosted/preloaded with metric-matched fallbacks and no font-swap CLS.
+- **Checks run:**
+  - `npm run lint` and `npm run build` pass (final build after the font switch; `/sitemap.xml`, `/robots.txt` and the 404 page are static).
+  - Header measured on the final build at 1024, 1100, 1200, 1279, 1280, 1366 and 1440 px: all six links single-line (39 px), CTA single-line, no overlaps, horizontal overflow 0; screenshots reviewed at 1024 and 1280 px.
+  - Full headless-Chrome audit on all 8 public routes at 390 and 1280 px plus the homepage at 320, 768, 1024, 1440 and 1920 px: 0 horizontal overflow, 0 axe-core violations, one `<main>` and one `<h1>` per route, 0 console errors except the expected 404 document response on `/does-not-exist`.
+  - Metadata verified on live HTML: canonical and `og:url` on `/`, all five service pages, `/privacy` and `/terms`; 404 has `robots: noindex` and no canonical/`og:url`; Organization JSON-LD on normal pages, Organization + Service JSON-LD on service pages; sitemap lists 8 URLs; robots.txt allows all and points to the sitemap.
+  - Keyboard/accessibility: visible 2 px focus outlines through the desktop tab order; mobile menu traps Tab, Escape closes and returns focus to the toggle, overlay links navigate; reduced motion disables orbit/CTA animations and smooth scroll and shows the hero poster; skip link moves focus to `MAIN#main-content` on `/`, `/services/web-development`, `/privacy`, `/terms` and `/does-not-exist` with axe 0.
+  - Performance (after the font switch): response `Link` header preloads both `.woff2` files (~27 KB + ~22 KB); cold page transfer ~0.26–0.36 MB; images served as AVIF/WebP; CLS probes 0 on desktop routes and ≤0.004 on slow-mobile runs (font-swap CLS on `/services/ai-automation`, previously ~0.03–0.07, is gone). Lighthouse 13.7.0: Accessibility, Best Practices and SEO 100 on every run; homepage mobile Performance 64 (FCP 1.0 s, LCP 2.2 s, CLS 0), service page mobile 61 (FCP 2.1 s, LCP 2.1 s, CLS 0), homepage desktop 71 (FCP 0.8 s, LCP 0.8 s, CLS 0, TBT 480 ms). A pre-existing background Chrome GPU process held CPU near 100% during these runs, so Performance scores, TBT and speed index are dominated by machine load and are not comparable to the earlier 92–99 sandbox baseline.
+- **Check on production:** header at exactly 1024 px; page source/SEO tags on `/` and a service page; `/sitemap.xml`, `/robots.txt` and an unmatched URL (404); keyboard skip link and mobile menu; re-run Lighthouse on an idle machine for a clean Performance baseline.
+- **Decisions or assumptions:**
+  - Added an on-brand 404 page as 404 handling; it overrides the root layout's canonical/OG/Twitter metadata with `null` and relies on Next.js for `noindex`.
+  - `sitemap.ts` omits `lastModified` so it stays static under Cache Components.
+  - Moved font loading to `next/font/local` using copies in `src/fonts/` (OFL licenses included) so Next.js preloads the files and generates metric-matched fallbacks; this removed the measured font-swap layout shift on service pages. The unused `@fontsource*` packages were left in `package.json` because that file already had unrelated uncommitted changes; remove them in a later dependency cleanup.
+  - Kept the existing content rules: no invented clients, testimonials, stats or contact details; Privacy/Terms copy stays placeholder; the contact form still does not send until delivery is connected.
+- **Left unfinished / next:**
+  - Contact delivery endpoint and real contact/social details (blocked on organization email, phone, WhatsApp and social accounts).
+  - Real Privacy Policy and Terms copy, analytics selection, final domain, vector logos, and real social proof/testimonials/projects.
+  - Re-run Lighthouse on an idle machine before launch for a clean Performance baseline.
+  - Optional dependency cleanup: drop `@fontsource-variable/plus-jakarta-sans` and `@fontsource/unbounded` from `package.json` when it is next touched.
+
+---
+
 ### 2026-12-17 · Derrick, with Kiro · How we work: CSS 3D motion from the reference
 - **Task:** make "How we work" (`#how-we-work`) match Derrick's CSS-3D reference in look and motion. Keep all wording, colours, the anchor and the layout. Use CSS 3D transforms and a small client script only, and animate only transform and opacity.
 - **Changed:**

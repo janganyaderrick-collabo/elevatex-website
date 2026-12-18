@@ -21,7 +21,7 @@ const headings: Record<string, string> = {
 
 export default function Home() {
   return (
-    <main id="main-content" className="flex-1">
+    <main id="main-content" tabIndex={-1} className="flex-1">
       {homeSections
         .filter((s) => !s.hidden)
         .map((s, i) =>

@@ -2,7 +2,7 @@
 
 Read this first when you start a session. Update it at the end of every session.
 
-**Last updated:** 2026-12-17 by Derrick, with Kiro (How we work now has CSS 3D motion from Derrick's reference); earlier the same day, Final CTA and Contact built, verified and pushed to `main`; previous update 2026-12-12 by Derrick (official ElevateX logo everywhere: header, menu, footer, favicon, social image) and Anthony (dark hero with the "Elevate X" metallic globe; Trusted by strip hidden; Case Studies and Tech Stack deleted).
+**Last updated:** 2026-12-18 (Phase 3 polish pass: 1024 px header fit, accessibility/responsive audit, SEO routes/metadata/structured data, self-hosted font loading and performance check); previous update 2026-12-17 by Derrick, with Kiro (How we work now has CSS 3D motion from Derrick's reference); earlier the same day Final CTA and Contact built, verified and pushed to `main`; 2026-12-12 by Derrick (official ElevateX logo everywhere: header, menu, footer, favicon, social image) and Anthony (dark hero with the "Elevate X" metallic globe; Trusted by strip hidden; Case Studies and Tech Stack deleted).
 **Production site:** https://elevatex-website-opal.vercel.app/
 **Repository:** https://github.com/janganyaderrick-collabo/elevatex-website
 
@@ -10,7 +10,7 @@ Read this first when you start a session. Update it at the end of every session.
 
 The site is a **one-page website** plus one page per service, `/services/<id>` (DECISIONS #15, amended 2026-12-09).
 - **Header** (`src/components/layout/Header.tsx`): sticky on every screen size; it always stays at the top and never hides on scroll.
-  - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. Dark navy from the top of the page (the globe template, 2026-12-09; it used to be clear at the top); once you scroll it gains a soft glow. A faint brand-gradient line and the reading-progress line run along its bottom edge.
+  - **Desktop and laptop (1024 px and wider):** a full-width bar from one screen edge to the other, square corners. Logo left, links centred, "Get in Touch" right, lined up with the hero buttons. Dark navy from the top of the page (the globe template, 2026-12-09; it used to be clear at the top); once you scroll it gains a soft glow. A faint brand-gradient line and the reading-progress line run along its bottom edge. **Fit at 1024 px (2026-12-18):** the bar uses 2 rem side padding up to 1280 px (`lg:px-8`) and 3 rem from 1280 px (`xl:px-12`); link labels use `px-3` up to 1280 px (`xl:px-4`) and the CTA uses `px-4` (`xl:px-5`), with `whitespace-nowrap`, so all six links and the CTA stay on one line at 1024 px.
   - **Phones and tablets:** the floating dark capsule with the full-screen menu.
   - **On both:** a filled indigo pill (faint indigo border) glides to the section on screen. Menu: Home, Services, About, Portfolio (links to Services), How We Work, Contact; then "Get in Touch". On phones and tablets the capsule has a fine indigo-cyan-purple border. Case Studies and Tech Stack were deleted on 2026-12-11.
   - **Menu hover (2026-12-11):** desktop links use `.nav-link`; hover and keyboard focus turn the text cyan with a cyan-to-purple underline. Mobile overlay links show the same colours on hover and focus.
@@ -46,6 +46,15 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
   - **Publishing real contact details:** in `src/content/contact.ts`, set `value`, `isPlaceholder: false`, and `href` (`mailto:`, `tel:` or a WhatsApp `https://wa.me/...` link); the Contact section and Footer then render that detail as a link automatically. Placeholders stay unlinked and marked provisional. Add social accounts to `socialLinks` to reveal both social lists.
 - **Footer** (`src/components/layout/Footer.tsx`): logo, tagline, positioning, Explore links, contact details from `contact.ts` (placeholders stay bracketed and italic; real ones with `href` become links), hours, social list only when `socialLinks` is populated, Privacy/Terms and copyright. Updated 2026-12-17 for real-detail links; accent top line unchanged.
 - **Other sections**: Social Proof and Testimonials stay hidden (no confirmed client logos or real quotes yet), so no placeholder headings remain on the homepage; every visible homepage section now has its component. Privacy and Terms are still placeholder pages. Service pages with no real project yet show the honest "Case studies on the way" panel.
+- **404 page** (2026-12-18): `src/app/not-found.tsx` with wording in `src/content/notFound.ts`; renders inside the root layout, with the "Page not found." heading, "Back to home" and "Explore our services" buttons. Next.js sends `noindex` and the page intentionally clears canonical and OG/Twitter metadata (`alternates`, `openGraph`, `twitter` set to `null`).
+- **SEO and structured data** (2026-12-18):
+  - `src/lib/seo.ts` owns `siteUrl` (from `VERCEL_PROJECT_PRODUCTION_URL` on Vercel, falling back to `https://elevatex-website-opal.vercel.app` until the final domain, DECISION #12), `pageMetadata` (title, description, canonical, full OG/Twitter), `organizationJsonLd` (logo `/brand/icon-512.png`; `sameAs` only when `socialLinks` has entries; no contact points until real) and `serviceJsonLd`.
+  - `src/components/seo/JsonLd.tsx` renders JSON-LD with `<` escaped as `\u003c`. The root layout adds Organization JSON-LD to every page; each `/services/<id>` page adds Service JSON-LD.
+  - Home, the five service pages, `/privacy` and `/terms` use `pageMetadata` and emit their own canonical and `og:url`; `/privacy` and `/terms` descriptions are placeholders until their legal copy arrives.
+  - `src/app/sitemap.ts` lists the homepage, five service pages, `/privacy` and `/terms` (no `lastModified`, so it stays static under Cache Components); `src/app/robots.ts` allows all and points to the sitemap. Both are static build routes. Add any future public route to `sitemap.ts` and give it `pageMetadata`.
+- **Fonts and layout stability** (2026-12-18): Plus Jakarta Sans (variable, latin) and Unbounded 800 are loaded through `next/font/local` from copies in `src/fonts/` (with the OFL license files). Next.js preloads both `.woff2` files through the response `Link` header and generates metric-matched fallback faces (`* Fallback`), which removed the font-swap layout shift. `globals.css` maps `--font-sans` / `--font-display` to the generated `--font-jakarta` / `--font-unbounded` variables. The installed `@fontsource*` packages are still listed in `package.json` but are no longer imported; remove them in a later dependency cleanup (keep `public/fonts/unbounded-800.woff` for `scripts/build-globe-data.mjs`). Do not revert to bare `@fontsource` CSS imports without a metric fallback, or service pages shift when the fonts load.
+- **Skip link and landmarks** (2026-12-18): every `<main id="main-content">` (homepage, `ServicePage`, Privacy, Terms and 404) has `tabIndex={-1}` so activating "Skip to content" moves focus to the main landmark. The skip link is the first Tab stop, and the only `<main>` on each page.
+- **Accessibility and responsive checks** (2026-12-18): axe-core 4.10.3 reports 0 violations on every route at 390 px and 1280 px; no horizontal overflow on any route, and the homepage also has none at 320, 768, 1024, 1440 and 1920 px. Keyboard: focus outlines show on header links, CTA and sound button; the mobile menu holds Tab inside (links, Get in Touch, Close), closes on Escape and returns focus to the toggle. Reduced motion disables smooth scroll and CSS animations, shows the hero poster and hides the Pause button. The only console error in the audit is the expected 404 document response on an unmatched URL.
 
 **Hero notes for whoever touches it next:**
 - **How the 3D loads:**
@@ -63,7 +72,7 @@ The site is a **one-page website** plus one page per service, `/services/<id>` (
   4. Stop the server and `npm run build` again so the new image is picked up.
 - **Keep in sync:** `heroLayout()`, `FIT_H`, `FIT_W` and `POSTER_SIDE` in `globeScene.ts` are mirrored by `.hero-stage`, `.hero-poster`, `.hero-halo`, `.hero-floor-glow` and `.hero-reflection` in `globals.css`. Change them together, or the poster, the halo and the live globe won't line up. The widest ring (radius 1.42) just fits inside `FIT_W`; shrink rings rather than changing the constants.
 - The `socialProof` prop of `<Hero />` can hold a row under the buttons (kept for the technologies row); agree its design first. The Trusted by strip is rendered separately at the hero bottom.
-- **Known, not from this change:** at exactly 1024 px the desktop header bar wraps "How We Work" and "Get in Touch" onto two lines (header untouched on 2026-12-11 by request).
+- **Fixed 2026-12-18:** at 1024 px the desktop header used to wrap "How We Work" and "Get in Touch" onto two lines; the `lg:px-8` / `xl:px-12` bar padding, `px-3` / `xl:px-4` link padding, `px-4` / `xl:px-5` CTA padding and `whitespace-nowrap` keep them on one line (verified at 1024, 1100, 1200, 1279, 1280, 1366 and 1440 px).
 - Testing switches: `/?hero-3d=force` runs the live scene on a software GPU (for headless screenshots), and `/?hero-poster` renders the poster source.
 
 **Working in GitHub Codespaces:** `.devcontainer/devcontainer.json` sets up Node.js 22 and runs `npm ci` when the codespace is created. Run `npm run dev` and open the forwarded port 3000 in your own browser (the codespace has no GPU; your browser draws the 3D). Check your first commit uses your `...@users.noreply.github.com` email. Stop the codespace when done to save free hours.
@@ -103,10 +112,10 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 
 ### Phase 3: Polish
 - [ ] Site-wide motion system and transitions between sections (ambitious, reduced-motion safe)
-- [ ] Accessibility pass
-- [ ] Performance pass (images, Core Web Vitals). Baseline on 2026-12-04, Lighthouse mobile in the sandbox: Performance 92–99, Accessibility 100. Re-run it after each big section.
-- [ ] SEO: metadata, Open Graph image, sitemap, robots, structured data
-- [ ] Privacy Policy and Terms pages
+- [x] Accessibility pass and responsive audit (OpenCode, 2026-12-18): fixed the 1024 px header wrap; skip link now focuses `main`; on-brand 404 page; keyboard, mobile-menu focus trap/Escape, reduced-motion and axe-core checks passed across all routes.
+- [x] Performance check and font loading (OpenCode, 2026-12-18): switched to `next/font/local` (preloaded fonts, metric-matched fallbacks; font-swap CLS removed — 0 on homepage and service pages in Lighthouse), confirmed AVIF/WebP images and ~0.26–0.36 MB cold transfer. Lighthouse: Accessibility, Best Practices and SEO 100 on every run. **Re-run Lighthouse on an idle machine** before launch: a background Chrome GPU process held CPU near 100% during this session, so Performance scores (mobile 61–64, desktop 71) and TBT/speed-index were dominated by contention and are not comparable to the earlier 92–99 sandbox baseline.
+- [x] SEO: metadata, Open Graph image, sitemap, robots, structured data (OpenCode, 2026-12-18): canonical/OG/Twitter via `pageMetadata` on home, services, privacy and terms; Organization + Service JSON-LD; static `sitemap.xml` and `robots.txt`; 404 is `noindex` with no canonical.
+- [ ] Privacy Policy and Terms pages (placeholders remain; real legal copy still needed; metadata/canonical already added)
 - [ ] Analytics
 
 ### Phase 4: Launch
@@ -118,6 +127,7 @@ Each task: build `src/components/sections/<Name>.tsx`, swap it into `src/app/pag
 - [ ] Final review by all three founders
 
 ## Done
+- [x] Phase 3 polish pass: 1024 px header fit, full accessibility/responsive audit, on-brand 404, SEO routes/metadata/structured data, `next/font/local` font loading and performance check (OpenCode session, 2026-12-18)
 - [x] Final CTA and Contact sections, including the form UI with placeholder-marked contact channels and honest no-delivery status (OpenCode session, 2026-12-17)
 - [x] Hero: dark studio, Elevate X metallic globe, Trusted-by strip (Anthony, 2026-12-11)
 - [x] Case Studies and Tech Stack homepage sections deleted completely (navigation entries, `techStack.ts`, hero "Explore Our Work" button now links to `/#services`). Per-service "Projects we've delivered" pages are unchanged (Anthony, 2026-12-11)

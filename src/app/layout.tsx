@@ -1,26 +1,43 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
-// Display font for headlines (DECISIONS #13). Also used, as a file in public/fonts, for the hero's 3D letters.
-import "@fontsource/unbounded/latin-800.css";
+import localFont from "next/font/local";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { company } from "@/content/company";
+import { organizationJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
-// Font is self-hosted (npm package) so builds work in Kiro Web's sandbox without Google Fonts access.
+// Fonts are self-hosted through next/font/local, so builds need no Google Fonts access. Next.js also
+// generates a metric-matched fallback, which keeps headings from shifting when the files load.
+// The Unbounded file in public/fonts is the source for the hero's baked 3D letters
+// (scripts/build-globe-data.mjs), not a browser download.
+const sans = localFont({
+  src: "../fonts/plus-jakarta-sans-latin-wght-normal.woff2",
+  variable: "--font-jakarta",
+  weight: "200 800",
+  style: "normal",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
 
-// Absolute URLs for the social sharing image. Uses the production site until the domain is decided
-// (DECISIONS #12); on Vercel preview builds it uses that build's own URL.
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "https://elevatex-website-opal.vercel.app";
+const display = localFont({
+  src: "../fonts/unbounded-latin-800-normal.woff2",
+  variable: "--font-unbounded",
+  weight: "800",
+  style: "normal",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
 
 const title = `${company.name} | ${company.tagline}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title,
-  description: company.positioning,
+  ...pageMetadata({
+    title,
+    description: company.positioning,
+    path: "/",
+  }),
   // Browser tab and home-screen icons, all cut from the official logo's EX monogram
   // (scripts/logo/build_logo_assets.py). src/app/favicon.ico is picked up by Next.js on its own.
   icons: {
@@ -31,26 +48,13 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  openGraph: {
-    type: "website",
-    siteName: company.name,
-    title,
-    description: company.positioning,
-    url: "/",
-    images: [{ url: "/brand/og-image.jpg", width: 1200, height: 630, alt: "ElevateX Technologies logo" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description: company.positioning,
-    images: ["/brand/og-image.jpg"],
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
+    <html lang="en" className={`${sans.variable} ${display.variable} h-full antialiased`} data-scroll-behavior="smooth">
       <body className="min-h-full flex flex-col font-sans">
+        <JsonLd data={organizationJsonLd()} />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-navy focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-offwhite focus:outline-2 focus:outline-offset-2 focus:outline-secondary"

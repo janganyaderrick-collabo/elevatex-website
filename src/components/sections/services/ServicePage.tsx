@@ -27,7 +27,7 @@ export function ServicePage({ service }: { service: Service }) {
   const others = services.filter((s) => s.id !== service.id);
 
   return (
-    <main id="main-content" className="flex-1">
+    <main id="main-content" tabIndex={-1} className="flex-1">
       {/* 1. Intro */}
       <section aria-labelledby="service-title" className="services-field relative overflow-hidden pt-[calc(var(--header-height)+2rem)] pb-16 text-offwhite sm:pb-24">
         <Container className="relative">

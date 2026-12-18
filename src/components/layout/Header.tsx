@@ -239,7 +239,7 @@ export function Header() {
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <div className="pt-3 sm:pt-4 lg:pt-0">
         <div
-          className={`nav-capsule pointer-events-auto relative mx-auto flex items-center justify-between gap-4 rounded-full transition-[max-width,height,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:max-w-none lg:grid-cols-[1fr_auto_1fr] lg:rounded-none lg:pr-12 lg:pl-12 ${
+          className={`nav-capsule pointer-events-auto relative mx-auto flex items-center justify-between gap-4 rounded-full transition-[max-width,height,padding,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:max-w-none lg:grid-cols-[1fr_auto_1fr] lg:rounded-none lg:pr-8 lg:pl-8 xl:pr-12 xl:pl-12 ${
             showGlass
               ? "nav-capsule--glass h-14 max-w-[min(60rem,calc(100%-1.5rem))] pr-2 pl-5 lg:h-16"
               : "h-16 max-w-[min(72rem,calc(100%-1.5rem))] pr-2.5 pl-6 lg:h-[4.5rem]"
@@ -283,7 +283,7 @@ export function Header() {
                   onClick={() => lockForScroll(item.id === "portfolio" ? "services" : item.id)}
                   onPointerMove={onMagnetMove}
                   onPointerLeave={onMagnetLeave}
-                  className={`nav-link relative rounded-full px-4 py-2 text-[0.9375rem] font-medium tracking-[0.005em] ${focusRing} ${
+                  className={`nav-link relative rounded-full px-3 py-2 text-[0.9375rem] font-medium tracking-[0.005em] whitespace-nowrap xl:px-4 ${focusRing} ${
                     activeId === item.id ? "text-offwhite" : "text-offwhite/80"
                   }`}
                 >
@@ -302,7 +302,7 @@ export function Header() {
               className={`cta-living group hidden rounded-full sm:inline-flex ${focusRing}`}
             >
               <span aria-hidden="true" className="cta-living__ring" />
-              <span className="cta-living__fill relative inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[0.9375rem] font-semibold text-offwhite">
+              <span className="cta-living__fill relative inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-offwhite xl:px-5">
                 {getInTouch.label}
                 <svg
                   width="14"
